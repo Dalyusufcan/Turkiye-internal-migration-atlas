@@ -75,6 +75,20 @@ class HazardTests(unittest.TestCase):
         ids = [p.attrib["id"] for p in svg.findall(".//{*}path[@id]")]
         self.assertEqual(ids, [f"il-{code}" for code in hazard.CODES])
 
+    def test_map_darkens_as_pga_increases(self):
+        svg = ET.parse(hazard.DATA.parent / "docs/pga_475.svg")
+        scale = [s.attrib["stop-color"] for s in svg.findall(".//{*}stop")]
+        self.assertEqual(scale[0], "#ffffff")
+        fills = {p.attrib["id"][3:]: p.attrib["fill"] for p in svg.findall(".//{*}path[@id]")}
+        levels = sorted((rate[0], fills[code]) for code, rate in self.rates.items())
+        previous = (255, 255, 255)
+        for _, color in levels:
+            red, green, blue = bytes.fromhex(color[1:])
+            self.assertEqual(green, blue)
+            self.assertGreater(red, green)
+            self.assertTrue(all(v <= ref for v, ref in zip((red, green, blue), previous)))
+            previous = red, green, blue
+
 
 if __name__ == "__main__":
     unittest.main()

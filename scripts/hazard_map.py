@@ -11,7 +11,7 @@ from pyproj import Transformer
 from .build_hazard import PROCESSED, DATA, CODES, read_csv
 from .prepare_population import SHA_BORDERS, cached_file, load_borders
 
-COLORS = ["#fff2cb", "#ffd181", "#fc9d58", "#ed634d", "#bc345c", "#781c5c", "#3a124f"]
+COLORS = ["#ffffff", "#ffdddd", "#ffa4a4", "#f76363", "#dc2929", "#a90808", "#700000"]
 OUTPUT = DATA.parent / "docs/pga_475.svg"
 
 
@@ -23,6 +23,14 @@ def paint(value):
     lo, hi = [np.array(list(bytes.fromhex(c[1:]))) for c in COLORS[i:i + 2]]
     rgb = np.rint(lo + (hi - lo) * (pos - i)).astype(np.uint8)
     return "#" + bytes(rgb).hex()
+
+
+def label_tone(fill):
+    """Zeminle daha yüksek kontrast veren siyah veya beyaz etiketi seç."""
+    rgb = np.array(list(bytes.fromhex(fill[1:]))) / 255
+    linear = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    luminance = linear @ [0.2126, 0.7152, 0.0722]
+    return "light" if 1.05 / (luminance + 0.05) > (luminance + 0.05) / 0.05 else "dark"
 
 
 def render(borders, rows):
@@ -40,10 +48,10 @@ def render(borders, rows):
            'viewBox="0 0 1440 844" role="img" aria-labelledby="title desc">',
            '<title id="title">Türkiye’de illere göre nüfus ağırlıklı deprem tehlikesi</title>',
            '<desc id="desc">2022 nüfusuyla ağırlıklandırılmış ESHM20 PGA değerleri. '
-           'Koyu renkler daha yüksek ivmeyi, sayılar il kodlarını gösterir.</desc>',
-           '<style>text{font-family:Arial,sans-serif;fill:#182e46}.light{fill:#fff} '
+           'Kırmızı koyulaştıkça yer ivmesi artar. Sayılar il kodlarıdır.</desc>',
+           '<style>text{font-family:Arial,sans-serif;fill:#182e46}.light{fill:#fff}.dark{fill:#000} '
            '.small{font-size:16px;fill:#496076}</style>',
-           '<rect width="1440" height="844" fill="#f6f8fa"/>',
+           '<rect width="1440" height="844" fill="#f1f5f9"/>',
            '<text x="60" y="40" font-size="16" letter-spacing="3" font-weight="bold">'
            'TÜRKİYE İÇ GÖÇ ATLASI</text>',
            '<text x="58" y="91" font-size="44" font-weight="bold">İllere göre deprem tehlikesi</text>',
@@ -53,7 +61,8 @@ def render(borders, rows):
     svg += ['</linearGradient></defs>',
             '<text x="930" y="53" font-size="17" font-weight="bold">PGA (g)</text>',
             '<text x="1350" y="53" font-size="16" text-anchor="end">50 yılda %10 aşılma olasılığı</text>',
-            '<rect x="930" y="67" width="420" height="16" rx="3" fill="url(#scale)"/>']
+            '<rect x="930" y="67" width="420" height="16" rx="3" fill="url(#scale)" '
+            'stroke="#182e46" stroke-opacity="0.16"/>']
     for i in range(7):
         svg.append(f'<text x="{930 + 70 * i}" y="107" class="small" text-anchor="middle">0,{i}</text>')
 
@@ -67,13 +76,14 @@ def render(borders, rows):
             for ring in shapely.get_rings(poly):
                 coords = ["%.1f,%.1f" % screen(x, y) for x, y in ring.coords[:-1]]
                 parts.append("M" + " ".join(coords) + "Z")
-        svg.append(f'<path id="il-{code}" d="{"".join(parts)}" fill="{paint(value)}" '
+        fill = paint(value)
+        svg.append(f'<path id="il-{code}" d="{"".join(parts)}" fill="{fill}" '
                    f'fill-rule="evenodd" stroke="#fff" stroke-width="1.4" stroke-linejoin="round">'
                    f'<title>{escape(label)}</title></path>')
         center = shapely.maximum_inscribed_circle(shape, tolerance=100).coords[0]
         x, y = screen(*center)
         size = 15
-        tone = "light" if value >= 0.33 else "dark"
+        tone = label_tone(fill)
         if code in {"77", "79"}:
             # Dar illerde etiketi deniz veya harita boşluğuna taşı.
             dx, dy = (-44, -18) if code == "77" else (12, 35)
@@ -86,8 +96,8 @@ def render(borders, rows):
                       f'font-size="{size}" font-weight="bold" text-anchor="middle">{code}</text>')
     svg += ['<g pointer-events="none">', *labels, '</g>',
             '<path d="M60 757H1380" stroke="#cbd6e1"/>',
-            '<text x="60" y="788" font-size="17">Sayılar il kodlarını, '
-            'renkler referans kaya koşullarındaki uzun dönemli sarsıntı tehlikesini gösterir.</text>',
+            '<text x="60" y="788" font-size="17">Kırmızı koyulaştıkça referans kaya koşullarındaki '
+            'sarsıntı tehlikesi artar. Sayılar il kodlarıdır.</text>',
             '<text x="60" y="818" class="small">ESHM20 · Danciu vd. (2021) · © 2020 ETH Zurich · CC BY 4.0'
             '   /   TÜİK Coğrafi İstatistik Portalı · 2022 nüfusu ve il sınırları'
             '   /   Hesaplama ve harita · Türkiye İç Göç Atlası</text>', '</svg>']
