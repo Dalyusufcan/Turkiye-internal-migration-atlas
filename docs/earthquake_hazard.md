@@ -8,7 +8,9 @@
 
 Her ilin göstergesi, o ildeki nüfusun yaşadığı konumlar için tanımlanmış yerel PGA değerlerinin ağırlıklı ortalamasıdır. İl ortalamasına tek bir konumun aşılma olasılığını atamak doğru olmaz. [Deprem riski](https://www.efehr.org/explore/Questions-answers/) ayrıca maruziyet ve kırılganlığa bağlıdır. 6 Şubat 2023’te gerçekleşen sarsıntı, can kaybı veya hasarı değerlendirmek için olaya özgü veriler gerekir.
 
-![İl kodlarına göre nüfus ağırlıklı PGA](pga_475.svg)
+![İllere göre nüfus ağırlıklı PGA değerleri (g)](pga_475.svg)
+
+Etiketler il ortalamasını iki ondalık basamakla gösterir. Renkler [il tablosundaki](../data/processed/earthquake_hazard.csv) değerlerden bu yuvarlama yapılmadan hesaplanır. Bu yüzden aynı etiketi taşıyan iki ilin tonu biraz farklı olabilir. [SVG dosyasını](pga_475.svg) indirip tarayıcıda açtığınızda bir ilin üzerine gelerek veya Tab tuşuyla o ile geçerek il adını ve üç ondalıklı PGA değerini görebilirsiniz.
 
 ESHM20 © 2020 ETH Zurich, [Danciu vd. (2021)](https://doi.org/10.12686/a15), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). İl ortalamaları ve harita, [TÜİK nüfus ve sınır verileriyle](https://cip.tuik.gov.tr/) bu projede üretildi.
 

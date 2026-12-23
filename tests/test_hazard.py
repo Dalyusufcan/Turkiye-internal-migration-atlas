@@ -75,6 +75,34 @@ class HazardTests(unittest.TestCase):
         ids = [p.attrib["id"] for p in svg.findall(".//{*}path[@id]")]
         self.assertEqual(ids, [f"il-{code}" for code in hazard.CODES])
 
+    def test_map_pga_labels_and_details(self):
+        svg = ET.parse(hazard.DATA.parent / "docs/pga_475.svg")
+        rows = hazard.read_csv(hazard.PROCESSED / "earthquake_hazard.csv")
+        labels = svg.findall(".//{*}g[@id='labels']/{*}text")
+        self.assertEqual(len(labels), 81)
+        self.assertIn("PGA (g)", [t.text for t in svg.findall("./{*}text")])
+        for row, label in zip(rows, labels):
+            code = row["province_id"]
+            value = float(row["pga_475_g"])
+            with self.subTest(province=code):
+                self.assertEqual(label.get("id"), f"pga-{code}")
+                self.assertEqual(label.text, f"{value:.2f}".replace(".", ","))
+                path = svg.find(f".//{{*}}path[@id='il-{code}']")
+                detail = row["province"] + " — " + f"{value:.3f} g".replace(".", ",")
+                self.assertEqual(path.findtext("{*}title"), detail)
+                self.assertEqual(path.get("tabindex"), "0")
+
+    def test_map_labels_do_not_overlap(self):
+        svg = ET.parse(hazard.DATA.parent / "docs/pga_475.svg")
+        boxes = []
+        for t in svg.findall(".//{*}g[@id='labels']/{*}text"):
+            x, y = float(t.get("x")), float(t.get("y"))
+            width, height = float(t.get("textLength")), float(t.get("font-size"))
+            for other, ox, oy, ow, oh in boxes:
+                self.assertTrue(abs(x - ox) >= (width + ow) / 2 or abs(y - oy) >= max(height, oh),
+                                f"{other} ve {t.get('id')} etiketleri çakışıyor.")
+            boxes.append((t.get("id"), x, y, width, height))
+
     def test_map_darkens_as_pga_increases(self):
         svg = ET.parse(hazard.DATA.parent / "docs/pga_475.svg")
         scale = [s.attrib["stop-color"] for s in svg.findall(".//{*}stop")]
