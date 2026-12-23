@@ -39,3 +39,21 @@ Hatay’ın nüfusu 1.544.640 kişiydi. Başka illerden Hatay’a 37.068 kişi g
 ## Toplamları yorumlama
 
 Her il için net göç eşitliği kontrol edilir. Her yıl il nüfusları ve iki göç akışı ayrı ayrı Türkiye satırıyla karşılaştırılır. Bir ildeki çıkış, başka bir ildeki giriştir. Ülke çapında göç eden kişi sayısı için yalnızca bir yönü toplayın. İki yönü toplamak aynı kişiyi iki kez sayar. Bu tablo tek tek hangi iller arasında göç edildiğini göstermez.
+
+## Deprem tehlikesi ve birleşik panel
+
+[Analiz tablosu](analysis_dataset.csv), göç panelinin bütün satır ve sütunlarına aşağıdaki ilk iki göstergeyi ekler. [İl göstergeleri tablosu](earthquake_hazard.csv) il başına bir satır içerir. İki tablo `province_id` alanıyla eşleşir. Bir il için PGA sekiz yıl boyunca aynıdır.
+
+| Sütun | Anlamı |
+|---|---|
+| `pga_475_g` | Ana gösterge. 2022’de nüfusu bilinen hücrelerdeki ESHM20 PGA değerlerinin nüfus ağırlıklı ortalaması, g |
+| `pga_475_interior_g` | Yalnızca merkezi tek il geometrisine düşen hücrelerle hesaplanan ortalama, g |
+| `abs_diff_g` | İki ortalamanın mutlak farkı, g. Yuvarlamadan önce hesaplanır |
+| `pga_sites` | İlde pozitif nüfus ağırlığı alan farklı ESHM20 nokta sayısı |
+| `weighted_population` | Hesaba giren hücre nüfuslarının toplamı, kişi |
+| `adnks_2022` | TÜİK göç panelindeki 2022 yıl sonu il nüfusu, kişi |
+| `weight_to_adnks_pct` | Hücre nüfuslarının toplamının 2022 il nüfusuna yüzdesel oranı. Coğrafi eşleme ve kapsam farkları nedeniyle %100’ü aşabilir |
+
+[Kalite tablosunda](../quality/grid_matching_2022.csv) `positive_cells` ve `masked_cells` sırasıyla nüfusu pozitif ve değeri gizli hücre sayılarını verir. `outside_*` il geometrilerinin dışında kalan, `tied_*` en yakın il için eşitlik oluşan pozitif hücreleri gösterir. Bu iki küme kesişebilir. `boundary_population` iki kümenin birleşimindeki nüfusu tek kez sayar. `max_border_km` ve `max_pga_km` pozitif hücrelerden seçilen il geometrisine ve PGA noktasına en büyük uzaklıklardır.
+
+[Toplulaştırılmış ağırlıklardaki](../interim/tuik_2022_weights.csv.gz) `site_index`, [sabitlenmiş ESHM20 yanıtının](../raw/eshm20/eshm20_pga_475.json.gz) `points` dizisindeki sıfır tabanlı konumdur. Her il ve nokta çiftinin `population` değeri toplam ağırlığı, `boundary_population` değeri duyarlılık hesabında çıkarılan kısmı verir. Nokta sırası korunmalıdır.

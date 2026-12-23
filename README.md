@@ -2,17 +2,21 @@
 
 Türkiye’nin 81 ilinde 2018–2025 yıllarındaki iç göçü inceleyen İstatistiksel Veri Analizi dönem projesi.
 
-[İl-yıl verisi](data/processed/internal_migration_2018_2025.csv) · [İl kodları](data/processed/provinces.csv) · [Veri sözlüğü ve hesaplamalar](data/processed/README.md) · [TÜİK kaynakları](data/sources.md)
+[Analiz tablosu](data/processed/analysis_dataset.csv) · [İl göstergeleri](data/processed/earthquake_hazard.csv) · [TÜİK göç verisi](data/processed/internal_migration_2018_2025.csv) · [Veri sözlüğü](data/processed/README.md) · [Kaynaklar](data/sources.md)
 
 ## Araştırma sorusu
 
-6 Şubat 2023 depremleri öncesinde ve sonrasında, deprem riski yüksek illerin aldığı ve verdiği göç hızlarında istatistiksel olarak anlamlı bir değişim meydana gelmiş midir?
+İllerin aldığı ve verdiği göç hızları 2018–2022 ortalamasına göre 2023’te ve 2024–2025 döneminde nasıl değişti? Bu değişim illerin uzun dönemli deprem tehlikesine göre istatistiksel olarak farklılaşıyor mu?
 
-Bu başlangıç sorusundaki “risk” kavramı, seçilecek göstergeye bağlı. [ESHM20 yöntem önerisi](docs/earthquake_hazard.md), göç hızlarındaki değişimi uzun dönemli deprem tehlikesine göre incelemenin sınırlarını açıklıyor. Mevcut panelde yalnızca TÜİK verileri ve bunlardan türetilen alanlar var.
+Bu analizde **sarsıntı tehlikesini** seçtik. Deprem riskini değerlendirmek için ayrıca maruziyet ve kırılganlık bilgisi gerekir. ESHM20, belirli bir yerde gelecekte aşılabilecek yer ivmesini modeller. Haritadaki değerler 6 Şubat 2023’te kaydedilen sarsıntıyı, bina hasarını veya ekonomik kaybı ölçmez.
+
+[![2022 nüfusuyla ağırlıklandırılmış il düzeyinde PGA haritası](docs/pga_475.svg)](docs/pga_475.svg)
+
+Harita, ESHM20’nin referans kaya koşullarında 50 yılda aşılma olasılığı %10 olan en büyük yer ivmesini (PGA) gösterir. İl ortalamalarını TÜİK 2022 nüfusuyla hesapladık. Modelin kaynağı [Danciu vd. (2021)](https://doi.org/10.12686/a15), © 2020 ETH Zurich, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Yöntem ve sınırlılıklar](docs/earthquake_hazard.md) · [Eşleştirme kontrolleri](data/quality/grid_matching_2022.csv)
 
 ## Veri kapsamı
 
-[İki özgün TÜİK tablosundan](data/raw/tuik/migration/) her il ve yıl için bir satır üretildi. Giriş ve çıkış hızları ayrı hesaplandı. Böylece net göçün birbirine yakın olduğu illerde bile iki yöndeki hareketler karşılaştırılabilir.
+Her il ve yıl için bir satır var. [İki TÜİK tablosundan](data/raw/tuik/migration/) üretilen göç paneli korunuyor. Birleşik tabloda her ilin sekiz yılına aynı tehlike göstergesi bağlanıyor. İkinci PGA sütunu, sınırdaki eşleşmelerin sonucu ne kadar değiştirdiğini sınamak için ayrıldı.
 
 | Dönem | Yıllar | İl-yıl sayısı |
 |---|---|---:|
@@ -21,17 +25,17 @@ Bu başlangıç sorusundaki “risk” kavramı, seçilecek göstergeye bağlı.
 | İzleyen iki yıl | 2024–2025 | 162 |
 | **Toplam** | **2018–2025** | **648** |
 
-Yıllık kayıtlar 6 Şubat gününü kesin bir sınır olarak ayırmaya veya kişilerin göç kararlarının nedenini tek başına belirlemeye elverişli değildir.
+Yıllık kayıtlar 6 Şubat gününü kesin bir sınır olarak ayırmaya veya kişilerin göç kararlarının nedenini belirlemeye elverişli değildir. İstatistiksel anlamlılık henüz sınanmadı.
 
 ## Veriyi yeniden üretme
 
-Python 3.10 veya üzeriyle depo kökünde çalıştırın. Ham dosyalar depoda olduğu için üretim sırasında internet bağlantısı gerekmez.
+Depo kökünde Python 3.11 veya üzeriyle çalıştırın. Python 3.12 ile test edildi. Bağımlılıklar kurulduktan sonra bu adımlar internet gerektirmez.
 
 ```bash
 python -m pip install -r requirements.txt
 python scripts/build_migration.py
-python scripts/build_migration.py --check
+python scripts/build_hazard.py
 python -m unittest discover -s tests -v
 ```
 
-[Python betiği](scripts/build_migration.py) önce iki Excel dosyasının SHA-256 özetlerini, ardından il listelerini, nüfusları, göç sayılarını ve net göç hızlarını denetler. Kontroller geçince iki CSV’yi yeniler. Yalnızca doğrulama yapmak için `--check` kullanın. Bu seçenek depodaki CSV’leri yeniden hesaplanan içerikle karşılaştırır ve dosyaları değiştirmez.
+Betiğin sonuna `--check` eklemek, dosyaları değiştirmeden hesaplamaları doğrular. [Mekânsal işleme adımları](docs/earthquake_hazard.md#yeniden-üretim) isteğe bağlıdır. İl göstergelerini hesaplamak için gerekli nokta ağırlıkları depoda bulunur.

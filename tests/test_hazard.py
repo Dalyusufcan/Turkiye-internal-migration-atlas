@@ -1,0 +1,80 @@
+"""Hazır ağırlıklarla çevrimdışı kontroller ve küçük örneklerle hata sınamaları."""
+
+import unittest
+import xml.etree.ElementTree as ET
+
+from scripts import build_hazard as hazard
+
+
+class HazardTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pga = hazard.load_pga()
+        cls.weights = hazard.read_csv(hazard.WEIGHTS)
+        cls.rates = hazard.weighted_rates(cls.pga, cls.weights)
+        cls.coverage = hazard.read_csv(hazard.COVERAGE)
+        cls.panel = hazard.read_csv(hazard.MIGRATION)
+
+    def test_weighted_mean_and_boundary_exclusion(self):
+        points = [(30, 40, 0.1), (31, 40, 0.5)]
+        rows = [
+            dict(province_id="01", site_index=0, population=100, boundary_population=0),
+            dict(province_id="01", site_index=1, population=300, boundary_population=200),
+        ]
+        pga, interior, total, inside, n_sites = hazard.weighted_rates(points, rows)["01"]
+        self.assertAlmostEqual(pga, 0.4)
+        self.assertAlmostEqual(interior, 0.3)
+        self.assertEqual((total, inside, n_sites), (400, 200, 2))
+
+    def test_invalid_weights_are_rejected(self):
+        row = dict(province_id="01", site_index=0, population=20, boundary_population=1)
+        for bad in ([row, row], [dict(row, site_index=-1)], [dict(row, population=-9999)],
+                    [dict(row, boundary_population=21)], [dict(row, boundary_population=20)]):
+            with self.subTest(rows=bad), self.assertRaises(ValueError):
+                hazard.weighted_rates(self.pga, bad)
+
+    def test_source_and_population_totals(self):
+        self.assertEqual(len(self.pga), 10680)
+        self.assertEqual(len(self.weights), 9202)
+        self.assertEqual(sorted(self.rates), hazard.CODES)
+        totals = {key: sum(int(row[key]) for row in self.coverage) for key in [
+            "positive_cells", "masked_cells", "weighted_population", "boundary_population",
+        ]}
+        self.assertEqual(totals, dict(positive_cells=147759, masked_cells=52581,
+                                      weighted_population=84303321, boundary_population=1690099))
+        self.assertEqual(sum(int(r["population"]) for r in self.weights), 84303321)
+        self.assertEqual(sum(int(r["boundary_population"]) for r in self.weights), 1690099)
+
+    def test_join_keeps_all_migration_values(self):
+        regions, joined = hazard.build_tables(self.panel, self.rates, self.coverage)
+        self.assertEqual((len(regions), len(joined)), (81, 648))
+        for r, source in zip(joined, self.panel):
+            self.assertEqual({k: r[k] for k in source}, source)
+            ref = regions[int(r["province_id"]) - 1]
+            for k in ("pga_475_g", "pga_475_interior_g"):
+                self.assertEqual(r[k], ref[k])
+                self.assertGreater(float(r[k]), 0)
+        self.assertEqual(regions[30]["pga_475_g"], "0.31584572")
+        self.assertEqual(regions[76]["pga_475_interior_g"], "0.44785878")
+        self.assertEqual([r["province_id"] for r in regions if float(r["weight_to_adnks_pct"]) > 100],
+                         ["27", "41"])
+
+    def test_missing_or_duplicate_keys_rejected(self):
+        with self.assertRaises(ValueError):
+            hazard.build_tables(self.panel, self.rates, self.coverage[:-1])
+        with self.assertRaises(ValueError):
+            hazard.build_tables(self.panel[:-1] + [self.panel[0]], self.rates, self.coverage)
+        with self.assertRaises(ValueError):
+            hazard.build_tables(self.panel, {**self.rates, "99": self.rates["01"]}, self.coverage)
+
+    def test_published_outputs_reproducible(self):
+        self.assertEqual(hazard.build(check=True), (81, 648))
+
+    def test_map_province_ids(self):
+        svg = ET.parse(hazard.DATA.parent / "docs/pga_475.svg")
+        ids = [p.attrib["id"] for p in svg.findall(".//{*}path[@id]")]
+        self.assertEqual(ids, [f"il-{code}" for code in hazard.CODES])
+
+
+if __name__ == "__main__":
+    unittest.main()

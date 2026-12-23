@@ -37,3 +37,24 @@ Her yılda 81 farklı il bulundu. İl nüfuslarının toplamı Türkiye satırı
 | 2023 | 85.372.377 | 3.450.953 |
 | 2024 | 85.664.944 | 2.682.673 |
 | 2025 | 86.092.168 | 2.475.019 |
+
+## ESHM20 ve TÜİK nüfus katmanı
+
+Coğrafi verilere 24 Aralık 2026 tarihinde erişildi. [Mekânsal yöntem](../docs/earthquake_hazard.md) eşleme kararlarını ve kontrolleri açıklar.
+
+| Kaynak | Depodaki karşılığı | İçerik |
+|---|---|---|
+| [EFEHR harita servisi](https://www.hazard.efehr.org/en/web-services/hazard-map-data/) · [Sayısal sorgu](https://efehr-services.ethz.ch/hazard/api/v1/maps/area?lat_min=35.5&lon_min=25.5&lat_max=42.5&lon_max=45&modelid=81&imt=PGA&poe=0.002103&timespan=1&aggregationtype=arithmetic&soiltype=rock_vs30_800ms-1) | [ESHM20 yanıtı](raw/eshm20/eshm20_pga_475.json.gz) | 10.680 nokta, Türkiye ve çevresi. Sıkıştırma dışında değişiklik yapılmadı |
+| [TÜİK Coğrafi İstatistik Portalı](https://cip.tuik.gov.tr/) · [Grid nüfusu duyurusu](https://www.tuik.gov.tr/media/announcements/Grid_duzey_nufus_ist_TR.pdf) | [Kaynak parça listesi ve özetleri](raw/tuik/grid_2022_manifest.csv) · [Nüfus ağırlıkları](interim/tuik_2022_weights.csv.gz) | 2022 toplam nüfusu, 1 km², gösterge `ADNKS-GK137473-O29001`. 998 vektör harita parçası yerelde işlendi |
+| [TÜİK il geometrileri](https://cip.tuik.gov.tr/assets/geometri/nuts3.json) | [İl kodları](processed/provinces.csv) ve [türetilmiş harita](../docs/pga_475.svg) | Portalın erişim tarihindeki genelleştirilmiş 81 il sınırı. Tarihsel sınır arşivi olarak kullanılmadı |
+
+ESHM20 sorgusunda model kimliği 81, katman kimliği 1846, ivme türü PGA, referans kaya kodu `rock_vs30_800ms-1`, yıllık aşılma olasılığı 0,002103 ve birim g’dir. `arithmetic` modelin ortalama katmanını seçer. Bu seçim, ayrıca yaptığımız il içi nüfus ağırlıklandırmasından bağımsızdır. Coğrafi koordinatlar WGS 84 üzerindedir.
+
+| İçerik | SHA-256 |
+|---|---|
+| Sıkıştırılmamış EFEHR JSON yanıtı | `3a2e545d0860f76f43eef22a0eef275e344b0be9485c1ca5fc9d25148c7d5196` |
+| TÜİK il sınırları, `nuts3.json` | `6b4a652d805ba5c554bb86ab7709cba33006d2a8e689b38797f11dd42bde272c` |
+
+TÜİK nüfus kaynağının adres şablonu `https://cip.tuik.gov.tr/assets/veri/grid_katmani/2022/10/{x}/{y}.bin` şeklindedir. İndirilen ham nüfus parçaları ve il geometrisi yerel önbellekte kalır. Depoda kişi veya hane adresi, tekil hücre verisi ve gizli değer tahmini bulunmaz.
+
+**ESHM20 atfı** — Danciu L., Nandan S., Reyes C., Basili R., Weatherill G., Beauval C., Rovida A., Vilanova S., Sesetyan K., Bard P.-Y., Cotton F., Wiemer S. ve Giardini D. (2021). [The 2020 update of the European Seismic Hazard Model: Model Overview](https://doi.org/10.12686/a15). EFEHR Technical Report 001, v1.0.0. © 2020 ETH Zurich. [EFEHR lisans açıklaması](https://hazard.efehr.org/en/licenses-copyright/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Nokta eşlemesi, nüfus ağırlıkları, il ortalamaları ve görselleştirme bu çalışmada üretildi. Bu lisans açıklaması ESHM20 ürünlerine aittir.
