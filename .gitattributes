@@ -1,0 +1,2 @@
+*.xls binary
+*.csv text eol=lf

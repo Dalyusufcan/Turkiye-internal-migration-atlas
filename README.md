@@ -2,22 +2,36 @@
 
 Türkiye’nin 81 ilinde 2018–2025 yıllarındaki iç göçü inceleyen İstatistiksel Veri Analizi dönem projesi.
 
+[İl-yıl verisi](data/processed/internal_migration_2018_2025.csv) · [İl kodları](data/processed/provinces.csv) · [Veri sözlüğü ve hesaplamalar](data/processed/README.md) · [TÜİK kaynakları](data/sources.md)
+
 ## Araştırma sorusu
 
 6 Şubat 2023 depremleri öncesinde ve sonrasında, deprem riski yüksek illerin aldığı ve verdiği göç hızlarında istatistiksel olarak anlamlı bir değişim meydana gelmiş midir?
 
+Bu başlangıç sorusundaki “risk” kavramı, seçilecek göstergeye bağlı. [ESHM20 yöntem önerisi](docs/earthquake_hazard.md), göç hızlarındaki değişimi uzun dönemli deprem tehlikesine göre incelemenin sınırlarını açıklıyor. Mevcut panelde yalnızca TÜİK verileri ve bunlardan türetilen alanlar var.
+
 ## Veri kapsamı
 
-[İki özgün TÜİK tablosu](data/raw/tuik/migration/) çalışma dönemi için 648 il-yıl gözlemi içeriyor. [Kaynak notları](data/sources.md) indirme bağlantılarını, dönem seçimini ve doğrulama sonuçlarını içerir.
+[İki özgün TÜİK tablosundan](data/raw/tuik/migration/) her il ve yıl için bir satır üretildi. Giriş ve çıkış hızları ayrı hesaplandı. Böylece net göçün birbirine yakın olduğu illerde bile iki yöndeki hareketler karşılaştırılabilir.
 
-- **2018–2022** deprem öncesi dönem
-- **2023** depremlerin gerçekleştiği takvim yılı
-- **2024–2025** izleyen iki yıl
+| Dönem | Yıllar | İl-yıl sayısı |
+|---|---|---:|
+| Deprem öncesi | 2018–2022 | 405 |
+| Depremlerin gerçekleştiği takvim yılı | 2023 | 81 |
+| İzleyen iki yıl | 2024–2025 | 162 |
+| **Toplam** | **2018–2025** | **648** |
 
-TÜİK tablolarında il nüfusu, alınan ve verilen göç sayıları, net göç ve net göç hızı bulunuyor. Araştırmada kullanılacak ayrı giriş ve çıkış hızları için payda seçimi analiz aşamasında belgelenecek. Net göç hızı tek başına bu iki akışı göstermez.
+Yıllık kayıtlar 6 Şubat gününü kesin bir sınır olarak ayırmaya veya kişilerin göç kararlarının nedenini tek başına belirlemeye elverişli değildir.
 
-## Çalışmanın durumu
+## Veriyi yeniden üretme
 
-Ham göç verileri indirildi ve doğrulandı. İl düzeyindeki deprem göstergesi ve sınıflandırma yöntemi henüz seçilmedi. Deprem tehlikesi ile deprem riski farklı kavramlardır. Kullanılacak göstergeye göre araştırma sorusundaki terim kesinleştirilecek.
+Python 3.10 veya üzeriyle depo kökünde çalıştırın. Ham dosyalar depoda olduğu için üretim sırasında internet bağlantısı gerekmez.
 
-Yıllık veriler 6 Şubat gününü kesin bir sınır olarak ayırmaya veya kişilerin göç kararlarının nedenini tek başına belirlemeye elverişli değildir.
+```bash
+python -m pip install -r requirements.txt
+python scripts/build_migration.py
+python scripts/build_migration.py --check
+python -m unittest discover -s tests -v
+```
+
+[Python betiği](scripts/build_migration.py) önce iki Excel dosyasının SHA-256 özetlerini, ardından il listelerini, nüfusları, göç sayılarını ve net göç hızlarını denetler. Kontroller geçince iki CSV’yi yeniler. Yalnızca doğrulama yapmak için `--check` kullanın. Bu seçenek depodaki CSV’leri yeniden hesaplanan içerikle karşılaştırır ve dosyaları değiştirmez.
