@@ -30,7 +30,7 @@ ESHM20 © 2020 ETH Zurich, [Danciu vd. (2021)](https://doi.org/10.12686/a15), [C
 
 ## Göç analizi için ayrı gösterge
 
-[Nüfus ağırlıklı ek harita](pga_475_population.svg) insanların yaşadığı konumlardaki PGA değerlerine daha fazla ağırlık verir. Göç panelindeki iki PGA sütunu bu hesaba dayanır. Bu ek haritanın renk ölçeği 0–0,60 g arasındadır.
+[Nüfus ağırlıklı ek harita](pga_475_population.svg) insanların yaşadığı konumlardaki PGA değerlerine daha fazla ağırlık verir. Göç panelindeki iki ek PGA sütunu bu hesaba dayanır. Bu ek haritanın renk ölçeği 0–0,60 g arasındadır.
 
 2022, olaydan önceki son tam takvim yılıdır. [TÜİK’in 1 km² nüfus gridlerini](https://www.tuik.gov.tr/media/announcements/Grid_duzey_nufus_ist_TR.pdf) sabit tutmak, deprem sonrasında gerçekleşen göçün göstergeyi değiştirmesini önler.
 
@@ -65,7 +65,7 @@ Hesapta kullanılan hücre nüfuslarının toplamı 84.303.321 kişidir. Bu say�
 
 ## Analizde kullanımı
 
-Her ile ait iki gösterge [göç paneline](../data/processed/internal_migration_2018_2025.csv) `province_id` üzerinden bağlandı. Her ilin sekiz satırında değerler sabittir. Ana analizde PGA sürekli değişken olarak kullanılabilir. 2023 ile 2024–2025 dönemleri için giriş ve çıkış hızlarındaki değişimi ayrı incelemek, olay yılıyla sonraki yılların karışmasını önler. 648 satır, 648 bağımsız il anlamına gelmez. Yıllar içindeki bağımlılık ve komşu iller arasındaki ilişki istatistiksel analizde ayrıca ele alınmalıdır.
+[Göç analizinde](migration_analysis.md) il içindeki PGA noktalarının eşit ağırlıklı ortalamasını sürekli değişken olarak kullandık. Nüfus ağırlıklı PGA ile eğimleri yeniden hesaplayarak gösterge seçiminin sonuçları nasıl değiştirdiğini kontrol ettik. [Birleşik panelde](../data/processed/analysis_dataset.csv) her ilin sekiz satırında üç PGA değeri ve İBBS Düzey 2 bölge kodu sabittir. Her karşılaştırma için il başına tek bir değişim hesapladık.
 
 ## Yeniden üretim
 
@@ -92,4 +92,4 @@ Ham katmandan doğrulama isteğe bağlıdır. Bu adım toplam yaklaşık 92 MB t
 python -m scripts.prepare_population --download --check
 ```
 
-Önbellek doluysa `--download` gerekmiyor. `--check` olmadan çalıştırılan `scripts.prepare_population` ağırlıkları ve kalite tablosunu yeniler. Ardından `python scripts/build_hazard.py` ile nüfus ağırlıklı il ve analiz tablolarını güncelleyin.
+Önbellek doluysa `--download` gerekmiyor. `--check` olmadan çalıştırılan `scripts.prepare_population` ağırlıkları ve kalite tablosunu yeniler. Ardından `python scripts/build_hazard.py` ile birleşik paneli ve `python -m scripts.analyze_migration` ile göç analizi çıktılarını güncelleyin.

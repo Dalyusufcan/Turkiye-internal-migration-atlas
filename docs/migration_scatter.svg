@@ -1,0 +1,439 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1020" viewBox="0 0 1320 1020" lang="tr" role="img" aria-labelledby="title desc">
+<title id="title">İl ortalaması PGA ve göç hızlarındaki değişim</title>
+<desc id="desc">Her panel 81 ilin değişimini ve doğrusal eğilimi gösterir. Yatay eksen ildeki model noktalarının ortalama PGA değeridir.</desc>
+<style>text{font-family:Arial,"Liberation Sans",sans-serif;fill:#102f46}circle:hover{stroke:#102f46;stroke-width:2;fill-opacity:1}</style>
+<rect width="1320" height="1020" fill="#f5f8fa"/>
+<text x="40" y="54" font-size="35" font-weight="bold">İllerin göç hızları nasıl değişti?</text>
+<text x="40" y="91" font-size="20">Her nokta bir il, çizgi doğrusal eğilim. Dikey eksen 2018–2022 ortalamasına göre değişimi (‰) gösterir. Dikey ölçekler farklıdır.</text>
+<text x="86" y="148" font-size="24" font-weight="bold">Alınan göç  ·  2023</text>
+<rect x="86" y="166" width="530" height="305" fill="#fff"/>
+<path d="M174.33 166v305" stroke="#dee7ed"/>
+<text x="174.33" y="495" font-size="17" text-anchor="middle">0,1</text>
+<path d="M321.56 166v305" stroke="#dee7ed"/>
+<text x="321.56" y="495" font-size="17" text-anchor="middle">0,2</text>
+<path d="M468.78 166v305" stroke="#dee7ed"/>
+<text x="468.78" y="495" font-size="17" text-anchor="middle">0,3</text>
+<path d="M616.00 166v305" stroke="#dee7ed"/>
+<text x="616.00" y="495" font-size="17" text-anchor="middle">0,4</text>
+<text x="351" y="521" font-size="18" text-anchor="middle">İl ortalaması PGA (g)</text>
+<path d="M86 437.11h530" stroke="#8097a7"/>
+<text x="76" y="443.11" font-size="16" text-anchor="end">0</text>
+<path d="M86 369.33h530" stroke="#dee7ed"/>
+<text x="76" y="375.33" font-size="16" text-anchor="end">20</text>
+<path d="M86 301.56h530" stroke="#dee7ed"/>
+<text x="76" y="307.56" font-size="16" text-anchor="end">40</text>
+<path d="M86 233.78h530" stroke="#dee7ed"/>
+<text x="76" y="239.78" font-size="16" text-anchor="end">60</text>
+<path d="M86 166.00h530" stroke="#dee7ed"/>
+<text x="76" y="172.00" font-size="16" text-anchor="end">80</text>
+<circle cx="384.85" cy="434.59" r="5.4" fill="#006b73" fill-opacity=".71"><title>İstanbul · 0,243 g · +0,74 ‰</title></circle>
+<path d="M384.85 441.59l8 11" stroke="#476278"/>
+<text x="395.85" y="460.59" font-size="16" text-anchor="start" style="paint-order:stroke;stroke:white;stroke-width:3">İstanbul</text>
+<circle cx="488.54" cy="433.73" r="5.4" fill="#006b73" fill-opacity=".71"><title>Hatay · 0,313 g · +1,00 ‰</title></circle>
+<circle cx="473.33" cy="429.33" r="5.4" fill="#006b73" fill-opacity=".71"><title>Bursa · 0,303 g · +2,30 ‰</title></circle>
+<circle cx="518.76" cy="428.24" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kocaeli · 0,334 g · +2,62 ‰</title></circle>
+<circle cx="503.34" cy="426.65" r="5.4" fill="#006b73" fill-opacity=".71"><title>Manisa · 0,323 g · +3,09 ‰</title></circle>
+<circle cx="412.48" cy="426.57" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kahramanmaraş · 0,262 g · +3,11 ‰</title></circle>
+<circle cx="405.91" cy="426.52" r="5.4" fill="#006b73" fill-opacity=".71"><title>Tekirdağ · 0,257 g · +3,13 ‰</title></circle>
+<circle cx="306.00" cy="425.98" r="5.4" fill="#006b73" fill-opacity=".71"><title>Diyarbakır · 0,189 g · +3,28 ‰</title></circle>
+<circle cx="541.62" cy="422.36" r="5.4" fill="#006b73" fill-opacity=".71"><title>İzmir · 0,349 g · +4,35 ‰</title></circle>
+<circle cx="512.46" cy="421.52" r="5.4" fill="#006b73" fill-opacity=".71"><title>Denizli · 0,330 g · +4,60 ‰</title></circle>
+<circle cx="370.64" cy="420.06" r="5.4" fill="#006b73" fill-opacity=".71"><title>Uşak · 0,233 g · +5,03 ‰</title></circle>
+<circle cx="486.14" cy="419.06" r="5.4" fill="#006b73" fill-opacity=".71"><title>Bolu · 0,312 g · +5,33 ‰</title></circle>
+<circle cx="207.50" cy="417.26" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kayseri · 0,123 g · +5,86 ‰</title></circle>
+<circle cx="326.81" cy="416.73" r="5.4" fill="#006b73" fill-opacity=".71"><title>Adana · 0,204 g · +6,01 ‰</title></circle>
+<circle cx="389.86" cy="413.82" r="5.4" fill="#006b73" fill-opacity=".71"><title>Van · 0,246 g · +6,87 ‰</title></circle>
+<circle cx="254.51" cy="413.10" r="5.4" fill="#006b73" fill-opacity=".71"><title>Ankara · 0,154 g · +7,08 ‰</title></circle>
+<circle cx="416.99" cy="413.04" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kütahya · 0,265 g · +7,10 ‰</title></circle>
+<circle cx="509.46" cy="412.37" r="5.4" fill="#006b73" fill-opacity=".71"><title>Aydın · 0,328 g · +7,30 ‰</title></circle>
+<circle cx="280.01" cy="412.25" r="5.4" fill="#006b73" fill-opacity=".71"><title>Şırnak · 0,172 g · +7,34 ‰</title></circle>
+<circle cx="318.25" cy="411.97" r="5.4" fill="#006b73" fill-opacity=".71"><title>Gaziantep · 0,198 g · +7,42 ‰</title></circle>
+<circle cx="403.70" cy="411.77" r="5.4" fill="#006b73" fill-opacity=".71"><title>Malatya · 0,256 g · +7,48 ‰</title></circle>
+<circle cx="209.75" cy="410.59" r="5.4" fill="#006b73" fill-opacity=".71"><title>Konya · 0,124 g · +7,83 ‰</title></circle>
+<circle cx="502.95" cy="410.06" r="5.4" fill="#006b73" fill-opacity=".71"><title>Sakarya · 0,323 g · +7,98 ‰</title></circle>
+<circle cx="309.86" cy="409.91" r="5.4" fill="#006b73" fill-opacity=".71"><title>Antalya · 0,192 g · +8,03 ‰</title></circle>
+<circle cx="496.85" cy="408.39" r="5.4" fill="#006b73" fill-opacity=".71"><title>Çanakkale · 0,319 g · +8,47 ‰</title></circle>
+<circle cx="460.22" cy="408.16" r="5.4" fill="#006b73" fill-opacity=".71"><title>Adıyaman · 0,294 g · +8,54 ‰</title></circle>
+<circle cx="169.41" cy="407.67" r="5.4" fill="#006b73" fill-opacity=".71"><title>Şanlıurfa · 0,097 g · +8,69 ‰</title></circle>
+<circle cx="370.71" cy="407.62" r="5.4" fill="#006b73" fill-opacity=".71"><title>Afyonkarahisar · 0,233 g · +8,70 ‰</title></circle>
+<circle cx="386.90" cy="407.50" r="5.4" fill="#006b73" fill-opacity=".71"><title>Isparta · 0,244 g · +8,74 ‰</title></circle>
+<circle cx="541.90" cy="406.58" r="5.4" fill="#006b73" fill-opacity=".71"><title>Düzce · 0,350 g · +9,01 ‰</title></circle>
+<circle cx="452.00" cy="404.89" r="5.4" fill="#006b73" fill-opacity=".71"><title>Balıkesir · 0,289 g · +9,51 ‰</title></circle>
+<circle cx="113.49" cy="403.84" r="5.4" fill="#006b73" fill-opacity=".71"><title>Mardin · 0,059 g · +9,82 ‰</title></circle>
+<circle cx="392.62" cy="403.01" r="5.4" fill="#006b73" fill-opacity=".71"><title>Erzurum · 0,248 g · +10,06 ‰</title></circle>
+<circle cx="247.57" cy="402.83" r="5.4" fill="#006b73" fill-opacity=".71"><title>Batman · 0,150 g · +10,12 ‰</title></circle>
+<circle cx="248.59" cy="400.64" r="5.4" fill="#006b73" fill-opacity=".71"><title>Eskişehir · 0,150 g · +10,76 ‰</title></circle>
+<circle cx="287.46" cy="399.59" r="5.4" fill="#006b73" fill-opacity=".71"><title>Edirne · 0,177 g · +11,07 ‰</title></circle>
+<circle cx="155.82" cy="398.92" r="5.4" fill="#006b73" fill-opacity=".71"><title>Trabzon · 0,087 g · +11,27 ‰</title></circle>
+<circle cx="165.18" cy="398.63" r="5.4" fill="#006b73" fill-opacity=".71"><title>Mersin · 0,094 g · +11,36 ‰</title></circle>
+<circle cx="319.22" cy="397.85" r="5.4" fill="#006b73" fill-opacity=".71"><title>Bilecik · 0,198 g · +11,58 ‰</title></circle>
+<circle cx="237.00" cy="397.40" r="5.4" fill="#006b73" fill-opacity=".71"><title>Zonguldak · 0,143 g · +11,72 ‰</title></circle>
+<circle cx="408.87" cy="394.82" r="5.4" fill="#006b73" fill-opacity=".71"><title>Samsun · 0,259 g · +12,48 ‰</title></circle>
+<circle cx="596.65" cy="394.66" r="5.4" fill="#006b73" fill-opacity=".71"><title>Bingöl · 0,387 g · +12,53 ‰</title></circle>
+<circle cx="190.56" cy="393.43" r="5.4" fill="#006b73" fill-opacity=".71"><title>Bartın · 0,111 g · +12,89 ‰</title></circle>
+<circle cx="464.23" cy="393.33" r="5.4" fill="#006b73" fill-opacity=".71"><title>Muğla · 0,297 g · +12,92 ‰</title></circle>
+<circle cx="401.66" cy="392.60" r="5.4" fill="#006b73" fill-opacity=".71"><title>Bitlis · 0,254 g · +13,13 ‰</title></circle>
+<circle cx="189.73" cy="392.53" r="5.4" fill="#006b73" fill-opacity=".71"><title>Aksaray · 0,110 g · +13,16 ‰</title></circle>
+<circle cx="461.72" cy="390.90" r="5.4" fill="#006b73" fill-opacity=".71"><title>Osmaniye · 0,295 g · +13,63 ‰</title></circle>
+<circle cx="397.96" cy="390.77" r="5.4" fill="#006b73" fill-opacity=".71"><title>Karabük · 0,252 g · +13,67 ‰</title></circle>
+<circle cx="555.08" cy="389.77" r="5.4" fill="#006b73" fill-opacity=".71"><title>Amasya · 0,359 g · +13,97 ‰</title></circle>
+<circle cx="166.18" cy="389.39" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kırklareli · 0,094 g · +14,08 ‰</title></circle>
+<circle cx="321.06" cy="388.86" r="5.4" fill="#006b73" fill-opacity=".71"><title>Ordu · 0,200 g · +14,24 ‰</title></circle>
+<circle cx="377.80" cy="388.19" r="5.4" fill="#006b73" fill-opacity=".71"><title>Ağrı · 0,238 g · +14,44 ‰</title></circle>
+<circle cx="457.43" cy="388.15" r="5.4" fill="#006b73" fill-opacity=".71"><title>Muş · 0,292 g · +14,45 ‰</title></circle>
+<circle cx="149.90" cy="387.09" r="5.4" fill="#006b73" fill-opacity=".71"><title>Karaman · 0,083 g · +14,76 ‰</title></circle>
+<circle cx="343.71" cy="384.51" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kars · 0,215 g · +15,52 ‰</title></circle>
+<circle cx="414.12" cy="384.20" r="5.4" fill="#006b73" fill-opacity=".71"><title>Burdur · 0,263 g · +15,61 ‰</title></circle>
+<circle cx="572.97" cy="382.52" r="5.4" fill="#006b73" fill-opacity=".71"><title>Erzincan · 0,371 g · +16,11 ‰</title></circle>
+<circle cx="222.37" cy="381.34" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kırşehir · 0,133 g · +16,46 ‰</title></circle>
+<circle cx="201.80" cy="379.01" r="5.4" fill="#006b73" fill-opacity=".71"><title>Rize · 0,119 g · +17,14 ‰</title></circle>
+<circle cx="499.46" cy="378.76" r="5.4" fill="#006b73" fill-opacity=".71"><title>Tokat · 0,321 g · +17,22 ‰</title></circle>
+<circle cx="468.06" cy="375.39" r="5.4" fill="#006b73" fill-opacity=".71"><title>Çorum · 0,300 g · +18,21 ‰</title></circle>
+<circle cx="589.61" cy="374.71" r="5.4" fill="#006b73" fill-opacity=".71"><title>Yalova · 0,382 g · +18,41 ‰</title></circle>
+<circle cx="340.92" cy="374.08" r="5.4" fill="#006b73" fill-opacity=".71"><title>Ardahan · 0,213 g · +18,60 ‰</title></circle>
+<circle cx="390.14" cy="373.28" r="5.4" fill="#006b73" fill-opacity=".71"><title>Iğdır · 0,247 g · +18,84 ‰</title></circle>
+<circle cx="190.83" cy="367.50" r="5.4" fill="#006b73" fill-opacity=".71"><title>Nevşehir · 0,111 g · +20,54 ‰</title></circle>
+<circle cx="332.94" cy="367.36" r="5.4" fill="#006b73" fill-opacity=".71"><title>Hakkari · 0,208 g · +20,58 ‰</title></circle>
+<circle cx="274.34" cy="365.34" r="5.4" fill="#006b73" fill-opacity=".71"><title>Artvin · 0,168 g · +21,18 ‰</title></circle>
+<circle cx="302.61" cy="360.50" r="5.4" fill="#006b73" fill-opacity=".71"><title>Giresun · 0,187 g · +22,61 ‰</title></circle>
+<circle cx="515.09" cy="357.25" r="5.4" fill="#006b73" fill-opacity=".71"><title>Elazığ · 0,331 g · +23,57 ‰</title></circle>
+<circle cx="235.92" cy="354.36" r="5.4" fill="#006b73" fill-opacity=".71"><title>Yozgat · 0,142 g · +24,42 ‰</title></circle>
+<circle cx="350.09" cy="351.96" r="5.4" fill="#006b73" fill-opacity=".71"><title>Siirt · 0,219 g · +25,13 ‰</title></circle>
+<circle cx="196.67" cy="348.81" r="5.4" fill="#006b73" fill-opacity=".71"><title>Niğde · 0,115 g · +26,05 ‰</title></circle>
+<circle cx="331.25" cy="348.14" r="5.4" fill="#006b73" fill-opacity=".71"><title>Bayburt · 0,207 g · +26,26 ‰</title></circle>
+<circle cx="240.11" cy="345.81" r="5.4" fill="#006b73" fill-opacity=".71"><title>Sinop · 0,145 g · +26,94 ‰</title></circle>
+<circle cx="346.76" cy="343.81" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kastamonu · 0,217 g · +27,53 ‰</title></circle>
+<circle cx="308.78" cy="329.40" r="5.4" fill="#006b73" fill-opacity=".71"><title>Sivas · 0,191 g · +31,78 ‰</title></circle>
+<circle cx="348.81" cy="322.42" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kilis · 0,219 g · +33,84 ‰</title></circle>
+<circle cx="346.15" cy="320.55" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kırıkkale · 0,217 g · +34,39 ‰</title></circle>
+<circle cx="554.39" cy="314.96" r="5.4" fill="#006b73" fill-opacity=".71"><title>Çankırı · 0,358 g · +36,04 ‰</title></circle>
+<circle cx="436.99" cy="287.25" r="5.4" fill="#006b73" fill-opacity=".71"><title>Tunceli · 0,278 g · +44,22 ‰</title></circle>
+<circle cx="317.56" cy="210.00" r="5.4" fill="#006b73" fill-opacity=".71"><title>Gümüşhane · 0,197 g · +67,02 ‰</title></circle>
+<text x="328.56" y="215.00" font-size="16" text-anchor="start" style="paint-order:stroke;stroke:white;stroke-width:3">Gümüşhane</text>
+<path d="M113.49 380.97L596.65 395.80" stroke="#102f46" stroke-width="2.6" pointer-events="none"/>
+<text x="736" y="148" font-size="24" font-weight="bold">Verilen göç  ·  2023</text>
+<rect x="736" y="166" width="530" height="305" fill="#fff"/>
+<path d="M824.33 166v305" stroke="#dee7ed"/>
+<text x="824.33" y="495" font-size="17" text-anchor="middle">0,1</text>
+<path d="M971.56 166v305" stroke="#dee7ed"/>
+<text x="971.56" y="495" font-size="17" text-anchor="middle">0,2</text>
+<path d="M1118.78 166v305" stroke="#dee7ed"/>
+<text x="1118.78" y="495" font-size="17" text-anchor="middle">0,3</text>
+<path d="M1266.00 166v305" stroke="#dee7ed"/>
+<text x="1266.00" y="495" font-size="17" text-anchor="middle">0,4</text>
+<text x="1001" y="521" font-size="18" text-anchor="middle">İl ortalaması PGA (g)</text>
+<path d="M736 449.97h530" stroke="#dee7ed"/>
+<text x="726" y="455.97" font-size="16" text-anchor="end">−25</text>
+<path d="M736 397.38h530" stroke="#8097a7"/>
+<text x="726" y="403.38" font-size="16" text-anchor="end">0</text>
+<path d="M736 344.79h530" stroke="#dee7ed"/>
+<text x="726" y="350.79" font-size="16" text-anchor="end">25</text>
+<path d="M736 292.21h530" stroke="#dee7ed"/>
+<text x="726" y="298.21" font-size="16" text-anchor="end">50</text>
+<path d="M736 239.62h530" stroke="#dee7ed"/>
+<text x="726" y="245.62" font-size="16" text-anchor="end">75</text>
+<path d="M736 187.03h530" stroke="#dee7ed"/>
+<text x="726" y="193.03" font-size="16" text-anchor="end">100</text>
+<circle cx="967.56" cy="449.44" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Gümüşhane · 0,197 g · −24,75 ‰</title></circle>
+<text x="978.56" y="454.44" font-size="16" text-anchor="start" style="paint-order:stroke;stroke:white;stroke-width:3">Gümüşhane</text>
+<circle cx="1204.39" cy="431.85" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Çankırı · 0,358 g · −16,39 ‰</title></circle>
+<circle cx="996.15" cy="413.37" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kırıkkale · 0,217 g · −7,60 ‰</title></circle>
+<circle cx="1149.46" cy="408.03" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Tokat · 0,321 g · −5,06 ‰</title></circle>
+<circle cx="890.11" cy="402.66" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Sinop · 0,145 g · −2,51 ‰</title></circle>
+<circle cx="846.67" cy="401.94" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Niğde · 0,115 g · −2,17 ‰</title></circle>
+<circle cx="971.06" cy="400.72" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Ordu · 0,200 g · −1,59 ‰</title></circle>
+<circle cx="998.81" cy="400.60" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kilis · 0,219 g · −1,53 ‰</title></circle>
+<circle cx="996.76" cy="400.51" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kastamonu · 0,217 g · −1,49 ‰</title></circle>
+<circle cx="1239.61" cy="399.88" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Yalova · 0,382 g · −1,19 ‰</title></circle>
+<circle cx="952.61" cy="399.65" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Giresun · 0,187 g · −1,08 ‰</title></circle>
+<circle cx="840.56" cy="399.43" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Bartın · 0,111 g · −0,98 ‰</title></circle>
+<circle cx="1000.09" cy="397.84" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Siirt · 0,219 g · −0,22 ‰</title></circle>
+<circle cx="887.00" cy="397.06" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Zonguldak · 0,143 g · +0,15 ‰</title></circle>
+<circle cx="1047.96" cy="396.85" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Karabük · 0,252 g · +0,25 ‰</title></circle>
+<circle cx="819.41" cy="396.58" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Şanlıurfa · 0,097 g · +0,38 ‰</title></circle>
+<circle cx="763.49" cy="396.48" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Mardin · 0,059 g · +0,43 ‰</title></circle>
+<circle cx="1165.09" cy="396.32" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Elazığ · 0,331 g · +0,50 ‰</title></circle>
+<circle cx="1118.06" cy="396.29" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Çorum · 0,300 g · +0,52 ‰</title></circle>
+<circle cx="839.73" cy="396.22" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Aksaray · 0,110 g · +0,55 ‰</title></circle>
+<circle cx="816.18" cy="396.06" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kırklareli · 0,094 g · +0,63 ‰</title></circle>
+<circle cx="859.75" cy="394.87" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Konya · 0,124 g · +1,19 ‰</title></circle>
+<circle cx="885.92" cy="394.55" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Yozgat · 0,142 g · +1,35 ‰</title></circle>
+<circle cx="1086.99" cy="394.23" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Tunceli · 0,278 g · +1,50 ‰</title></circle>
+<circle cx="872.37" cy="394.01" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kırşehir · 0,133 g · +1,60 ‰</title></circle>
+<circle cx="1152.95" cy="393.85" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Sakarya · 0,323 g · +1,68 ‰</title></circle>
+<circle cx="993.71" cy="393.61" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kars · 0,215 g · +1,79 ‰</title></circle>
+<circle cx="1146.85" cy="393.55" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Çanakkale · 0,319 g · +1,82 ‰</title></circle>
+<circle cx="1136.14" cy="393.50" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Bolu · 0,312 g · +1,84 ‰</title></circle>
+<circle cx="1027.80" cy="393.39" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Ağrı · 0,238 g · +1,90 ‰</title></circle>
+<circle cx="1020.71" cy="392.97" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Afyonkarahisar · 0,233 g · +2,10 ‰</title></circle>
+<circle cx="937.46" cy="392.81" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Edirne · 0,177 g · +2,17 ‰</title></circle>
+<circle cx="1020.64" cy="392.46" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Uşak · 0,233 g · +2,34 ‰</title></circle>
+<circle cx="1102.00" cy="392.31" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Balıkesir · 0,289 g · +2,41 ‰</title></circle>
+<circle cx="930.01" cy="391.73" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Şırnak · 0,172 g · +2,68 ‰</title></circle>
+<circle cx="897.57" cy="391.60" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Batman · 0,150 g · +2,75 ‰</title></circle>
+<circle cx="982.94" cy="391.07" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Hakkari · 0,208 g · +3,00 ‰</title></circle>
+<circle cx="1042.62" cy="391.04" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Erzurum · 0,248 g · +3,02 ‰</title></circle>
+<circle cx="851.80" cy="390.83" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Rize · 0,119 g · +3,11 ‰</title></circle>
+<circle cx="1205.08" cy="390.78" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Amasya · 0,359 g · +3,14 ‰</title></circle>
+<circle cx="1162.46" cy="390.78" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Denizli · 0,330 g · +3,14 ‰</title></circle>
+<circle cx="1153.34" cy="390.61" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Manisa · 0,323 g · +3,22 ‰</title></circle>
+<circle cx="1040.14" cy="390.47" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Iğdır · 0,247 g · +3,28 ‰</title></circle>
+<circle cx="1246.65" cy="390.02" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Bingöl · 0,387 g · +3,50 ‰</title></circle>
+<circle cx="898.59" cy="389.49" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Eskişehir · 0,150 g · +3,75 ‰</title></circle>
+<circle cx="1191.62" cy="389.42" r="5.4" fill="#ae481c" fill-opacity=".71"><title>İzmir · 0,349 g · +3,79 ‰</title></circle>
+<circle cx="959.86" cy="388.94" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Antalya · 0,192 g · +4,01 ‰</title></circle>
+<circle cx="1114.23" cy="388.43" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Muğla · 0,297 g · +4,25 ‰</title></circle>
+<circle cx="1159.46" cy="388.42" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Aydın · 0,328 g · +4,26 ‰</title></circle>
+<circle cx="1107.43" cy="388.41" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Muş · 0,292 g · +4,26 ‰</title></circle>
+<circle cx="1051.66" cy="388.27" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Bitlis · 0,254 g · +4,33 ‰</title></circle>
+<circle cx="1036.90" cy="388.10" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Isparta · 0,244 g · +4,41 ‰</title></circle>
+<circle cx="990.92" cy="387.89" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Ardahan · 0,213 g · +4,51 ‰</title></circle>
+<circle cx="1058.87" cy="387.67" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Samsun · 0,259 g · +4,62 ‰</title></circle>
+<circle cx="840.83" cy="387.59" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Nevşehir · 0,111 g · +4,66 ‰</title></circle>
+<circle cx="799.90" cy="387.56" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Karaman · 0,083 g · +4,67 ‰</title></circle>
+<circle cx="857.50" cy="387.41" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kayseri · 0,123 g · +4,74 ‰</title></circle>
+<circle cx="1055.91" cy="387.09" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Tekirdağ · 0,257 g · +4,89 ‰</title></circle>
+<circle cx="958.78" cy="387.07" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Sivas · 0,191 g · +4,90 ‰</title></circle>
+<circle cx="969.22" cy="386.50" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Bilecik · 0,198 g · +5,17 ‰</title></circle>
+<circle cx="805.82" cy="386.48" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Trabzon · 0,087 g · +5,18 ‰</title></circle>
+<circle cx="1123.33" cy="386.20" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Bursa · 0,303 g · +5,32 ‰</title></circle>
+<circle cx="956.00" cy="386.17" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Diyarbakır · 0,189 g · +5,33 ‰</title></circle>
+<circle cx="1191.90" cy="386.12" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Düzce · 0,350 g · +5,35 ‰</title></circle>
+<circle cx="1168.76" cy="385.43" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kocaeli · 0,334 g · +5,68 ‰</title></circle>
+<circle cx="815.18" cy="385.26" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Mersin · 0,094 g · +5,76 ‰</title></circle>
+<circle cx="924.34" cy="384.51" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Artvin · 0,168 g · +6,12 ‰</title></circle>
+<circle cx="904.51" cy="384.50" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Ankara · 0,154 g · +6,12 ‰</title></circle>
+<circle cx="1064.12" cy="383.24" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Burdur · 0,263 g · +6,72 ‰</title></circle>
+<circle cx="976.81" cy="382.33" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Adana · 0,204 g · +7,15 ‰</title></circle>
+<circle cx="1039.86" cy="382.10" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Van · 0,246 g · +7,26 ‰</title></circle>
+<circle cx="981.25" cy="381.90" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Bayburt · 0,207 g · +7,36 ‰</title></circle>
+<circle cx="968.25" cy="379.91" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Gaziantep · 0,198 g · +8,30 ‰</title></circle>
+<circle cx="1034.85" cy="378.75" r="5.4" fill="#ae481c" fill-opacity=".71"><title>İstanbul · 0,243 g · +8,86 ‰</title></circle>
+<circle cx="1066.99" cy="368.67" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kütahya · 0,265 g · +13,65 ‰</title></circle>
+<circle cx="1222.97" cy="366.34" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Erzincan · 0,371 g · +14,76 ‰</title></circle>
+<circle cx="1111.72" cy="359.30" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Osmaniye · 0,295 g · +18,11 ‰</title></circle>
+<circle cx="1110.22" cy="307.72" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Adıyaman · 0,294 g · +42,63 ‰</title></circle>
+<text x="1121.22" y="312.72" font-size="16" text-anchor="start" style="paint-order:stroke;stroke:white;stroke-width:3">Adıyaman</text>
+<circle cx="1062.48" cy="305.40" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kahramanmaraş · 0,262 g · +43,73 ‰</title></circle>
+<text x="1051.48" y="310.40" font-size="16" text-anchor="end" style="paint-order:stroke;stroke:white;stroke-width:3">Kahramanmaraş</text>
+<circle cx="1138.54" cy="236.09" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Hatay · 0,313 g · +76,68 ‰</title></circle>
+<text x="1127.54" y="241.09" font-size="16" text-anchor="end" style="paint-order:stroke;stroke:white;stroke-width:3">Hatay</text>
+<circle cx="1053.70" cy="199.81" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Malatya · 0,256 g · +93,93 ‰</title></circle>
+<text x="1064.70" y="204.81" font-size="16" text-anchor="start" style="paint-order:stroke;stroke:white;stroke-width:3">Malatya</text>
+<path d="M763.49 395.54L1246.65 376.13" stroke="#102f46" stroke-width="2.6" pointer-events="none"/>
+<text x="86" y="568" font-size="24" font-weight="bold">Alınan göç  ·  2024–2025</text>
+<rect x="86" y="586" width="530" height="305" fill="#fff"/>
+<path d="M174.33 586v305" stroke="#dee7ed"/>
+<text x="174.33" y="915" font-size="17" text-anchor="middle">0,1</text>
+<path d="M321.56 586v305" stroke="#dee7ed"/>
+<text x="321.56" y="915" font-size="17" text-anchor="middle">0,2</text>
+<path d="M468.78 586v305" stroke="#dee7ed"/>
+<text x="468.78" y="915" font-size="17" text-anchor="middle">0,3</text>
+<path d="M616.00 586v305" stroke="#dee7ed"/>
+<text x="616.00" y="915" font-size="17" text-anchor="middle">0,4</text>
+<text x="351" y="941" font-size="18" text-anchor="middle">İl ortalaması PGA (g)</text>
+<path d="M86 852.18h530" stroke="#dee7ed"/>
+<text x="76" y="858.18" font-size="16" text-anchor="end">−30</text>
+<path d="M86 796.73h530" stroke="#dee7ed"/>
+<text x="76" y="802.73" font-size="16" text-anchor="end">−20</text>
+<path d="M86 741.27h530" stroke="#dee7ed"/>
+<text x="76" y="747.27" font-size="16" text-anchor="end">−10</text>
+<path d="M86 685.82h530" stroke="#8097a7"/>
+<text x="76" y="691.82" font-size="16" text-anchor="end">0</text>
+<path d="M86 630.36h530" stroke="#dee7ed"/>
+<text x="76" y="636.36" font-size="16" text-anchor="end">10</text>
+<circle cx="331.25" cy="853.13" r="5.4" fill="#006b73" fill-opacity=".71"><title>Bayburt · 0,207 g · −30,17 ‰</title></circle>
+<text x="342.25" y="858.13" font-size="16" text-anchor="start" style="paint-order:stroke;stroke:white;stroke-width:3">Bayburt</text>
+<circle cx="554.39" cy="823.20" r="5.4" fill="#006b73" fill-opacity=".71"><title>Çankırı · 0,358 g · −24,77 ‰</title></circle>
+<circle cx="317.56" cy="819.58" r="5.4" fill="#006b73" fill-opacity=".71"><title>Gümüşhane · 0,197 g · −24,12 ‰</title></circle>
+<circle cx="240.11" cy="787.08" r="5.4" fill="#006b73" fill-opacity=".71"><title>Sinop · 0,145 g · −18,26 ‰</title></circle>
+<circle cx="436.99" cy="783.37" r="5.4" fill="#006b73" fill-opacity=".71"><title>Tunceli · 0,278 g · −17,59 ‰</title></circle>
+<circle cx="302.61" cy="782.77" r="5.4" fill="#006b73" fill-opacity=".71"><title>Giresun · 0,187 g · −17,48 ‰</title></circle>
+<circle cx="397.96" cy="774.18" r="5.4" fill="#006b73" fill-opacity=".71"><title>Karabük · 0,252 g · −15,93 ‰</title></circle>
+<circle cx="201.80" cy="773.18" r="5.4" fill="#006b73" fill-opacity=".71"><title>Rize · 0,119 g · −15,75 ‰</title></circle>
+<circle cx="572.97" cy="766.37" r="5.4" fill="#006b73" fill-opacity=".71"><title>Erzincan · 0,371 g · −14,53 ‰</title></circle>
+<circle cx="274.34" cy="758.85" r="5.4" fill="#006b73" fill-opacity=".71"><title>Artvin · 0,168 g · −13,17 ‰</title></circle>
+<circle cx="321.06" cy="756.16" r="5.4" fill="#006b73" fill-opacity=".71"><title>Ordu · 0,200 g · −12,68 ‰</title></circle>
+<circle cx="346.76" cy="748.06" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kastamonu · 0,217 g · −11,22 ‰</title></circle>
+<circle cx="308.78" cy="744.72" r="5.4" fill="#006b73" fill-opacity=".71"><title>Sivas · 0,191 g · −10,62 ‰</title></circle>
+<circle cx="486.14" cy="737.25" r="5.4" fill="#006b73" fill-opacity=".71"><title>Bolu · 0,312 g · −9,28 ‰</title></circle>
+<circle cx="596.65" cy="736.83" r="5.4" fill="#006b73" fill-opacity=".71"><title>Bingöl · 0,387 g · −9,20 ‰</title></circle>
+<circle cx="386.90" cy="735.22" r="5.4" fill="#006b73" fill-opacity=".71"><title>Isparta · 0,244 g · −8,91 ‰</title></circle>
+<circle cx="190.56" cy="734.18" r="5.4" fill="#006b73" fill-opacity=".71"><title>Bartın · 0,111 g · −8,72 ‰</title></circle>
+<circle cx="196.67" cy="732.97" r="5.4" fill="#006b73" fill-opacity=".71"><title>Niğde · 0,115 g · −8,50 ‰</title></circle>
+<circle cx="414.12" cy="732.17" r="5.4" fill="#006b73" fill-opacity=".71"><title>Burdur · 0,263 g · −8,36 ‰</title></circle>
+<circle cx="155.82" cy="731.53" r="5.4" fill="#006b73" fill-opacity=".71"><title>Trabzon · 0,087 g · −8,24 ‰</title></circle>
+<circle cx="222.37" cy="727.30" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kırşehir · 0,133 g · −7,48 ‰</title></circle>
+<circle cx="405.91" cy="726.75" r="5.4" fill="#006b73" fill-opacity=".71"><title>Tekirdağ · 0,257 g · −7,38 ‰</title></circle>
+<circle cx="496.85" cy="724.70" r="5.4" fill="#006b73" fill-opacity=".71"><title>Çanakkale · 0,319 g · −7,01 ‰</title></circle>
+<circle cx="280.01" cy="724.11" r="5.4" fill="#006b73" fill-opacity=".71"><title>Şırnak · 0,172 g · −6,91 ‰</title></circle>
+<circle cx="392.62" cy="720.49" r="5.4" fill="#006b73" fill-opacity=".71"><title>Erzurum · 0,248 g · −6,25 ‰</title></circle>
+<circle cx="370.64" cy="720.46" r="5.4" fill="#006b73" fill-opacity=".71"><title>Uşak · 0,233 g · −6,25 ‰</title></circle>
+<circle cx="319.22" cy="719.74" r="5.4" fill="#006b73" fill-opacity=".71"><title>Bilecik · 0,198 g · −6,12 ‰</title></circle>
+<circle cx="166.18" cy="719.13" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kırklareli · 0,094 g · −6,01 ‰</title></circle>
+<circle cx="350.09" cy="719.01" r="5.4" fill="#006b73" fill-opacity=".71"><title>Siirt · 0,219 g · −5,99 ‰</title></circle>
+<circle cx="149.90" cy="716.35" r="5.4" fill="#006b73" fill-opacity=".71"><title>Karaman · 0,083 g · −5,51 ‰</title></circle>
+<circle cx="235.92" cy="715.02" r="5.4" fill="#006b73" fill-opacity=".71"><title>Yozgat · 0,142 g · −5,27 ‰</title></circle>
+<circle cx="370.71" cy="712.91" r="5.4" fill="#006b73" fill-opacity=".71"><title>Afyonkarahisar · 0,233 g · −4,89 ‰</title></circle>
+<circle cx="555.08" cy="712.53" r="5.4" fill="#006b73" fill-opacity=".71"><title>Amasya · 0,359 g · −4,82 ‰</title></circle>
+<circle cx="509.46" cy="712.42" r="5.4" fill="#006b73" fill-opacity=".71"><title>Aydın · 0,328 g · −4,80 ‰</title></circle>
+<circle cx="518.76" cy="712.17" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kocaeli · 0,334 g · −4,75 ‰</title></circle>
+<circle cx="515.09" cy="711.63" r="5.4" fill="#006b73" fill-opacity=".71"><title>Elazığ · 0,331 g · −4,65 ‰</title></circle>
+<circle cx="541.90" cy="710.46" r="5.4" fill="#006b73" fill-opacity=".71"><title>Düzce · 0,350 g · −4,44 ‰</title></circle>
+<circle cx="503.34" cy="710.17" r="5.4" fill="#006b73" fill-opacity=".71"><title>Manisa · 0,323 g · −4,39 ‰</title></circle>
+<circle cx="346.15" cy="710.10" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kırıkkale · 0,217 g · −4,38 ‰</title></circle>
+<circle cx="468.06" cy="709.95" r="5.4" fill="#006b73" fill-opacity=".71"><title>Çorum · 0,300 g · −4,35 ‰</title></circle>
+<circle cx="343.71" cy="709.71" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kars · 0,215 g · −4,31 ‰</title></circle>
+<circle cx="416.99" cy="709.35" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kütahya · 0,265 g · −4,24 ‰</title></circle>
+<circle cx="390.14" cy="708.74" r="5.4" fill="#006b73" fill-opacity=".71"><title>Iğdır · 0,247 g · −4,13 ‰</title></circle>
+<circle cx="189.73" cy="707.31" r="5.4" fill="#006b73" fill-opacity=".71"><title>Aksaray · 0,110 g · −3,88 ‰</title></circle>
+<circle cx="237.00" cy="706.98" r="5.4" fill="#006b73" fill-opacity=".71"><title>Zonguldak · 0,143 g · −3,82 ‰</title></circle>
+<circle cx="541.62" cy="706.82" r="5.4" fill="#006b73" fill-opacity=".71"><title>İzmir · 0,349 g · −3,79 ‰</title></circle>
+<circle cx="340.92" cy="705.18" r="5.4" fill="#006b73" fill-opacity=".71"><title>Ardahan · 0,213 g · −3,49 ‰</title></circle>
+<circle cx="452.00" cy="704.92" r="5.4" fill="#006b73" fill-opacity=".71"><title>Balıkesir · 0,289 g · −3,44 ‰</title></circle>
+<circle cx="473.33" cy="704.33" r="5.4" fill="#006b73" fill-opacity=".71"><title>Bursa · 0,303 g · −3,34 ‰</title></circle>
+<circle cx="512.46" cy="702.96" r="5.4" fill="#006b73" fill-opacity=".71"><title>Denizli · 0,330 g · −3,09 ‰</title></circle>
+<circle cx="502.95" cy="702.72" r="5.4" fill="#006b73" fill-opacity=".71"><title>Sakarya · 0,323 g · −3,05 ‰</title></circle>
+<circle cx="464.23" cy="701.99" r="5.4" fill="#006b73" fill-opacity=".71"><title>Muğla · 0,297 g · −2,92 ‰</title></circle>
+<circle cx="287.46" cy="700.16" r="5.4" fill="#006b73" fill-opacity=".71"><title>Edirne · 0,177 g · −2,59 ‰</title></circle>
+<circle cx="408.87" cy="700.16" r="5.4" fill="#006b73" fill-opacity=".71"><title>Samsun · 0,259 g · −2,59 ‰</title></circle>
+<circle cx="113.49" cy="700.07" r="5.4" fill="#006b73" fill-opacity=".71"><title>Mardin · 0,059 g · −2,57 ‰</title></circle>
+<circle cx="384.85" cy="699.21" r="5.4" fill="#006b73" fill-opacity=".71"><title>İstanbul · 0,243 g · −2,42 ‰</title></circle>
+<circle cx="401.66" cy="699.10" r="5.4" fill="#006b73" fill-opacity=".71"><title>Bitlis · 0,254 g · −2,39 ‰</title></circle>
+<circle cx="209.75" cy="698.84" r="5.4" fill="#006b73" fill-opacity=".71"><title>Konya · 0,124 g · −2,35 ‰</title></circle>
+<circle cx="457.43" cy="697.75" r="5.4" fill="#006b73" fill-opacity=".71"><title>Muş · 0,292 g · −2,15 ‰</title></circle>
+<circle cx="348.81" cy="697.36" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kilis · 0,219 g · −2,08 ‰</title></circle>
+<circle cx="207.50" cy="696.04" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kayseri · 0,123 g · −1,84 ‰</title></circle>
+<circle cx="377.80" cy="695.38" r="5.4" fill="#006b73" fill-opacity=".71"><title>Ağrı · 0,238 g · −1,72 ‰</title></circle>
+<circle cx="247.57" cy="692.22" r="5.4" fill="#006b73" fill-opacity=".71"><title>Batman · 0,150 g · −1,15 ‰</title></circle>
+<circle cx="169.41" cy="691.17" r="5.4" fill="#006b73" fill-opacity=".71"><title>Şanlıurfa · 0,097 g · −0,96 ‰</title></circle>
+<circle cx="309.86" cy="690.87" r="5.4" fill="#006b73" fill-opacity=".71"><title>Antalya · 0,192 g · −0,91 ‰</title></circle>
+<circle cx="332.94" cy="690.45" r="5.4" fill="#006b73" fill-opacity=".71"><title>Hakkari · 0,208 g · −0,84 ‰</title></circle>
+<circle cx="254.51" cy="690.04" r="5.4" fill="#006b73" fill-opacity=".71"><title>Ankara · 0,154 g · −0,76 ‰</title></circle>
+<circle cx="248.59" cy="689.09" r="5.4" fill="#006b73" fill-opacity=".71"><title>Eskişehir · 0,150 g · −0,59 ‰</title></circle>
+<circle cx="306.00" cy="686.83" r="5.4" fill="#006b73" fill-opacity=".71"><title>Diyarbakır · 0,189 g · −0,18 ‰</title></circle>
+<circle cx="165.18" cy="686.82" r="5.4" fill="#006b73" fill-opacity=".71"><title>Mersin · 0,094 g · −0,18 ‰</title></circle>
+<circle cx="326.81" cy="686.00" r="5.4" fill="#006b73" fill-opacity=".71"><title>Adana · 0,204 g · −0,03 ‰</title></circle>
+<circle cx="461.72" cy="686.00" r="5.4" fill="#006b73" fill-opacity=".71"><title>Osmaniye · 0,295 g · −0,03 ‰</title></circle>
+<circle cx="389.86" cy="685.77" r="5.4" fill="#006b73" fill-opacity=".71"><title>Van · 0,246 g · +0,01 ‰</title></circle>
+<circle cx="589.61" cy="685.16" r="5.4" fill="#006b73" fill-opacity=".71"><title>Yalova · 0,382 g · +0,12 ‰</title></circle>
+<circle cx="499.46" cy="680.97" r="5.4" fill="#006b73" fill-opacity=".71"><title>Tokat · 0,321 g · +0,87 ‰</title></circle>
+<circle cx="318.25" cy="673.12" r="5.4" fill="#006b73" fill-opacity=".71"><title>Gaziantep · 0,198 g · +2,29 ‰</title></circle>
+<circle cx="190.83" cy="670.16" r="5.4" fill="#006b73" fill-opacity=".71"><title>Nevşehir · 0,111 g · +2,82 ‰</title></circle>
+<circle cx="460.22" cy="656.73" r="5.4" fill="#006b73" fill-opacity=".71"><title>Adıyaman · 0,294 g · +5,25 ‰</title></circle>
+<circle cx="412.48" cy="652.03" r="5.4" fill="#006b73" fill-opacity=".71"><title>Kahramanmaraş · 0,262 g · +6,09 ‰</title></circle>
+<circle cx="403.70" cy="637.33" r="5.4" fill="#006b73" fill-opacity=".71"><title>Malatya · 0,256 g · +8,74 ‰</title></circle>
+<circle cx="488.54" cy="624.80" r="5.4" fill="#006b73" fill-opacity=".71"><title>Hatay · 0,313 g · +11,00 ‰</title></circle>
+<text x="477.54" y="629.80" font-size="16" text-anchor="end" style="paint-order:stroke;stroke:white;stroke-width:3">Hatay</text>
+<path d="M113.49 717.93L596.65 713.25" stroke="#102f46" stroke-width="2.6" pointer-events="none"/>
+<text x="736" y="568" font-size="24" font-weight="bold">Verilen göç  ·  2024–2025</text>
+<rect x="736" y="586" width="530" height="305" fill="#fff"/>
+<path d="M824.33 586v305" stroke="#dee7ed"/>
+<text x="824.33" y="915" font-size="17" text-anchor="middle">0,1</text>
+<path d="M971.56 586v305" stroke="#dee7ed"/>
+<text x="971.56" y="915" font-size="17" text-anchor="middle">0,2</text>
+<path d="M1118.78 586v305" stroke="#dee7ed"/>
+<text x="1118.78" y="915" font-size="17" text-anchor="middle">0,3</text>
+<path d="M1266.00 586v305" stroke="#dee7ed"/>
+<text x="1266.00" y="915" font-size="17" text-anchor="middle">0,4</text>
+<text x="1001" y="941" font-size="18" text-anchor="middle">İl ortalaması PGA (g)</text>
+<path d="M736 891.00h530" stroke="#dee7ed"/>
+<text x="726" y="897.00" font-size="16" text-anchor="end">−15</text>
+<path d="M736 841.81h530" stroke="#dee7ed"/>
+<text x="726" y="847.81" font-size="16" text-anchor="end">−10</text>
+<path d="M736 792.61h530" stroke="#dee7ed"/>
+<text x="726" y="798.61" font-size="16" text-anchor="end">−5</text>
+<path d="M736 743.42h530" stroke="#8097a7"/>
+<text x="726" y="749.42" font-size="16" text-anchor="end">0</text>
+<path d="M736 694.23h530" stroke="#dee7ed"/>
+<text x="726" y="700.23" font-size="16" text-anchor="end">5</text>
+<path d="M736 645.03h530" stroke="#dee7ed"/>
+<text x="726" y="651.03" font-size="16" text-anchor="end">10</text>
+<path d="M736 595.84h530" stroke="#dee7ed"/>
+<text x="726" y="601.84" font-size="16" text-anchor="end">15</text>
+<circle cx="967.56" cy="852.39" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Gümüşhane · 0,197 g · −11,08 ‰</title></circle>
+<text x="978.56" y="857.39" font-size="16" text-anchor="start" style="paint-order:stroke;stroke:white;stroke-width:3">Gümüşhane</text>
+<circle cx="1149.46" cy="838.80" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Tokat · 0,321 g · −9,69 ‰</title></circle>
+<circle cx="1047.96" cy="811.98" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Karabük · 0,252 g · −6,97 ‰</title></circle>
+<circle cx="952.61" cy="810.48" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Giresun · 0,187 g · −6,82 ‰</title></circle>
+<circle cx="1136.14" cy="807.19" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Bolu · 0,312 g · −6,48 ‰</title></circle>
+<circle cx="1204.39" cy="798.57" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Çankırı · 0,358 g · −5,61 ‰</title></circle>
+<circle cx="805.82" cy="795.95" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Trabzon · 0,087 g · −5,34 ‰</title></circle>
+<circle cx="851.80" cy="795.77" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Rize · 0,119 g · −5,32 ‰</title></circle>
+<circle cx="971.06" cy="793.74" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Ordu · 0,200 g · −5,11 ‰</title></circle>
+<circle cx="1165.09" cy="792.80" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Elazığ · 0,331 g · −5,02 ‰</title></circle>
+<circle cx="904.51" cy="789.52" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Ankara · 0,154 g · −4,69 ‰</title></circle>
+<circle cx="1034.85" cy="788.03" r="5.4" fill="#ae481c" fill-opacity=".71"><title>İstanbul · 0,243 g · −4,53 ‰</title></circle>
+<circle cx="887.00" cy="786.91" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Zonguldak · 0,143 g · −4,42 ‰</title></circle>
+<circle cx="1042.62" cy="781.36" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Erzurum · 0,248 g · −3,86 ‰</title></circle>
+<circle cx="1168.76" cy="781.18" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kocaeli · 0,334 g · −3,84 ‰</title></circle>
+<circle cx="968.25" cy="780.89" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Gaziantep · 0,198 g · −3,81 ‰</title></circle>
+<circle cx="1222.97" cy="779.37" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Erzincan · 0,371 g · −3,65 ‰</title></circle>
+<circle cx="959.86" cy="778.50" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Antalya · 0,192 g · −3,57 ‰</title></circle>
+<circle cx="857.50" cy="777.69" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kayseri · 0,123 g · −3,48 ‰</title></circle>
+<circle cx="1191.90" cy="774.60" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Düzce · 0,350 g · −3,17 ‰</title></circle>
+<circle cx="996.15" cy="773.25" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kırıkkale · 0,217 g · −3,03 ‰</title></circle>
+<circle cx="1058.87" cy="773.23" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Samsun · 0,259 g · −3,03 ‰</title></circle>
+<circle cx="1152.95" cy="771.35" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Sakarya · 0,323 g · −2,84 ‰</title></circle>
+<circle cx="1036.90" cy="771.22" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Isparta · 0,244 g · −2,83 ‰</title></circle>
+<circle cx="1146.85" cy="770.92" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Çanakkale · 0,319 g · −2,80 ‰</title></circle>
+<circle cx="1020.64" cy="770.57" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Uşak · 0,233 g · −2,76 ‰</title></circle>
+<circle cx="1239.61" cy="770.47" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Yalova · 0,382 g · −2,75 ‰</title></circle>
+<circle cx="1110.22" cy="770.14" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Adıyaman · 0,294 g · −2,72 ‰</title></circle>
+<circle cx="897.57" cy="770.12" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Batman · 0,150 g · −2,71 ‰</title></circle>
+<circle cx="1066.99" cy="768.70" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kütahya · 0,265 g · −2,57 ‰</title></circle>
+<circle cx="839.73" cy="768.36" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Aksaray · 0,110 g · −2,54 ‰</title></circle>
+<circle cx="976.81" cy="768.35" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Adana · 0,204 g · −2,53 ‰</title></circle>
+<circle cx="763.49" cy="768.28" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Mardin · 0,059 g · −2,53 ‰</title></circle>
+<circle cx="898.59" cy="767.47" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Eskişehir · 0,150 g · −2,44 ‰</title></circle>
+<circle cx="1123.33" cy="766.98" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Bursa · 0,303 g · −2,39 ‰</title></circle>
+<circle cx="872.37" cy="766.94" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kırşehir · 0,133 g · −2,39 ‰</title></circle>
+<circle cx="1159.46" cy="765.58" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Aydın · 0,328 g · −2,25 ‰</title></circle>
+<circle cx="1020.71" cy="765.55" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Afyonkarahisar · 0,233 g · −2,25 ‰</title></circle>
+<circle cx="1162.46" cy="765.48" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Denizli · 0,330 g · −2,24 ‰</title></circle>
+<circle cx="956.00" cy="765.38" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Diyarbakır · 0,189 g · −2,23 ‰</title></circle>
+<circle cx="859.75" cy="765.27" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Konya · 0,124 g · −2,22 ‰</title></circle>
+<circle cx="1062.48" cy="765.19" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kahramanmaraş · 0,262 g · −2,21 ‰</title></circle>
+<circle cx="846.67" cy="764.71" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Niğde · 0,115 g · −2,16 ‰</title></circle>
+<circle cx="1055.91" cy="763.93" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Tekirdağ · 0,257 g · −2,08 ‰</title></circle>
+<circle cx="1102.00" cy="763.76" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Balıkesir · 0,289 g · −2,07 ‰</title></circle>
+<circle cx="969.22" cy="763.09" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Bilecik · 0,198 g · −2,00 ‰</title></circle>
+<circle cx="1246.65" cy="763.02" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Bingöl · 0,387 g · −1,99 ‰</title></circle>
+<circle cx="1191.62" cy="762.98" r="5.4" fill="#ae481c" fill-opacity=".71"><title>İzmir · 0,349 g · −1,99 ‰</title></circle>
+<circle cx="815.18" cy="761.10" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Mersin · 0,094 g · −1,80 ‰</title></circle>
+<circle cx="819.41" cy="760.50" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Şanlıurfa · 0,097 g · −1,74 ‰</title></circle>
+<circle cx="840.56" cy="760.35" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Bartın · 0,111 g · −1,72 ‰</title></circle>
+<circle cx="1111.72" cy="758.93" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Osmaniye · 0,295 g · −1,58 ‰</title></circle>
+<circle cx="937.46" cy="758.31" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Edirne · 0,177 g · −1,51 ‰</title></circle>
+<circle cx="990.92" cy="757.63" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Ardahan · 0,213 g · −1,44 ‰</title></circle>
+<circle cx="981.25" cy="756.33" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Bayburt · 0,207 g · −1,31 ‰</title></circle>
+<circle cx="816.18" cy="756.29" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kırklareli · 0,094 g · −1,31 ‰</title></circle>
+<circle cx="1205.08" cy="755.54" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Amasya · 0,359 g · −1,23 ‰</title></circle>
+<circle cx="1114.23" cy="753.93" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Muğla · 0,297 g · −1,07 ‰</title></circle>
+<circle cx="1051.66" cy="752.35" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Bitlis · 0,254 g · −0,91 ‰</title></circle>
+<circle cx="993.71" cy="750.86" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kars · 0,215 g · −0,76 ‰</title></circle>
+<circle cx="1153.34" cy="750.77" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Manisa · 0,323 g · −0,75 ‰</title></circle>
+<circle cx="890.11" cy="748.34" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Sinop · 0,145 g · −0,50 ‰</title></circle>
+<circle cx="885.92" cy="747.60" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Yozgat · 0,142 g · −0,42 ‰</title></circle>
+<circle cx="1064.12" cy="740.63" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Burdur · 0,263 g · +0,28 ‰</title></circle>
+<circle cx="996.76" cy="740.50" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kastamonu · 0,217 g · +0,30 ‰</title></circle>
+<circle cx="1118.06" cy="738.95" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Çorum · 0,300 g · +0,45 ‰</title></circle>
+<circle cx="1107.43" cy="733.86" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Muş · 0,292 g · +0,97 ‰</title></circle>
+<circle cx="1027.80" cy="731.52" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Ağrı · 0,238 g · +1,21 ‰</title></circle>
+<circle cx="840.83" cy="726.88" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Nevşehir · 0,111 g · +1,68 ‰</title></circle>
+<circle cx="1053.70" cy="724.65" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Malatya · 0,256 g · +1,91 ‰</title></circle>
+<circle cx="998.81" cy="721.05" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Kilis · 0,219 g · +2,27 ‰</title></circle>
+<circle cx="930.01" cy="719.32" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Şırnak · 0,172 g · +2,45 ‰</title></circle>
+<circle cx="924.34" cy="718.74" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Artvin · 0,168 g · +2,51 ‰</title></circle>
+<circle cx="799.90" cy="715.68" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Karaman · 0,083 g · +2,82 ‰</title></circle>
+<circle cx="958.78" cy="703.55" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Sivas · 0,191 g · +4,05 ‰</title></circle>
+<circle cx="1040.14" cy="699.33" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Iğdır · 0,247 g · +4,48 ‰</title></circle>
+<circle cx="1039.86" cy="699.17" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Van · 0,246 g · +4,50 ‰</title></circle>
+<circle cx="1138.54" cy="695.94" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Hatay · 0,313 g · +4,83 ‰</title></circle>
+<circle cx="982.94" cy="692.38" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Hakkari · 0,208 g · +5,19 ‰</title></circle>
+<circle cx="1000.09" cy="656.69" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Siirt · 0,219 g · +8,82 ‰</title></circle>
+<circle cx="1086.99" cy="615.69" r="5.4" fill="#ae481c" fill-opacity=".71"><title>Tunceli · 0,278 g · +12,98 ‰</title></circle>
+<text x="1075.99" y="620.69" font-size="16" text-anchor="end" style="paint-order:stroke;stroke:white;stroke-width:3">Tunceli</text>
+<path d="M763.49 756.72L1246.65 761.87" stroke="#102f46" stroke-width="2.6" pointer-events="none"/>
+<text x="40" y="991" font-size="17">TÜİK İç Göç İstatistikleri  •  ESHM20, Danciu vd. (2021), © 2020 ETH Zurich, CC BY 4.0  •  81 il, 2018–2025</text>
+</svg>

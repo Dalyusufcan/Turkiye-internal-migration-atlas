@@ -1,6 +1,8 @@
 """ESHM20 model noktalarını ve bu noktaların il bazında basit özetini hazırla."""
 
+import json
 import math
+import re
 
 import numpy as np
 import shapely
@@ -10,6 +12,22 @@ from .build_hazard import CODES
 
 PROJECTION = "+proj=laea +lat_0=39 +lon_0=35 +datum=WGS84"
 STEP = 0.1
+
+
+def region_codes(path):
+    """Aynı TÜİK sınır dosyasından her il için İBBS Düzey 2 kodunu al."""
+    codes = {}
+    for feature in json.loads(path.read_bytes())["features"]:
+        props = feature["properties"]
+        code = str(props["duzeyKodu"]).zfill(2)
+        region = props["bolgeKodu"]
+        if (code in codes or not re.fullmatch(r"TR[1-9A-C][0-9]", region)
+                or props["nutsKodu"][:-1] != region):
+            raise ValueError(f"{code} için geçersiz veya yinelenen bölge kodu.")
+        codes[code] = region
+    if sorted(codes) != CODES or len(set(codes.values())) != 26:
+        raise ValueError("81 il ve 26 İBBS Düzey 2 bölgesi bekleniyor.")
+    return codes
 
 
 def province_summary(points, borders, provinces):

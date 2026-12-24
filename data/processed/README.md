@@ -44,13 +44,13 @@ Her il için net göç eşitliği kontrol edilir. Her yıl il nüfusları ve iki
 
 [Nokta özeti](pga_475_provinces.csv) her ildeki ESHM20 model noktalarını eşit ağırlıkla sayar. İl kodu ve adının yanında `site_count` nokta sayısını, `mean_pga_g` aritmetik ortalamayı, `min_pga_g` ve `max_pga_g` ise en küçük ve en büyük nokta değerlerini verir. Birim g’dir. Bu tabloyu [il haritası](../../docs/pga_475_provinces.svg) için ürettik. [Ana harita](../../docs/pga_475.svg) doğrudan model noktalarını kullanır.
 
-## Nüfus ağırlıklı gösterge ve birleşik panel
+## Birleşik panel ve nüfus ağırlıklı ek göstergeler
 
-[Analiz tablosu](analysis_dataset.csv), göç panelinin bütün satır ve sütunlarına aşağıdaki ilk iki göstergeyi ekler. [İl göstergeleri tablosu](earthquake_hazard.csv) il başına bir satır içerir. İki tablo `province_id` alanıyla eşleşir. Bir il için PGA sekiz yıl boyunca aynıdır.
+[Analiz tablosu](analysis_dataset.csv) göç panelini `province_id` üzerinden iki il tablosuyla eşleştirir. [Nokta özetinden](pga_475_provinces.csv) ana gösterge `mean_pga_g` ve İBBS Düzey 2 kodu `nuts2` alınır. [Nüfus ağırlıklı il tablosundan](earthquake_hazard.csv) aşağıdaki ilk iki sütun eklenir. PGA göstergeleri ilin sekiz yılı boyunca sabit kalır. [Değişim ve model sonuçları](../analysis/README.md) ayrıca üretilir.
 
 | Sütun | Anlamı |
 |---|---|
-| `pga_475_g` | Ana gösterge. 2022’de nüfusu bilinen hücrelerdeki ESHM20 PGA değerlerinin nüfus ağırlıklı ortalaması, g |
+| `pga_475_g` | Duyarlılık göstergesi. 2022’de nüfusu bilinen hücrelerdeki ESHM20 PGA değerlerinin nüfus ağırlıklı ortalaması, g |
 | `pga_475_interior_g` | Yalnızca merkezi tek il geometrisine düşen hücrelerle hesaplanan ortalama, g |
 | `abs_diff_g` | İki ortalamanın mutlak farkı, g. Yuvarlamadan önce hesaplanır |
 | `pga_sites` | İlde pozitif nüfus ağırlığı alan farklı ESHM20 nokta sayısı |

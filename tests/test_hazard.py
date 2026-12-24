@@ -14,6 +14,7 @@ class HazardTests(unittest.TestCase):
         cls.rates = hazard.weighted_rates(cls.pga, cls.weights)
         cls.coverage = hazard.read_csv(hazard.COVERAGE)
         cls.panel = hazard.read_csv(hazard.MIGRATION)
+        cls.grid = hazard.read_csv(hazard.GRID)
 
     def test_weighted_mean_and_boundary_exclusion(self):
         points = [(30, 40, 0.1), (31, 40, 0.5)]
@@ -46,11 +47,13 @@ class HazardTests(unittest.TestCase):
         self.assertEqual(sum(int(r["boundary_population"]) for r in self.weights), 1690099)
 
     def test_join_keeps_all_migration_values(self):
-        regions, joined = hazard.build_tables(self.panel, self.rates, self.coverage)
+        regions, joined = hazard.build_tables(self.panel, self.rates, self.coverage, self.grid[::-1])
         self.assertEqual((len(regions), len(joined)), (81, 648))
         for r, source in zip(joined, self.panel):
             self.assertEqual({k: r[k] for k in source}, source)
             ref = regions[int(r["province_id"]) - 1]
+            grid = self.grid[int(r["province_id"]) - 1]
+            self.assertEqual((r["mean_pga_g"], r["nuts2"]), (grid["mean_pga_g"], grid["nuts2"]))
             for k in ("pga_475_g", "pga_475_interior_g"):
                 self.assertEqual(r[k], ref[k])
                 self.assertGreater(float(r[k]), 0)
@@ -61,11 +64,15 @@ class HazardTests(unittest.TestCase):
 
     def test_missing_or_duplicate_keys_rejected(self):
         with self.assertRaises(ValueError):
-            hazard.build_tables(self.panel, self.rates, self.coverage[:-1])
+            hazard.build_tables(self.panel, self.rates, self.coverage[:-1], self.grid)
         with self.assertRaises(ValueError):
-            hazard.build_tables(self.panel[:-1] + [self.panel[0]], self.rates, self.coverage)
+            hazard.build_tables(self.panel[:-1] + [self.panel[0]], self.rates, self.coverage, self.grid)
         with self.assertRaises(ValueError):
-            hazard.build_tables(self.panel, {**self.rates, "99": self.rates["01"]}, self.coverage)
+            hazard.build_tables(self.panel, {**self.rates, "99": self.rates["01"]}, self.coverage, self.grid)
+        for change in [dict(province="Hatay"), dict(mean_pga_g="nan"), dict(province_id="02")]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                bad = [dict(self.grid[0], **change), *self.grid[1:]]
+                hazard.build_tables(self.panel, self.rates, self.coverage, bad)
 
     def test_published_outputs_reproducible(self):
         self.assertEqual(hazard.build(check=True), (81, 648))

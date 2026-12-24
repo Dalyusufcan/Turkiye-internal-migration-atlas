@@ -1,4 +1,4 @@
-"""ESHM20 ve 2022 nüfus ağırlıklarıyla il düzeyinde PGA ve analiz paneli üret."""
+"""İl bazında ESHM20 nokta ortalamasını ve nüfus ağırlıklı PGA'yı göç paneline ekle."""
 
 import argparse
 import csv
@@ -17,6 +17,7 @@ WEIGHTS = DATA / "interim/tuik_2022_weights.csv.gz"
 COVERAGE = DATA / "quality/grid_matching_2022.csv"
 PROCESSED = DATA / "processed"
 MIGRATION = PROCESSED / "internal_migration_2018_2025.csv"
+GRID = PROCESSED / "pga_475_provinces.csv"
 CODES = [f"{i:02d}" for i in range(1, 82)]
 
 
@@ -88,13 +89,18 @@ def weighted_rates(points, weights):
     return result
 
 
-def build_tables(panel, rates, coverage):
+def build_tables(panel, rates, coverage, grid):
     keys = [(int(r["year"]), r["province_id"]) for r in panel]
     expected = {(year, code) for year in range(2018, 2026) for code in CODES}
     if len(keys) != len(expected) or set(keys) != expected:
         raise ValueError("Göç panelinde 648 benzersiz il-yıl anahtarı bekleniyor.")
     if sorted(rates) != CODES or sorted(r["province_id"] for r in coverage) != CODES:
         raise ValueError("Tüm 81 il için birer gösterge ve kontrol satırı bekleniyor.")
+    if (sorted(r["province_id"] for r in grid) != CODES
+            or len({r["nuts2"] for r in grid}) != 26
+            or sum(int(r["site_count"]) for r in grid) != 8111):
+        raise ValueError("PGA özetinde 81 il, 26 bölge ve 8.111 nokta bekleniyor.")
+    by_code = {r["province_id"]: r for r in grid}
     baseline = {r["province_id"]: r for r in panel if r["year"] == "2022"}
     controls = {r["province_id"]: r for r in coverage}
     provinces = {}
@@ -102,6 +108,11 @@ def build_tables(panel, rates, coverage):
         mean, strict, total, inside, n_sites = rates[code]
         ref = baseline[code]
         qa = controls[code]
+        summary = by_code[code]
+        if (summary["province"] != ref["province"] or int(summary["site_count"]) <= 0
+                or not 0 < float(summary["min_pga_g"]) <= float(summary["mean_pga_g"])
+                <= float(summary["max_pga_g"]) < math.inf):
+            raise ValueError(f"{code} için il adı veya PGA özeti tutarsız.")
         if (total != int(qa["weighted_population"])
                 or total - inside != int(qa["boundary_population"])
                 or not 0 <= float(qa["max_pga_km"]) <= 10
@@ -120,14 +131,16 @@ def build_tables(panel, rates, coverage):
         hazard = provinces[row["province_id"]]
         if row["province"] != hazard["province"]:
             raise ValueError("Aynı il kodu için farklı adlar var.")
+        summary = by_code[row["province_id"]]
         joined.append(dict(row, pga_475_g=hazard["pga_475_g"],
-                           pga_475_interior_g=hazard["pga_475_interior_g"]))
+                           pga_475_interior_g=hazard["pga_475_interior_g"],
+                           mean_pga_g=summary["mean_pga_g"], nuts2=summary["nuts2"]))
     return list(provinces.values()), joined
 
 
 def build(check=False, output=PROCESSED):
     rates = weighted_rates(load_pga(), read_csv(WEIGHTS))
-    provinces, joined = build_tables(read_csv(MIGRATION), rates, read_csv(COVERAGE))
+    provinces, joined = build_tables(read_csv(MIGRATION), rates, read_csv(COVERAGE), read_csv(GRID))
     save_csv(output / "earthquake_hazard.csv", provinces, check)
     save_csv(output / "analysis_dataset.csv", joined, check)
     return len(provinces), len(joined)
@@ -141,4 +154,4 @@ if __name__ == "__main__":
         count, rows = build(args.check)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Hata: {error}\n")
-    print(f"ESHM20 • 2022 nüfus ağırlıkları • {count} il • {rows} il-yıl kaydı")
+    print(f"ESHM20 • Nokta ortalaması ve nüfus ağırlıklı PGA • {count} il • {rows} il-yıl kaydı")

@@ -8,6 +8,16 @@ Türkiye’nin 81 ilinde 2018–2025 yıllarındaki iç göçü inceleyen İstat
 
 İllerin aldığı ve verdiği göç hızları 2018–2022 ortalamasına göre 2023’te ve 2024–2025 döneminde nasıl değişti? Bu değişim illerin uzun dönemli deprem tehlikesine göre istatistiksel olarak farklılaşıyor mu?
 
+## Bulgular
+
+2023’te alınan göç hızı 81 ilin tamamında, verilen göç hızı 68 ilde önceki beş yılın il ortalamasını aştı. 2024–2025 ortalamasında bu sayılar 9 ve 18’e düştü. Dört karşılaştırmada da göç hızındaki değişim ile il ortalaması PGA arasında %5 düzeyinde istatistiksel olarak anlamlı bir doğrusal ilişki saptamadık.
+
+[![Göç hızlarındaki ortalama değişimler ve PGA eğimleri](docs/migration_results.svg)](docs/migration_analysis.md)
+
+[Analiz raporu](docs/migration_analysis.md) · [İl bazında dağılımlar](docs/migration_scatter.svg) · [81 ilin sonuçları](data/analysis/province_changes.csv) · [Sınamalar ve duyarlılık](data/analysis/pga_tests.csv) · [Sonuçların veri sözlüğü](data/analysis/README.md)
+
+## Deprem tehlikesi
+
 Bu analizde **sarsıntı tehlikesini** seçtik. Deprem riskini değerlendirmek için ayrıca maruziyet ve kırılganlık bilgisi gerekir. ESHM20, belirli bir yerde gelecekte aşılabilecek yer ivmesini modeller. Haritadaki değerler 6 Şubat 2023’te kaydedilen sarsıntıyı, bina hasarını veya ekonomik kaybı ölçmez.
 
 [![Türkiye’de ESHM20 model noktalarına göre en büyük yer ivmesi](docs/pga_475.svg)](docs/pga_475.svg)
@@ -20,7 +30,7 @@ Modelin kaynağı [Danciu vd. (2021)](https://doi.org/10.12686/a15), © 2020 ETH
 
 ## Veri kapsamı
 
-Her il ve yıl için bir satır var. [İki TÜİK tablosundan](data/raw/tuik/migration/) üretilen göç paneli korunuyor. Birleşik tabloda her ilin sekiz yılına aynı tehlike göstergesi bağlanıyor. İkinci PGA sütunu, sınırdaki eşleşmelerin sonucu ne kadar değiştirdiğini sınamak için ayrıldı.
+Her il ve yıl için bir satır var. [İki TÜİK tablosundan](data/raw/tuik/migration/) üretilen göç paneli korunuyor. Birleşik tabloda her ilin sekiz yılına aynı tehlike göstergeleri bağlanıyor. Ana açıklayıcı değişken `mean_pga_g`, ildeki ESHM20 noktalarının basit ortalamasıdır. Nüfus ağırlıklı PGA göstergeleri karşılaştırma amacıyla saklanıyor.
 
 | Dönem | Yıllar | İl-yıl sayısı |
 |---|---|---:|
@@ -29,7 +39,7 @@ Her il ve yıl için bir satır var. [İki TÜİK tablosundan](data/raw/tuik/mig
 | İzleyen iki yıl | 2024–2025 | 162 |
 | **Toplam** | **2018–2025** | **648** |
 
-Yıllık kayıtlar 6 Şubat gününü kesin bir sınır olarak ayırmaya veya kişilerin göç kararlarının nedenini belirlemeye elverişli değildir. İstatistiksel anlamlılık henüz sınanmadı.
+Yıllık kayıtlar 6 Şubat gününü kesin bir sınır olarak ayırmaya veya kişilerin göç kararlarının nedenini belirlemeye elverişli değildir. Her modelde 81 il gözlemi kullanıldı. Belirsizlik hesabında aynı İBBS Düzey 2 bölgesindeki illerin birlikte hareket edebileceğini dikkate aldık.
 
 ## Veriyi yeniden üretme
 
@@ -39,7 +49,8 @@ Depo kökünde Python 3.11 veya üzeriyle çalıştırın. Python 3.12 ile test 
 python -m pip install -r requirements.txt
 python scripts/build_migration.py
 python scripts/build_hazard.py
+python -m scripts.analyze_migration
 python -m unittest discover -s tests -v
 ```
 
-Betiğin sonuna `--check` eklemek, dosyaları değiştirmeden hesaplamaları doğrular. [Mekânsal işleme adımları](docs/earthquake_hazard.md#yeniden-üretim) isteğe bağlıdır. İl göstergelerini hesaplamak için gerekli nokta ağırlıkları depoda bulunur.
+Üç üretim komutuna `--check` ekleyerek dosyaları değiştirmeden hesaplamaları doğrulayabilirsiniz. [Mekânsal işleme adımları](docs/earthquake_hazard.md#yeniden-üretim) isteğe bağlıdır. Analiz için gerekli il özeti, bölge kodları ve nüfus ağırlıkları depoda bulunur.

@@ -9,7 +9,7 @@ import shapely
 from pyproj import Transformer
 
 from .build_hazard import PROCESSED, DATA, CODES, load_pga, read_csv, save_csv
-from .pga_grid import PROJECTION, grid_cells, province_summary
+from .pga_grid import PROJECTION, grid_cells, province_summary, region_codes
 from .prepare_population import SHA_BORDERS, cached_file, load_borders
 
 DOCS = DATA.parent / "docs"
@@ -208,6 +208,9 @@ def build(path, *, population=False, check=False):
     else:
         points = load_pga()
         rows = province_summary(points, borders, read_csv(PROCESSED / "provinces.csv"))
+        regions = region_codes(path)
+        for row in rows:
+            row["nuts2"] = regions[row["province_id"]]
         maps = {"pga_475.svg": render(borders, points=points),
                 "pga_475_provinces.svg": render(borders, summary=rows)}
         save_csv(PROCESSED / "pga_475_provinces.csv", rows, check)

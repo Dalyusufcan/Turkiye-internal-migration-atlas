@@ -50,7 +50,9 @@ Coğrafi verilere 24 Aralık 2026 tarihinde erişildi. [Mekânsal yöntem](../do
 
 ESHM20 sorgusunda model kimliği 81, katman kimliği 1846, ivme türü PGA, referans kaya kodu `rock_vs30_800ms-1`, yıllık aşılma olasılığı 0,002103 ve birim g’dir. `arithmetic` her noktada modelin ortalama katmanını seçer. Coğrafi koordinatlar WGS 84 üzerindedir.
 
-[Ana harita](../docs/pga_475.svg) modelden dönen nokta değerlerini doğrudan kullanır. [İl haritası](../docs/pga_475_provinces.svg) il içindeki noktaları eşit ağırlıkla özetler. TÜİK nüfus hücreleri yalnızca [nüfus ağırlıklı ek haritanın](../docs/pga_475_population.svg) ve göç panelindeki göstergelerin hesabına girer.
+[Ana harita](../docs/pga_475.svg) modelden dönen nokta değerlerini doğrudan kullanır. [İl haritası](../docs/pga_475_provinces.svg) il içindeki noktaları eşit ağırlıkla özetler. Bu basit ortalama [göç analizinin](../docs/migration_analysis.md) ana göstergesidir. TÜİK nüfus hücreleri yalnızca [nüfus ağırlıklı ek haritanın](../docs/pga_475_population.svg) ve paneldeki iki ek PGA göstergesinin hesabına girer.
+
+İBBS Düzey 2 bölge kodu, aynı `nuts3.json` dosyasının `bolgeKodu` alanından alınır. `duzeyKodu` iki basamaklı il koduna dönüştürülür. Bölge kodu, ilin `nutsKodu` alanının ilk dört karakteriyle karşılaştırılır. 81 il, 26 farklı bölgeye bağlanır. Bu kodlar [nokta özetindeki](processed/pga_475_provinces.csv) `nuts2` sütununda bulunur.
 
 | İçerik | SHA-256 |
 |---|---|
