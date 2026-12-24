@@ -4,6 +4,10 @@ Türkiye’nin 81 ilinde 2018–2025 yıllarındaki iç göçü inceleyen İstat
 
 [Analiz tablosu](data/processed/analysis_dataset.csv) · [İllere göre PGA](data/processed/pga_475_provinces.csv) · [TÜİK göç verisi](data/processed/internal_migration_2018_2025.csv) · [Veri sözlüğü](data/processed/README.md) · [Kaynaklar](data/sources.md)
 
+## İnteraktif atlası önizleme
+
+Depo kökünde `python -m scripts.build_site` komutunu çalıştırıp oluşan `dist/index.html` dosyasını tarayıcıda açın. Harita, deprem analizi ve filtrelenebilir tablo internet bağlantısı gerektirmez. [Kullanım ve üretim notları](site/README.md) · [Siteyi doğrulayan testler](tests/test_site.py)
+
 ## Araştırma soruları
 
 İllerin aldığı ve verdiği göç hızları 2018–2022 ortalamasına göre 2023’te ve 2024–2025 döneminde nasıl değişti? Şubat 2023 depremlerinden etkilenen 11 ildeki değişim diğer 70 ilden nasıl ayrıştı? Ayrıca illerin uzun dönemli deprem tehlikesi ile göç hızındaki değişim arasında bir ilişki var mı?
