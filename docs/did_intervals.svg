@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="755" viewBox="0 0 1360 755" lang="tr" role="img" aria-labelledby="title desc">
+<title id="title">Göç hızlarındaki değişim iki grupta ne kadar farklı?</title><desc id="desc">11 ildeki değişimden diğer 70 ildeki değişimi çıkardık. Noktalar bu farkı, çizgiler %95 güven aralıklarını gösterir.</desc>
+<style>text{font-family:Arial,"Liberation Sans",sans-serif}</style>
+<rect width="1360" height="755" fill="#f5f8fa"/>
+<text x="45" y="41" font-size="17" fill="#476278" font-weight="700" text-anchor="start">TÜRKİYE İÇ GÖÇ ATLASI     /     6 ŞUBAT DEPREMLERİ</text>
+<text x="43" y="94" font-size="39" fill="#102f46" font-weight="700" text-anchor="start">Göç hızlarındaki değişim iki grupta ne kadar farklı?</text>
+<text x="45" y="132" font-size="21" fill="#476278" font-weight="400" text-anchor="start">11 ildeki değişimden diğer 70 ildeki değişimi çıkardık. Noktalar bu farkı, çizgiler %95 güven aralıklarını gösterir.</text>
+<circle cx="54" cy="181" r="7" fill="#006774"/>
+<text x="73" y="188" font-size="20" fill="#006774" font-weight="700" text-anchor="start">2018–2022 ortalamasına göre</text>
+<rect x="432" y="174" width="14" height="14" stroke="#af421b" stroke-width="3" fill="white"/>
+<text x="459" y="188" font-size="20" fill="#af421b" font-weight="700" text-anchor="start">2018–2022 eğiliminin sürdüğü varsayımıyla</text>
+<text x="44" y="240" font-size="18" fill="#476278" font-weight="700" text-anchor="start">Dönem</text>
+<text x="213" y="240" font-size="18" fill="#476278" font-weight="700" text-anchor="start">Yön</text>
+<text x="380" y="240" font-size="18" fill="#476278" font-weight="700" text-anchor="start">Farkların farkı (binde puan)</text>
+<text x="1105" y="240" font-size="18" fill="#476278" font-weight="700" text-anchor="end">Fark</text>
+<text x="1228" y="240" font-size="18" fill="#476278" font-weight="700" text-anchor="middle">%95 GA</text>
+<path d="M45.00,253.00L1315.00,253.00" stroke="#d3dfe7" stroke-width="1"/>
+<path d="M45.00,431.00L1315.00,431.00" stroke="#d3dfe7" stroke-width="1"/>
+<path d="M401.00,255.00L401.00,605.00" stroke="#d3dfe7" stroke-width="1"/>
+<text x="401.0" y="631" font-size="17" fill="#476278" font-weight="400" text-anchor="middle">−20</text>
+<path d="M481.00,255.00L481.00,605.00" stroke="#d3dfe7" stroke-width="1"/>
+<text x="481.0" y="631" font-size="17" fill="#476278" font-weight="400" text-anchor="middle">−10</text>
+<path d="M561.00,255.00L561.00,605.00" stroke="#728999" stroke-width="2"/>
+<text x="561.0" y="631" font-size="17" fill="#476278" font-weight="400" text-anchor="middle">0</text>
+<path d="M641.00,255.00L641.00,605.00" stroke="#d3dfe7" stroke-width="1"/>
+<text x="641.0" y="631" font-size="17" fill="#476278" font-weight="400" text-anchor="middle">10</text>
+<path d="M721.00,255.00L721.00,605.00" stroke="#d3dfe7" stroke-width="1"/>
+<text x="721.0" y="631" font-size="17" fill="#476278" font-weight="400" text-anchor="middle">20</text>
+<path d="M801.00,255.00L801.00,605.00" stroke="#d3dfe7" stroke-width="1"/>
+<text x="801.0" y="631" font-size="17" fill="#476278" font-weight="400" text-anchor="middle">30</text>
+<path d="M881.00,255.00L881.00,605.00" stroke="#d3dfe7" stroke-width="1"/>
+<text x="881.0" y="631" font-size="17" fill="#476278" font-weight="400" text-anchor="middle">40</text>
+<path d="M961.00,255.00L961.00,605.00" stroke="#d3dfe7" stroke-width="1"/>
+<text x="961.0" y="631" font-size="17" fill="#476278" font-weight="400" text-anchor="middle">50</text>
+<text x="44" y="308" font-size="22" fill="#102f46" font-weight="700" text-anchor="start">2023</text>
+<text x="213" y="308" font-size="20" fill="#102f46" font-weight="400" text-anchor="start">Alınan göç</text>
+<path d="M460.29,286.00L593.04,286.00" stroke="#006774" stroke-width="3"/>
+<path d="M460.29,280.00L460.29,292.00" stroke="#006774" stroke-width="2"/>
+<path d="M593.04,280.00L593.04,292.00" stroke="#006774" stroke-width="2"/>
+<circle cx="526.66" cy="286" r="7" fill="#006774"/>
+<text x="1105" y="292" font-size="19" fill="#006774" font-weight="700" text-anchor="end">−4,29</text>
+<text x="1228" y="292" font-size="18" fill="#006774" font-weight="400" text-anchor="middle">[−12,59  /  4,00]</text>
+<path d="M376.54,316.00L599.29,316.00" stroke="#af421b" stroke-width="3"/>
+<path d="M376.54,310.00L376.54,322.00" stroke="#af421b" stroke-width="2"/>
+<path d="M599.29,310.00L599.29,322.00" stroke="#af421b" stroke-width="2"/>
+<rect x="481.92" y="310" width="12" height="12" fill="white" stroke="#af421b" stroke-width="3"/>
+<text x="1105" y="322" font-size="19" fill="#af421b" font-weight="700" text-anchor="end">−9,14</text>
+<text x="1228" y="322" font-size="18" fill="#af421b" font-weight="400" text-anchor="middle">[−23,06  /  4,79]</text>
+<text x="213" y="392" font-size="20" fill="#102f46" font-weight="400" text-anchor="start">Verilen göç</text>
+<path d="M553.60,370.00L960.89,370.00" stroke="#006774" stroke-width="3"/>
+<path d="M553.60,364.00L553.60,376.00" stroke="#006774" stroke-width="2"/>
+<path d="M960.89,364.00L960.89,376.00" stroke="#006774" stroke-width="2"/>
+<circle cx="757.24" cy="370" r="7" fill="#006774"/>
+<text x="1105" y="376" font-size="19" fill="#006774" font-weight="700" text-anchor="end">+24,53</text>
+<text x="1228" y="376" font-size="18" fill="#006774" font-weight="400" text-anchor="middle">[−0,92  /  49,99]</text>
+<path d="M527.89,400.00L962.14,400.00" stroke="#af421b" stroke-width="3"/>
+<path d="M527.89,394.00L527.89,406.00" stroke="#af421b" stroke-width="2"/>
+<path d="M962.14,394.00L962.14,406.00" stroke="#af421b" stroke-width="2"/>
+<rect x="739.01" y="394" width="12" height="12" fill="white" stroke="#af421b" stroke-width="3"/>
+<text x="1105" y="406" font-size="19" fill="#af421b" font-weight="700" text-anchor="end">+23,00</text>
+<text x="1228" y="406" font-size="18" fill="#af421b" font-weight="400" text-anchor="middle">[−4,14  /  50,14]</text>
+<text x="44" y="484" font-size="22" fill="#102f46" font-weight="700" text-anchor="start">2024–2025</text>
+<text x="213" y="484" font-size="20" fill="#102f46" font-weight="400" text-anchor="start">Alınan göç</text>
+<path d="M595.14,462.00L668.81,462.00" stroke="#006774" stroke-width="3"/>
+<path d="M595.14,456.00L595.14,468.00" stroke="#006774" stroke-width="2"/>
+<path d="M668.81,456.00L668.81,468.00" stroke="#006774" stroke-width="2"/>
+<circle cx="631.98" cy="462" r="7" fill="#006774"/>
+<text x="1105" y="468" font-size="19" fill="#006774" font-weight="700" text-anchor="end">+8,87</text>
+<text x="1228" y="468" font-size="18" fill="#006774" font-weight="400" text-anchor="middle">[4,27  /  13,48]</text>
+<path d="M499.47,492.00L648.24,492.00" stroke="#af421b" stroke-width="3"/>
+<path d="M499.47,486.00L499.47,498.00" stroke="#af421b" stroke-width="2"/>
+<path d="M648.24,486.00L648.24,498.00" stroke="#af421b" stroke-width="2"/>
+<rect x="567.85" y="486" width="12" height="12" fill="white" stroke="#af421b" stroke-width="3"/>
+<text x="1105" y="498" font-size="19" fill="#af421b" font-weight="700" text-anchor="end">+1,61</text>
+<text x="1228" y="498" font-size="18" fill="#af421b" font-weight="400" text-anchor="middle">[−7,69  /  10,90]</text>
+<text x="213" y="568" font-size="20" fill="#102f46" font-weight="400" text-anchor="start">Verilen göç</text>
+<path d="M548.27,546.00L582.17,546.00" stroke="#006774" stroke-width="3"/>
+<path d="M548.27,540.00L548.27,552.00" stroke="#006774" stroke-width="2"/>
+<path d="M582.17,540.00L582.17,552.00" stroke="#006774" stroke-width="2"/>
+<circle cx="565.22" cy="546" r="7" fill="#006774"/>
+<text x="1105" y="552" font-size="19" fill="#006774" font-weight="700" text-anchor="end">+0,53</text>
+<text x="1228" y="552" font-size="18" fill="#006774" font-weight="400" text-anchor="middle">[−1,59  /  2,65]</text>
+<path d="M489.77,576.00L603.98,576.00" stroke="#af421b" stroke-width="3"/>
+<path d="M489.77,570.00L489.77,582.00" stroke="#af421b" stroke-width="2"/>
+<path d="M603.98,570.00L603.98,582.00" stroke="#af421b" stroke-width="2"/>
+<rect x="540.87" y="570" width="12" height="12" fill="white" stroke="#af421b" stroke-width="3"/>
+<text x="1105" y="582" font-size="19" fill="#af421b" font-weight="700" text-anchor="end">−1,77</text>
+<text x="1228" y="582" font-size="18" fill="#af421b" font-weight="400" text-anchor="middle">[−8,90  /  5,37]</text>
+<path d="M45.00,651.00L1315.00,651.00" stroke="#d3dfe7" stroke-width="1"/>
+<text x="45" y="689" font-size="19" fill="#102f46" font-weight="400" text-anchor="start">Sıfır çizgisi iki grupta eşit değişimi gösterir. Ön eğilimi uzatmak, bulgunun varsayıma ne kadar bağlı olduğunu sınar.</text>
+<text x="45" y="725" font-size="16" fill="#476278" font-weight="400" text-anchor="start">TÜİK İç Göç İstatistikleri  •  SBB (2024)  •  26 İBBS Düzey 2 bölgesi  •  Noktasal güven aralıkları, CR2 ve Satterthwaite düzeltmesi</text>
+</svg>

@@ -62,3 +62,11 @@ ESHM20 sorgusunda model kimliği 81, katman kimliği 1846, ivme türü PGA, refe
 TÜİK nüfus kaynağının adres şablonu `https://cip.tuik.gov.tr/assets/veri/grid_katmani/2022/10/{x}/{y}.bin` şeklindedir. İndirilen ham nüfus parçaları ve il geometrisi yerel önbellekte kalır. Depoda kişi veya hane adresi, tekil hücre verisi ve gizli değer tahmini bulunmaz.
 
 **ESHM20 atfı** — Danciu L., Nandan S., Reyes C., Basili R., Weatherill G., Beauval C., Rovida A., Vilanova S., Sesetyan K., Bard P.-Y., Cotton F., Wiemer S. ve Giardini D. (2021). [The 2020 update of the European Seismic Hazard Model: Model Overview](https://doi.org/10.12686/a15). EFEHR Technical Report 001, v1.0.0. © 2020 ETH Zurich. [EFEHR lisans açıklaması](https://hazard.efehr.org/en/licenses-copyright/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Nokta eşlemesi, nüfus ağırlıkları, il ortalamaları ve görselleştirme bu çalışmada üretildi. Bu lisans açıklaması ESHM20 ürünlerine aittir.
+
+## Şubat 2023 depremleri için il grubu
+
+Cumhurbaşkanlığı Strateji ve Bütçe Başkanlığı (SBB), [Kahramanmaraş ve Hatay Depremleri Yeniden İmar ve Gelişme Raporu](https://www.sbb.gov.tr/wp-content/uploads/2024/02/Kahramanmaras-ve-Hatay-Depremleri-Yeniden-Imar-ve-Gelisme-Raporu-1.pdf#page=8), Şubat 2024, Yönetici Özeti, ilk paragraf. Erişim tarihi 25 Aralık 2026.
+
+Raporda birlikte sayılan 11 ili [il kodlarıyla eşleştirdik](analysis/earthquake_groups.csv). Kapsam Adana, Adıyaman, Diyarbakır, Elazığ, Gaziantep, Hatay, Kahramanmaraş, Kilis, Malatya, Osmaniye ve Şanlıurfa’dır. SBB kaynağı yalnızca grup üyeliği için kullanıldı. Diğer 70 il karşılaştırma grubunu oluşturuyor. Bu seçim her ilin aynı şiddette sarsıldığını veya grubun dışında kalan illerin etkilenmediğini varsaymıyor.
+
+Göç sayıları ve paydalar TÜİK’in yukarıdaki tablolarından gelir. Haritalarda mevcut [TÜİK il altlığının](../docs/pga_475_provinces.svg) sınırları ve etiket yerleri kullanılır. Göç karşılaştırmasında renkleri ve tahminleri belirleyen değerler göç hızı farklarıdır.

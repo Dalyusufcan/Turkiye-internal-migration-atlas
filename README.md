@@ -4,11 +4,19 @@ Türkiye’nin 81 ilinde 2018–2025 yıllarındaki iç göçü inceleyen İstat
 
 [Analiz tablosu](data/processed/analysis_dataset.csv) · [İllere göre PGA](data/processed/pga_475_provinces.csv) · [TÜİK göç verisi](data/processed/internal_migration_2018_2025.csv) · [Veri sözlüğü](data/processed/README.md) · [Kaynaklar](data/sources.md)
 
-## Araştırma sorusu
+## Araştırma soruları
 
-İllerin aldığı ve verdiği göç hızları 2018–2022 ortalamasına göre 2023’te ve 2024–2025 döneminde nasıl değişti? Bu değişim illerin uzun dönemli deprem tehlikesine göre istatistiksel olarak farklılaşıyor mu?
+İllerin aldığı ve verdiği göç hızları 2018–2022 ortalamasına göre 2023’te ve 2024–2025 döneminde nasıl değişti? Şubat 2023 depremlerinden etkilenen 11 ildeki değişim diğer 70 ilden nasıl ayrıştı? Ayrıca illerin uzun dönemli deprem tehlikesi ile göç hızındaki değişim arasında bir ilişki var mı?
 
-## Bulgular
+## 6 Şubat depremleri ve göç
+
+2023’te ortalama göç verme hızı 11 ilde 26,84, diğer 70 ilde 2,31 binde puan arttı. Artışlar arasındaki **24,53 puanlık farkın** %95 güven aralığı sıfırı içeriyor. 2024–2025’te göç alma hızındaki göreli değişim +8,87 puan oldu. Önceki eğilimlerin sürdüğünü varsaydığımızda bu fark +1,61’e iniyor. İl toplamları bireysel geri dönüşleri izlemeye veya depremin nedensel etkisini tek başına ayırmaya yetmiyor.
+
+[![11 il ile diğer 70 ilde yıllık göç alma ve verme hızları](docs/group_trends.svg)](docs/earthquake_migration.md)
+
+[Karşılaştırma raporu](docs/earthquake_migration.md) · [Güven aralıkları](docs/did_intervals.svg) · [2023 haritası](docs/migration_2023.svg) · [2024–2025 haritası](docs/migration_2024_2025.svg) · [Farkların farkı](data/analysis/did_results.csv) · [Ön dönem kontrolleri](data/analysis/pretrends.csv)
+
+## Göç ve uzun dönemli deprem tehlikesi
 
 2023’te alınan göç hızı 81 ilin tamamında, verilen göç hızı 68 ilde önceki beş yılın il ortalamasını aştı. 2024–2025 ortalamasında bu sayılar 9 ve 18’e düştü. Dört karşılaştırmada da göç hızındaki değişim ile il ortalaması PGA arasında %5 düzeyinde istatistiksel olarak anlamlı bir doğrusal ilişki saptamadık.
 
@@ -30,7 +38,7 @@ Modelin kaynağı [Danciu vd. (2021)](https://doi.org/10.12686/a15), © 2020 ETH
 
 ## Veri kapsamı
 
-Her il ve yıl için bir satır var. [İki TÜİK tablosundan](data/raw/tuik/migration/) üretilen göç paneli korunuyor. Birleşik tabloda her ilin sekiz yılına aynı tehlike göstergeleri bağlanıyor. Ana açıklayıcı değişken `mean_pga_g`, ildeki ESHM20 noktalarının basit ortalamasıdır. Nüfus ağırlıklı PGA göstergeleri karşılaştırma amacıyla saklanıyor.
+Her il ve yıl için bir satır var. [İki TÜİK tablosundan](data/raw/tuik/migration/) üretilen göç paneli korunuyor. Birleşik tabloda her ilin sekiz yılına aynı tehlike göstergeleri bağlanıyor. 11 ilin karşılaştırmasında [SBB kapsamını](data/analysis/earthquake_groups.csv) il koduyla eşleştirdik. Tehlike analizinde ana açıklayıcı değişken `mean_pga_g`, ildeki ESHM20 noktalarının basit ortalamasıdır. Nüfus ağırlıklı PGA göstergeleri karşılaştırma amacıyla saklanıyor.
 
 | Dönem | Yıllar | İl-yıl sayısı |
 |---|---|---:|
@@ -50,7 +58,8 @@ python -m pip install -r requirements.txt
 python scripts/build_migration.py
 python scripts/build_hazard.py
 python -m scripts.analyze_migration
+python -m scripts.analyze_did
 python -m unittest discover -s tests -v
 ```
 
-Üç üretim komutuna `--check` ekleyerek dosyaları değiştirmeden hesaplamaları doğrulayabilirsiniz. [Mekânsal işleme adımları](docs/earthquake_hazard.md#yeniden-üretim) isteğe bağlıdır. Analiz için gerekli il özeti, bölge kodları ve nüfus ağırlıkları depoda bulunur.
+Dört üretim komutuna `--check` ekleyerek dosyaları değiştirmeden hesaplamaları doğrulayabilirsiniz. [Mekânsal işleme adımları](docs/earthquake_hazard.md#yeniden-üretim) isteğe bağlıdır. Analiz için gerekli il özeti, bölge kodları ve nüfus ağırlıkları depoda bulunur.

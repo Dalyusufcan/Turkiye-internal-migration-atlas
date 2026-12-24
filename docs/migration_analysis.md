@@ -1,6 +1,6 @@
 # Deprem tehlikesi ve iller arası göç
 
-[İl bazında değişimler](../data/analysis/province_changes.csv) · [Yıllık özet](../data/analysis/annual_profile.csv) · [Dönemler](../data/analysis/period_summary.csv) · [Model sonuçları](../data/analysis/pga_tests.csv) · [Yöntem ve değişkenler](../data/analysis/README.md)
+[11 il ve 70 il karşılaştırması](earthquake_migration.md) · [İl bazında değişimler](../data/analysis/province_changes.csv) · [Yıllık özet](../data/analysis/annual_profile.csv) · [Dönemler](../data/analysis/period_summary.csv) · [Model sonuçları](../data/analysis/pga_tests.csv) · [Yöntem ve değişkenler](../data/analysis/README.md)
 
 **2023’te alınan göç hızı 81 ilin tamamında, verilen göç hızı ise 68 ilde kendi 2018–2022 ortalamasını aştı.** 2024–2025 ortalamasında bu sayılar sırasıyla 9 ve 18’e indi. Dört karşılaştırmanın hiçbirinde göç hızındaki değişim ile ilin uzun dönemli deprem tehlikesi arasında %5 düzeyinde istatistiksel olarak anlamlı bir doğrusal ilişki saptamadık.
 
