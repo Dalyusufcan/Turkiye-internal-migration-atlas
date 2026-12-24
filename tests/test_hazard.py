@@ -71,19 +71,53 @@ class HazardTests(unittest.TestCase):
         self.assertEqual(hazard.build(check=True), (81, 648))
 
     def test_map_province_ids(self):
+        for name in ("pga_475", "pga_475_provinces", "pga_475_population"):
+            svg = ET.parse(hazard.DATA.parent / f"docs/{name}.svg")
+            ids = [p.get("id") for p in svg.findall(".//{*}path[@id]") if p.get("id").startswith("il-")]
+            self.assertEqual(ids, [f"il-{code}" for code in hazard.CODES])
+
+    def test_grid_cells_preserve_model_values(self):
         svg = ET.parse(hazard.DATA.parent / "docs/pga_475.svg")
-        ids = [p.attrib["id"] for p in svg.findall(".//{*}path[@id]")]
-        self.assertEqual(ids, [f"il-{code}" for code in hazard.CODES])
+        cells = svg.findall(".//{*}g[@id='cells']/{*}path")
+        self.assertEqual(len(cells), 8600)
+        self.assertEqual(len({p.get("id") for p in cells}), 8600)
+        self.assertIsNotNone(svg.find(".//{*}g[@clip-path='url(#land)']"))
+        levels = []
+        for path in cells:
+            index = int(path.get("id")[1:])
+            self.assertTrue(0 <= index < len(self.pga))
+            value = self.pga[index][2]
+            self.assertEqual(path.findtext("{*}title"), f"{value:.3f} g".replace(".", ","))
+            levels.append((value, path.get("fill")))
+        self.assertGreater(max(levels)[0], 0.60)
+        self.assertGreater(len({color for v, color in levels if v > 0.60}), 1)
+        self.assert_darker(sorted(levels))
+
+    def test_unweighted_province_summary(self):
+        rows = hazard.read_csv(hazard.PROCESSED / "pga_475_provinces.csv")
+        self.assertEqual([r["province_id"] for r in rows], hazard.CODES)
+        self.assertEqual(sum(int(r["site_count"]) for r in rows), 8111)
+        self.assertEqual(rows[33]["mean_pga_g"], "0.24299369")
+        self.assertEqual(rows[33]["site_count"], "60")
+        for r in rows:
+            self.assertGreater(int(r["site_count"]), 0)
+            self.assertLessEqual(float(r["min_pga_g"]), float(r["mean_pga_g"]))
+            self.assertLessEqual(float(r["mean_pga_g"]), float(r["max_pga_g"]))
 
     def test_map_pga_labels_and_details(self):
-        svg = ET.parse(hazard.DATA.parent / "docs/pga_475.svg")
-        rows = hazard.read_csv(hazard.PROCESSED / "earthquake_hazard.csv")
+        for name, table, column in (("pga_475_provinces", "pga_475_provinces", "mean_pga_g"),
+                                    ("pga_475_population", "earthquake_hazard", "pga_475_g")):
+            svg = ET.parse(hazard.DATA.parent / f"docs/{name}.svg")
+            rows = hazard.read_csv(hazard.PROCESSED / f"{table}.csv")
+            self.assert_labels(svg, rows, column)
+
+    def assert_labels(self, svg, rows, column):
         labels = svg.findall(".//{*}g[@id='labels']/{*}text")
         self.assertEqual(len(labels), 81)
         self.assertIn("PGA (g)", [t.text for t in svg.findall("./{*}text")])
         for row, label in zip(rows, labels):
             code = row["province_id"]
-            value = float(row["pga_475_g"])
+            value = float(row[column])
             with self.subTest(province=code):
                 self.assertEqual(label.get("id"), f"pga-{code}")
                 self.assertEqual(label.text, f"{value:.2f}".replace(".", ","))
@@ -93,7 +127,7 @@ class HazardTests(unittest.TestCase):
                 self.assertEqual(path.get("tabindex"), "0")
 
     def test_map_labels_do_not_overlap(self):
-        svg = ET.parse(hazard.DATA.parent / "docs/pga_475.svg")
+        svg = ET.parse(hazard.DATA.parent / "docs/pga_475_provinces.svg")
         boxes = []
         for t in svg.findall(".//{*}g[@id='labels']/{*}text"):
             x, y = float(t.get("x")), float(t.get("y"))
@@ -104,11 +138,14 @@ class HazardTests(unittest.TestCase):
             boxes.append((t.get("id"), x, y, width, height))
 
     def test_map_darkens_as_pga_increases(self):
-        svg = ET.parse(hazard.DATA.parent / "docs/pga_475.svg")
+        svg = ET.parse(hazard.DATA.parent / "docs/pga_475_population.svg")
         scale = [s.attrib["stop-color"] for s in svg.findall(".//{*}stop")]
         self.assertEqual(scale[0], "#ffffff")
         fills = {p.attrib["id"][3:]: p.attrib["fill"] for p in svg.findall(".//{*}path[@id]")}
         levels = sorted((rate[0], fills[code]) for code, rate in self.rates.items())
+        self.assert_darker(levels)
+
+    def assert_darker(self, levels):
         previous = (255, 255, 255)
         for _, color in levels:
             red, green, blue = bytes.fromhex(color[1:])

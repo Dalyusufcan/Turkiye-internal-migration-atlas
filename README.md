@@ -2,7 +2,7 @@
 
 Türkiye’nin 81 ilinde 2018–2025 yıllarındaki iç göçü inceleyen İstatistiksel Veri Analizi dönem projesi.
 
-[Analiz tablosu](data/processed/analysis_dataset.csv) · [İl göstergeleri](data/processed/earthquake_hazard.csv) · [TÜİK göç verisi](data/processed/internal_migration_2018_2025.csv) · [Veri sözlüğü](data/processed/README.md) · [Kaynaklar](data/sources.md)
+[Analiz tablosu](data/processed/analysis_dataset.csv) · [İllere göre PGA](data/processed/pga_475_provinces.csv) · [TÜİK göç verisi](data/processed/internal_migration_2018_2025.csv) · [Veri sözlüğü](data/processed/README.md) · [Kaynaklar](data/sources.md)
 
 ## Araştırma sorusu
 
@@ -10,9 +10,13 @@ Türkiye’nin 81 ilinde 2018–2025 yıllarındaki iç göçü inceleyen İstat
 
 Bu analizde **sarsıntı tehlikesini** seçtik. Deprem riskini değerlendirmek için ayrıca maruziyet ve kırılganlık bilgisi gerekir. ESHM20, belirli bir yerde gelecekte aşılabilecek yer ivmesini modeller. Haritadaki değerler 6 Şubat 2023’te kaydedilen sarsıntıyı, bina hasarını veya ekonomik kaybı ölçmez.
 
-[![2022 nüfusuyla ağırlıklandırılmış il düzeyinde PGA haritası](docs/pga_475.svg)](docs/pga_475.svg)
+[![Türkiye’de ESHM20 model noktalarına göre en büyük yer ivmesi](docs/pga_475.svg)](docs/pga_475.svg)
 
-Harita, ESHM20’nin referans kaya koşullarında 50 yılda aşılma olasılığı %10 olan en büyük yer ivmesini (PGA) gösterir. İl ortalamalarını TÜİK 2022 nüfusuyla hesapladık. Modelin kaynağı [Danciu vd. (2021)](https://doi.org/10.12686/a15), © 2020 ETH Zurich, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Yöntem ve sınırlılıklar](docs/earthquake_hazard.md) · [Eşleştirme kontrolleri](data/quality/grid_matching_2022.csv)
+Her hücre, merkezindeki ESHM20 model noktasının en büyük yer ivmesini (PGA) gösterir. Referans kayada bu değerin 50 yılda aşılma olasılığı %10’dur. Renkleri doğrudan model değerlerinden ürettik. Nüfus ağırlığı veya yumuşatma kullanmadık.
+
+[İl karşılaştırması](docs/pga_475_provinces.svg), her ildeki model noktalarına eşit ağırlık verir. [İl tablosunda](data/processed/pga_475_provinces.csv) nokta sayısı, ortalama, en düşük ve en yüksek PGA bulunur. Göç panelindeki [nüfus ağırlıklı göstergeyi](data/processed/earthquake_hazard.csv) ayrı tuttuk.
+
+Modelin kaynağı [Danciu vd. (2021)](https://doi.org/10.12686/a15), © 2020 ETH Zurich, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Yöntem ve sınırlılıklar](docs/earthquake_hazard.md) · [Eşleştirme kontrolleri](data/quality/grid_matching_2022.csv)
 
 ## Veri kapsamı
 

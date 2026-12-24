@@ -1,4 +1,4 @@
-# Yalnızca 2022 nüfus ağırlıklarını ham harita katmanından yeniden üretmek için.
+# PGA haritaları ve isteğe bağlı TÜİK nüfus ağırlığı hesapları için.
 mapbox-vector-tile==2.2.0
 numpy==2.2.6
 pyproj==3.7.2

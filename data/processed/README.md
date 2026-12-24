@@ -40,7 +40,11 @@ Hatay’ın nüfusu 1.544.640 kişiydi. Başka illerden Hatay’a 37.068 kişi g
 
 Her il için net göç eşitliği kontrol edilir. Her yıl il nüfusları ve iki göç akışı ayrı ayrı Türkiye satırıyla karşılaştırılır. Bir ildeki çıkış, başka bir ildeki giriştir. Ülke çapında göç eden kişi sayısı için yalnızca bir yönü toplayın. İki yönü toplamak aynı kişiyi iki kez sayar. Bu tablo tek tek hangi iller arasında göç edildiğini göstermez.
 
-## Deprem tehlikesi ve birleşik panel
+## PGA noktalarının il bazında özeti
+
+[Nokta özeti](pga_475_provinces.csv) her ildeki ESHM20 model noktalarını eşit ağırlıkla sayar. İl kodu ve adının yanında `site_count` nokta sayısını, `mean_pga_g` aritmetik ortalamayı, `min_pga_g` ve `max_pga_g` ise en küçük ve en büyük nokta değerlerini verir. Birim g’dir. Bu tabloyu [il haritası](../../docs/pga_475_provinces.svg) için ürettik. [Ana harita](../../docs/pga_475.svg) doğrudan model noktalarını kullanır.
+
+## Nüfus ağırlıklı gösterge ve birleşik panel
 
 [Analiz tablosu](analysis_dataset.csv), göç panelinin bütün satır ve sütunlarına aşağıdaki ilk iki göstergeyi ekler. [İl göstergeleri tablosu](earthquake_hazard.csv) il başına bir satır içerir. İki tablo `province_id` alanıyla eşleşir. Bir il için PGA sekiz yıl boyunca aynıdır.
 

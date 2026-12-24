@@ -1,20 +1,36 @@
-# İl düzeyinde deprem tehlikesi
+# Türkiye’de deprem tehlikesi
 
-[İl tablosu](../data/processed/earthquake_hazard.csv) · [Birleşik analiz verisi](../data/processed/analysis_dataset.csv) · [Kontrol sonuçları](../data/quality/grid_matching_2022.csv) · [Kaynaklar ve atıf](../data/sources.md)
+[Nokta özeti](../data/processed/pga_475_provinces.csv) · [Nüfus ağırlıklı il tablosu](../data/processed/earthquake_hazard.csv) · [Birleşik analiz verisi](../data/processed/analysis_dataset.csv) · [Kaynaklar ve atıf](../data/sources.md)
 
 ## Gösterge ne anlama geliyor?
 
 [ESHM20](https://www.efehr.org/earthquake-hazard/hazard-map/) için referans kaya koşullarında 50 yılda aşılma olasılığı %10 olan en büyük yer ivmesini (PGA) seçtik. Bu düzey yaklaşık 475 yıllık dönüş periyoduna karşılık gelir. Birim, yerçekimi ivmesinin katıdır (g). Örneğin 0,30 g, yerçekimi ivmesinin %30’u demektir.
 
-Her ilin göstergesi, o ildeki nüfusun yaşadığı konumlar için tanımlanmış yerel PGA değerlerinin ağırlıklı ortalamasıdır. İl ortalamasına tek bir konumun aşılma olasılığını atamak doğru olmaz. [Deprem riski](https://www.efehr.org/explore/Questions-answers/) ayrıca maruziyet ve kırılganlığa bağlıdır. 6 Şubat 2023’te gerçekleşen sarsıntı, can kaybı veya hasarı değerlendirmek için olaya özgü veriler gerekir.
+Aşılma olasılığı her model noktası için tanımlanır. İl ortalamasına aynı olasılığı atamak doğru olmaz. [Deprem riski](https://www.efehr.org/explore/Questions-answers/) ayrıca maruziyet ve kırılganlığa bağlıdır. Bu bölgesel model bir binanın güvenliğini veya 6 Şubat 2023’te gerçekleşen sarsıntıyı belirlemez.
 
-![İllere göre nüfus ağırlıklı PGA değerleri (g)](pga_475.svg)
+## Noktalardaki PGA
 
-Etiketler il ortalamasını iki ondalık basamakla gösterir. Renkler [il tablosundaki](../data/processed/earthquake_hazard.csv) değerlerden bu yuvarlama yapılmadan hesaplanır. Bu yüzden aynı etiketi taşıyan iki ilin tonu biraz farklı olabilir. [SVG dosyasını](pga_475.svg) indirip tarayıcıda açtığınızda bir ilin üzerine gelerek veya Tab tuşuyla o ile geçerek il adını ve üç ondalıklı PGA değerini görebilirsiniz.
+![ESHM20 model ızgarasında PGA değerleri](pga_475.svg)
 
-ESHM20 © 2020 ETH Zurich, [Danciu vd. (2021)](https://doi.org/10.12686/a15), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). İl ortalamaları ve harita, [TÜİK nüfus ve sınır verileriyle](https://cip.tuik.gov.tr/) bu projede üretildi.
+Türkiye ve çevresi için [kaynak dosyada](../data/raw/eshm20/eshm20_pga_475.json.gz) 10.680 nokta var. Her noktanın çevresine enlem ve boylamda ±0,05° uzanan bir hücre çizdik. Türkiye sınırıyla kesişen 8.600 hücreyi ülke sınırında kırptık. Her hücrede noktanın özgün PGA değerini kullandık. Nüfusa göre ağırlıklandırma, komşu noktalar arasında değer tahmini veya yumuşatma yapmadık.
 
-## Nüfus ağırlıkları
+Renk ölçeği 0–0,80 g arasındadır. SVG’yi tarayıcıda açıp hücrenin üzerine gelince üç ondalıklı değer görünür. Hücrenin `s` ile başlayan kimliğindeki sayı, kaynak dosyanın `points` dizisindeki sıfır tabanlı sıradır.
+
+## İl karşılaştırması
+
+![İllere göre PGA noktalarının aritmetik ortalaması](pga_475_provinces.svg)
+
+İl özetine yalnızca merkezi bir il sınırı içinde kalan 8.111 noktayı aldık. Kıyı ve ülke sınırlarında merkezi dışarıda kalan 489 hücrenin bir bölümü haritada görünür. Bu hücreler il özetine girmez. Bir hücre iki ili kestiğinde merkezinin bulunduğu ilde bir kez sayılır.
+
+[İl tablosunda](../data/processed/pga_475_provinces.csv) her noktanın ağırlığı eşittir. Enlemle birlikte hücrelerin yüzölçümü değiştiği için bu basit ortalama tam bir alan ortalaması da vermez. İstanbul örneğinde 60 noktanın ortalaması 0,243 g, en düşük değer 0,109 g ve en yüksek değer 0,438 g’dir. İl ortalaması yerel farklılıkları gizleyebilir.
+
+Etiketler il ortalamasını iki ondalıkla, renkler etiket yuvarlamasından önceki değeri gösterir. [İl haritasını](pga_475_provinces.svg) indirip tarayıcıda açtığınızda bir ilin üzerine gelerek veya Tab tuşuyla o ile geçerek il adını ve üç ondalıklı ortalamayı görebilirsiniz.
+
+ESHM20 © 2020 ETH Zurich, [Danciu vd. (2021)](https://doi.org/10.12686/a15), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). İki haritada da [TÜİK il sınırlarını](https://cip.tuik.gov.tr/) kullandık.
+
+## Göç analizi için ayrı gösterge
+
+[Nüfus ağırlıklı ek harita](pga_475_population.svg) insanların yaşadığı konumlardaki PGA değerlerine daha fazla ağırlık verir. Göç panelindeki iki PGA sütunu bu hesaba dayanır. Bu ek haritanın renk ölçeği 0–0,60 g arasındadır.
 
 2022, olaydan önceki son tam takvim yılıdır. [TÜİK’in 1 km² nüfus gridlerini](https://www.tuik.gov.tr/media/announcements/Grid_duzey_nufus_ist_TR.pdf) sabit tutmak, deprem sonrasında gerçekleşen göçün göstergeyi değiştirmesini önler.
 
@@ -53,20 +69,27 @@ Her ile ait iki gösterge [göç paneline](../data/processed/internal_migration_
 
 ## Yeniden üretim
 
-İl göstergelerini depodaki ağırlıklardan yeniden hesaplamak için standart Python yeterlidir.
+PGA ızgarası ve il ortalamaları için yalnızca model verisi, il adları ve il sınırları gerekir. İlk komut bağımlılıkları kurar. İkinci komut eksikse TÜİK il sınırlarını indirir ve iki haritayla il tablosunu üretir.
+
+```bash
+python -m pip install -r requirements.txt -r requirements-geo.txt
+python -m scripts.hazard_map --download
+python -m scripts.hazard_map --check
+python -m unittest discover -s tests -v
+```
+
+Göç panelindeki nüfus ağırlıklı değerleri depodaki ağırlıklardan hesaplamak için standart Python yeterlidir. Ek harita son komutla üretilir.
 
 ```bash
 python scripts/build_hazard.py
 python scripts/build_hazard.py --check
+python -m scripts.hazard_map --population
 ```
 
 Ham katmandan doğrulama isteğe bağlıdır. Bu adım toplam yaklaşık 92 MB tutan 998 nüfus parçasını ve il sınırlarını yerel `.cache/tuik_2022` dizinine alır. İndirme yarıda kalırsa komut tekrar çalıştırıldığında mevcut dosyaların bütünlüğü denetlenir. Kaynak değişirse betik durur.
 
 ```bash
-python -m pip install -r requirements.txt -r requirements-geo.txt
 python -m scripts.prepare_population --download --check
-python -m scripts.hazard_map
-python -m unittest discover -s tests -v
 ```
 
-Önbellek doluysa `--download` gerekmiyor. `--check` olmadan çalıştırılan `scripts.prepare_population` ağırlıkları ve kalite tablosunu yeniler. Ardından `python scripts/build_hazard.py` ile il ve analiz tablolarını güncelleyin. Haritayı tek başına üretmek için `python -m scripts.hazard_map --download` yalnızca eksik il sınırlarını alır.
+Önbellek doluysa `--download` gerekmiyor. `--check` olmadan çalıştırılan `scripts.prepare_population` ağırlıkları ve kalite tablosunu yeniler. Ardından `python scripts/build_hazard.py` ile nüfus ağırlıklı il ve analiz tablolarını güncelleyin.

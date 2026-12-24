@@ -48,7 +48,9 @@ Coğrafi verilere 24 Aralık 2026 tarihinde erişildi. [Mekânsal yöntem](../do
 | [TÜİK Coğrafi İstatistik Portalı](https://cip.tuik.gov.tr/) · [Grid nüfusu duyurusu](https://www.tuik.gov.tr/media/announcements/Grid_duzey_nufus_ist_TR.pdf) | [Kaynak parça listesi ve özetleri](raw/tuik/grid_2022_manifest.csv) · [Nüfus ağırlıkları](interim/tuik_2022_weights.csv.gz) | 2022 toplam nüfusu, 1 km², gösterge `ADNKS-GK137473-O29001`. 998 vektör harita parçası yerelde işlendi |
 | [TÜİK il geometrileri](https://cip.tuik.gov.tr/assets/geometri/nuts3.json) | [İl kodları](processed/provinces.csv) ve [türetilmiş harita](../docs/pga_475.svg) | Portalın erişim tarihindeki genelleştirilmiş 81 il sınırı. Tarihsel sınır arşivi olarak kullanılmadı |
 
-ESHM20 sorgusunda model kimliği 81, katman kimliği 1846, ivme türü PGA, referans kaya kodu `rock_vs30_800ms-1`, yıllık aşılma olasılığı 0,002103 ve birim g’dir. `arithmetic` modelin ortalama katmanını seçer. Bu seçim, ayrıca yaptığımız il içi nüfus ağırlıklandırmasından bağımsızdır. Coğrafi koordinatlar WGS 84 üzerindedir.
+ESHM20 sorgusunda model kimliği 81, katman kimliği 1846, ivme türü PGA, referans kaya kodu `rock_vs30_800ms-1`, yıllık aşılma olasılığı 0,002103 ve birim g’dir. `arithmetic` her noktada modelin ortalama katmanını seçer. Coğrafi koordinatlar WGS 84 üzerindedir.
+
+[Ana harita](../docs/pga_475.svg) modelden dönen nokta değerlerini doğrudan kullanır. [İl haritası](../docs/pga_475_provinces.svg) il içindeki noktaları eşit ağırlıkla özetler. TÜİK nüfus hücreleri yalnızca [nüfus ağırlıklı ek haritanın](../docs/pga_475_population.svg) ve göç panelindeki göstergelerin hesabına girer.
 
 | İçerik | SHA-256 |
 |---|---|
