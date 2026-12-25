@@ -8,12 +8,12 @@ from xml.etree import ElementTree as ET
 
 from .build_hazard import CODES, DATA, PROCESSED, read_csv
 from .migration_maps import geometry
+from .build_flows import YEARS, load_flows
 
 ROOT = DATA.parent
 WEB = ROOT / "site"
 DOCS = ROOT / "docs"
 RESULTS = DATA / "analysis"
-YEARS = list(range(2018, 2026))
 
 
 def keyed(path):
@@ -58,7 +58,7 @@ def payload():
     for key, file, fields in (
         ("did", "did_results", ["estimate", "ci_low", "ci_high", "p_holm", "trend_adjusted",
                                 "trend_low", "trend_high", "affected_change", "other_change"]),
-        ("pga", "pga_tests", ["beta_per_01g", "ci_low", "ci_high", "p_holm"])):
+        ("pga", "pga_tests", ["intercept", "r_squared", "beta_per_01g", "ci_low", "ci_high", "p_holm"])):
         models[key] = {r["period"] + "_" + r["flow"]: {k: float(r[k]) for k in fields}
                        for r in read_csv(RESULTS / f"{file}.csv")}
         if set(models[key]) != {s+"_"+f for s in ("2023", "2024_2025") for f in ("in", "out")}:
@@ -68,20 +68,25 @@ def payload():
             source.findall(".//{*}g[@id='cells']/{*}path")]
     if len(grid) != 8600:
         raise ValueError("Beklenen PGA hücre sayısı 8.600.")
-    return dict(years=YEARS, provinces=provinces, grid=grid, models=models)
+    return dict(years=YEARS, provinces=provinces, grid=grid, models=models, flows=load_flows(annual))
 
 
 def render():
     vendor = WEB / "vendor"
-    style = (WEB / "style.css").read_text(encoding="utf-8")
+    style = "\n".join((WEB / name).read_text(encoding="utf-8") for name in ("style.css", "atlas.css"))
     for subset in ("latin", "latin-ext"):
         font = vendor / f"inter-{subset}-wght-normal.woff2"
         style = style.replace(f"@{subset}@", base64.b64encode(font.read_bytes()).decode())
+        for variant in ("normal", "italic"):
+            font = vendor / f"source-serif-4-{subset}-wght-{variant}.woff2"
+            style = style.replace(f"@serif-{subset}-{variant}@", base64.b64encode(font.read_bytes()).decode())
     content = json.dumps(payload(), separators=(",", ":"), ensure_ascii=False, allow_nan=False)
     html = (WEB / "index.html").read_text(encoding="utf-8")
-    licenses = "\n".join((vendor / f"{s}.LICENSE").read_text(encoding="utf-8") for s in ("inter", "d3"))
+    licenses = "\n".join((vendor / f"{s}.LICENSE").read_text(encoding="utf-8") for s in ("inter", "source-serif", "d3"))
     for key, value in (("STYLE", style), ("DATA", content.replace("<", r"\u003c")),
                        ("LICENSES", licenses), ("D3", (vendor / "d3.min.js").read_text(encoding="utf-8")),
+                       ("RESEARCH", (WEB / "research.js").read_text(encoding="utf-8")),
+                       ("EXPLORE", (WEB / "explore.js").read_text(encoding="utf-8")),
                        ("APP", (WEB / "app.js").read_text(encoding="utf-8"))):
         marker = f"<!--{key}-->"
         if html.count(marker) != 1:

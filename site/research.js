@@ -1,0 +1,390 @@
+"use strict";
+/* Linked editorial maps, scroll narrative and related statistical views. */
+function createResearch({
+  $,
+  all,
+  provinces,
+  years,
+  findCity,
+  fmt,
+  signed,
+  models,
+  state,
+  cityOptions,
+  showRoutes,
+}) {
+  const region = provinces.filter((p) => p.affected);
+  const color = (p) => (p.affected ? "var(--coral)" : "var(--teal)");
+  const keyText = (el, x, y, t, anchor = "middle") =>
+    el
+      .append("text")
+      .attr("x", x)
+      .attr("y", y)
+      .attr("text-anchor", anchor)
+      .attr("class", "chartText")
+      .text(t);
+  const periods = [
+    ["out", 5, 6],
+    ["in", 6, 8],
+  ].map(([dir, start, end]) => {
+    const field = dir + "Rate";
+    const rows = provinces
+      .map((p) => {
+        const before = d3.mean(p.years.slice(0, 5), (r) => r[field]);
+        const after = d3.mean(p.years.slice(start, end), (r) => r[field]);
+        return { p, before, after, delta: after - before };
+      })
+      .sort((a, b) => b.delta - a.delta);
+    return Object.fromEntries(rows.map((row, i) => [row.p.id, { ...row, rank: i + 1 }]));
+  });
+  const locator = d3.select(".locator svg");
+  locator
+    .selectAll("path")
+    .data(provinces)
+    .join("path")
+    .attr("d", (p) => p.path)
+    .attr("fill", (p) => (p.affected ? "var(--ink)" : "var(--faint)"))
+    .attr("stroke", "var(--paper)")
+    .attr("stroke-width", 2);
+  $("#leaderCity").innerHTML = cityOptions(region);
+  // Coordinates: marker centre, end of leader, and label baseline in the source SVG projection.
+  const layouts = {
+    46: [823, 544, 745, 445, 657, 415],
+    44: [900, 481, 934, 438, 934, 388],
+    "02": [926, 548, 1035, 675, 1035, 699],
+    31: [771, 690, 833, 712, 848, 711],
+  };
+  const layers = [];
+  function makePlate(selector, data) {
+    const plate = d3.select(selector).attr("viewBox", "646 363 526 390");
+    const bg = plate.append("g");
+    bg.selectAll("path")
+      .data(region)
+      .join("path")
+      .attr("d", (p) => p.path)
+      .attr("fill", (p) => (data[p.id].rank <= 4 ? "var(--paint)" : "var(--land)"))
+      .attr("stroke", "var(--paper)")
+      .attr("stroke-width", 1.9)
+      .attr("stroke-linejoin", "round")
+      .attr("class", "interactive")
+      .on("click", (_, p) => selectLeader(p))
+      .append("title")
+      .text((p) => p.name + " · " + signed(data[p.id].delta) + " binde puan");
+    const outline = plate.append("path").attr("class", "outline");
+    layers.push(outline);
+    Object.entries(layouts).forEach(([id, [x, y, bx, by, lx, ly]]) => {
+      const { p, rank, delta } = data[id];
+      const g = plate
+        .append("g")
+        .attr("class", "plateLabel")
+        .on("click", () => selectLeader(p));
+      const path = `M${x},${y} L${bx},${by}`;
+      [4.5, 1.25].forEach((v, i) =>
+        g
+          .append("path")
+          .attr("d", path)
+          .attr("stroke", i ? "var(--leader)" : "var(--paper)")
+          .attr("stroke-width", v),
+      );
+      g.append("circle").attr("cx", x).attr("cy", y).attr("r", 14.5).attr("fill", "var(--white)");
+      g.append("text")
+        .attr("x", x)
+        .attr("y", y + 6)
+        .attr("text-anchor", "middle")
+        .attr("class", "plateRank")
+        .text(rank);
+      g.append("text").attr("x", lx).attr("y", ly).text(p.name);
+      g.append("text")
+        .attr("x", lx)
+        .attr("y", ly + 27)
+        .attr("class", "plateValue")
+        .text(signed(delta));
+    });
+  }
+  function selectLeader(p) {
+    $("#leaderCity").value = p.id;
+    layers.forEach((path) => path.attr("d", p.path));
+    periods.forEach((period, i) => {
+      const { before, after, rank } = period[p.id];
+      $(i ? "#leaderIn" : "#leaderOut").innerHTML =
+        `<span>${i ? "Alınan · 2024–2025" : "Verilen · 2023"} · ${rank}. sıra</span><b>‰${fmt(before, 2)} <i>→</i> <strong>‰${fmt(after, 2)}</strong></b>`;
+    });
+  }
+  makePlate("#outMap", periods[0]);
+  makePlate("#inMap", periods[1]);
+  selectLeader(findCity("44"));
+  $("#leaderCity").onchange = (e) => selectLeader(findCity(e.target.value));
+  $("#routeLink").onclick = () => showRoutes($("#leaderCity").value);
+  const groups = [true, false].map((flag) => ({
+    color: color({ affected: flag }),
+    title: flag ? "11 il" : "70 il",
+    values: years.map((_, i) =>
+      d3.mean(
+        provinces.filter((p) => p.affected === flag),
+        (p) => p.years[i].outRate,
+      ),
+    ),
+  }));
+  let focus = 0;
+  const steps = all(".passages article");
+  function drawStory() {
+    const el = $("#storyChart"),
+      w = el.clientWidth,
+      h = el.clientHeight;
+    if (!w || !h) return;
+    const x = d3.scaleLinear([0, 7], [30, w - 31]),
+      y = d3.scaleLinear([15, 68], [h - 32, 18]);
+    const svg = d3
+      .select(el)
+      .html("")
+      .append("svg")
+      .attr("viewBox", [0, 0, w, h])
+      .attr("role", "img")
+      .attr(
+        "aria-label",
+        groups
+          .map((g) => g.title + " · " + g.values.map((v, i) => years[i] + " ‰" + fmt(v, 2)).join(", "))
+          .join(". "),
+      );
+    const [start, end] = [
+      [0, 4],
+      [5, 5],
+      [6, 7],
+    ][focus];
+    svg
+      .append("rect")
+      .attr("x", x(start - 0.34))
+      .attr("y", 6)
+      .attr("height", h - 37)
+      .attr("width", x(end + 0.34) - x(start - 0.34))
+      .attr("fill", "var(--shade)");
+    [20, 30, 40, 50, 60].forEach((value) => {
+      svg
+        .append("path")
+        .attr("d", `M25 ${y(value)}H${w - 10}`)
+        .attr("stroke", "var(--line)")
+        .attr("stroke-dasharray", "3 3");
+      keyText(svg, 17, y(value) + 4, value, "end");
+    });
+    years.forEach((year, i) => {
+      if (w >= 400 || [0, 2, 4, 5, 7].includes(i))
+        keyText(svg, x(i), h - 9, year).classed("bold", i >= start && i <= end);
+    });
+    groups.forEach((g, j) => {
+      const line = d3
+        .line()
+        .x((v, i) => x(i))
+        .y(y);
+      svg
+        .append("path")
+        .attr("d", line(g.values))
+        .attr("stroke", g.color)
+        .attr("fill", "none")
+        .attr("stroke-width", 2.7)
+        .attr("stroke-linejoin", "round");
+      g.values.forEach((value, i) => {
+        const active = i === end;
+        svg
+          .append("circle")
+          .attr("cx", x(i))
+          .attr("cy", y(value))
+          .attr("r", active ? 6 : 3.8)
+          .attr("stroke", "var(--paper)")
+          .attr("stroke-width", 1.6)
+          .attr("fill", g.color)
+          .append("title")
+          .text(g.title + " · " + years[i] + " · ‰" + fmt(value, 2));
+        if (active)
+          keyText(svg, x(i), y(value) + (g.values[i] > groups[1 - j].values[i] ? -14 : 23), fmt(value, 2))
+            .attr("class", "annotation")
+            .style("fill", g.color);
+      });
+    });
+    steps.forEach((node, i) => node.classList.toggle("active", i === focus));
+    all("#stepsNav button").forEach((node, i) => node.setAttribute("aria-pressed", i === focus));
+  }
+  function syncStep() {
+    if ($("#arastirma").hidden) return;
+    const box = $("#story").getBoundingClientRect();
+    if (box.top > innerHeight || box.bottom < 0) return;
+    const reading = innerWidth <= 800 ? innerHeight * 0.72 : innerHeight * 0.5;
+    const index = d3.leastIndex(steps, (n) => {
+      const r = n.getBoundingClientRect();
+      return Math.abs(r.top + r.height / 2 - reading);
+    });
+    if (index !== focus) {
+      focus = index;
+      drawStory();
+    }
+  }
+  window.addEventListener("scroll", syncStep, { passive: true });
+  all("#stepsNav button").forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        const r = steps[i].getBoundingClientRect();
+        window.scrollBy({
+          top: r.top + r.height / 2 - innerHeight * (innerWidth <= 800 ? 0.72 : 0.5),
+          behavior: "instant",
+        });
+        focus = i;
+        drawStory();
+      }),
+  );
+  new ResizeObserver(drawStory).observe($("#storyChart"));
+  $("#probe").innerHTML = cityOptions(provinces);
+  let chosen, selectPoint;
+  function mark(p) {
+    chosen = p;
+    $("#probe").value = p.id;
+    d3.selectAll(".plot circle.dot")
+      .classed("chosen", (d) => d.p === p)
+      .attr("r", (d) => (d.p === p ? 6.5 : d.p.affected ? 4.8 : 3.75))
+      .filter((d) => d.p === p)
+      .raise();
+    const data = models.pga[state.period + "_" + state.flow];
+    $("#pointInfo").textContent =
+      `${p.name} · ${fmt(p.pga, 3)} g · ${signed(selectPoint.delta(p))} binde puan`;
+    $("#fitLabel").textContent = "Doğrusal uyum · R² = " + fmt(data.r_squared, 3);
+    d3.selectAll(".plot svg").each(function () {
+      const plot = d3.select(this);
+      plot.select(".pointLabel").remove();
+      const dot = plot.select("circle.chosen");
+      if (dot.empty()) return;
+      const x = +dot.attr("cx"),
+        y = +dot.attr("cy");
+      const left = x > this.viewBox.baseVal.width / 2;
+      keyText(plot, x + (left ? -10 : 10), y < 32 ? y + 5 : y - 10, p.name, left ? "end" : "start")
+        .attr("class", "pointLabel")
+        .attr("pointer-events", "none");
+    });
+  }
+  function plot(selector) {
+    const node = $(selector),
+      w = node.clientWidth,
+      h = node.clientHeight;
+    const svg = d3.select(node).html("").append("svg").attr("viewBox", [0, 0, w, h]).attr("role", "group");
+    return { w, h, svg };
+  }
+  function drawPlots() {
+    if (!selectPoint || !$("#scatter").clientWidth) return;
+    const { delta, pick } = selectPoint;
+    const points = provinces.map((p) => ({ p, v: delta(p) })).sort((a, b) => a.p.affected - b.p.affected);
+    const model = models.pga[state.period + "_" + state.flow];
+    const span = d3.extent(points, (d) => d.v);
+    const yDomain = [Math.min(0, span[0]), Math.max(0, span[1])];
+    const label =
+      (state.flow === "out" ? "Göç verme" : "Göç alma") +
+      " hızındaki değişim · " +
+      state.period.replace("_", "–") +
+      " · binde puan";
+    all(".analysisLabel").forEach((el) => (el.textContent = label));
+    for (const kind of ["boxplot", "scatter"]) {
+      const { w, h, svg } = plot("#" + kind);
+      const left = 38,
+        right = w - 17,
+        bottom = h - 45;
+      const y = d3.scaleLinear(yDomain, [bottom, 22]).nice(6);
+      svg.attr("aria-label", (kind === "boxplot" ? "Kutu grafiği · " : "Saçılım grafiği · ") + label);
+      y.ticks(6).forEach((value) => {
+        svg
+          .append("path")
+          .attr("d", `M${left} ${y(value)}H${right}`)
+          .attr("stroke", value ? "var(--line)" : "var(--muted)")
+          .attr("stroke-dasharray", value ? "3 4" : null);
+        keyText(svg, left - 6, y(value) + 4, signed(value, 0), "end");
+      });
+      let xPos;
+      if (kind === "boxplot") {
+        const xs = [left + (right - left) * 0.25, left + (right - left) * 0.75];
+        const half = Math.min(38, (right - left) / 9);
+        const medians = [];
+        [true, false].forEach((flag, j) => {
+          const sorted = points
+            .filter((d) => d.p.affected === flag)
+            .map((d) => d.v)
+            .sort(d3.ascending);
+          const [q1, median, q3] = [0.25, 0.5, 0.75].map((q) => d3.quantileSorted(sorted, q));
+          const limit = 1.5 * (q3 - q1);
+          const [low, high] = d3.extent(sorted.filter((v) => v >= q1 - limit && v <= q3 + limit));
+          const c = xs[j],
+            ink = groups[j].color;
+          medians.push(`<span>${groups[j].title} · Medyan <b>${signed(median)}</b></span>`);
+          svg
+            .append("path")
+            .attr("d", `M${c} ${y(low)}V${y(high)} M${c - 12} ${y(low)}h24 M${c - 12} ${y(high)}h24`)
+            .attr("stroke", ink)
+            .attr("stroke-width", 1.7);
+          svg
+            .append("rect")
+            .attr("x", c - half)
+            .attr("y", y(q3))
+            .attr("height", y(q1) - y(q3))
+            .attr("width", 2 * half)
+            .attr("fill", ink)
+            .attr("fill-opacity", 0.16)
+            .attr("stroke", ink)
+            .attr("stroke-width", 1.7)
+            .append("title")
+            .text(`Q1 ${signed(q1)} · Medyan ${signed(median)} · Q3 ${signed(q3)}`);
+          svg
+            .append("path")
+            .attr("d", `M${c - half} ${y(median)}h${2 * half}`)
+            .attr("stroke", ink)
+            .attr("stroke-width", 3);
+          keyText(svg, c, bottom + 25, flag ? "11 il" : "70 il").attr("class", "bold chartText");
+        });
+        xPos = (d) => xs[d.p.affected ? 0 : 1] + (((+d.p.id * 47) % 83) / 83 - 0.5) * half * 2.7;
+        $("#boxNumbers").innerHTML = medians.join("");
+      } else {
+        const x = d3
+          .scaleLinear(
+            [
+              0,
+              Math.max(
+                0.4,
+                d3.max(provinces, (p) => p.pga),
+              ),
+            ],
+            [left, right],
+          )
+          .nice(4);
+        x.ticks(4).forEach((v) => keyText(svg, x(v), bottom + 18, fmt(v, 1)));
+        keyText(svg, (left + right) / 2, h - 3, "Ortalama PGA (g)");
+        xPos = (d) => x(d.p.pga);
+        const line = d3
+          .line()
+          .x(x)
+          .y((v) => y(model.intercept + model.beta_per_01g * v * 10));
+        svg
+          .append("path")
+          .attr("d", line(d3.extent(provinces, (p) => p.pga)))
+          .attr("stroke", "var(--ink)")
+          .attr("stroke-width", 2)
+          .attr("stroke-dasharray", "6 4");
+      }
+      svg
+        .selectAll("circle.dot")
+        .data(points)
+        .join("circle")
+        .attr("class", "dot")
+        .attr("cx", xPos)
+        .attr("cy", (d) => y(d.v))
+        .attr("fill", (d) => color(d.p))
+        .on("click", (_, d) => pick(d.p))
+        .append("title")
+        .text((d) => d.p.name + " · " + signed(d.v) + " binde puan · " + fmt(d.p.pga, 3) + " g");
+    }
+    mark(chosen);
+  }
+  $("#probe").onchange = (e) => selectPoint.pick(findCity(e.target.value));
+  new ResizeObserver(drawPlots).observe($("#scatter"));
+  return {
+    drawStory,
+    mark,
+    attach(delta, pick, initial) {
+      selectPoint = { delta, pick };
+      pick(chosen || initial);
+      drawPlots();
+    },
+  };
+}

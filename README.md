@@ -4,9 +4,13 @@ Türkiye’nin 81 ilinde 2018–2025 yıllarındaki iç göçü inceleyen İstat
 
 [Analiz tablosu](data/processed/analysis_dataset.csv) · [İllere göre PGA](data/processed/pga_475_provinces.csv) · [TÜİK göç verisi](data/processed/internal_migration_2018_2025.csv) · [Veri sözlüğü](data/processed/README.md) · [Kaynaklar](data/sources.md)
 
-## İnteraktif atlası önizleme
+## Etkileşimli atlası önizleme
 
-Depo kökünde `python -m scripts.build_site` komutunu çalıştırıp oluşan `dist/index.html` dosyasını tarayıcıda açın. Harita, deprem analizi ve filtrelenebilir tablo internet bağlantısı gerektirmez. [Kullanım ve üretim notları](site/README.md) · [Siteyi doğrulayan testler](tests/test_site.py)
+Depo kökünde `python -m scripts.build_site` komutunu çalıştırıp oluşan `dist/index.html` dosyasını tarayıcıda açın. Tüm görünümler çevrimdışı çalışır. [Kullanım ve üretim notları](site/README.md) · [Siteyi doğrulayan testler](tests/test_site.py)
+
+**Araştırma** bölümünde 2023’ün göç verme hızı ve 2024–2025’in göç alma hızı, her ilin 2018–2022 ortalamasıyla karşılaştırılıyor. Artışta ilk dört sıradaki iller iki dönemde de Malatya, Hatay, Kahramanmaraş ve Adıyaman. İlk iki ilin sırası değişiyor. Veriler geri dönen kişileri belirlemeye elvermiyor.
+
+**Keşfet** bölümünde il ve yıl karşılaştırması, [51.840 yönlü il çifti kaydı](data/processed/migration_flows_2018_2025.csv), ısı haritası, oynatılabilir sıralama, göç haritası, ESHM20 PGA ve filtrelenebilir tablo bulunuyor.
 
 ## Araştırma soruları
 

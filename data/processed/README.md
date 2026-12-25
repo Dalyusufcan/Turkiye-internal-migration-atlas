@@ -20,6 +20,12 @@
 
 [Kaynak dosyaların](../sources.md) ilkinden 2018–2024, ikincisinden 2025 alındı. Ham tablolarda il kodu sütunu yok. Kodlar, sürümü sabitlenmiş 2025 tablosundaki 81 ilin sırasından üretildi. Diğer yıllar il adına göre eşleştirildi. Başta yer alan sıfırları korumak için CSV okurken `province_id` alanını metin olarak alın.
 
+## İller arası göç matrisi
+
+[Akış tablosunda](migration_flows_2018_2025.csv) satırlar yıl (`year`) ve çıkış ili (`origin`) ile tanımlıdır. Diğer sütunların adları varış illerinin iki karakterli kodudur. Her hücre o yıl iki il arasında belirtilen yönde göç eden kişi sayısını verir. Köşegen boş bırakılır. Aynı il içindeki taşınmalar kapsam dışındadır. Diğer hücrelerdeki sıfırlar gerçek sıfırdır. Bu veriler farklı yıllarda aynı kişinin izlenmesine imkân vermez.
+
+[Kaynak ve doğrulama](../sources.md#iller-arası-göç-akışları) · [Dönüşüm](../../scripts/build_flows.py)
+
 ## Hesaplama
 
 [TÜİK’in net göç hızı tanımındaki](https://veriportali.tuik.gov.tr/tr/press/54082) paydayı iki akış için de kullandık. İl nüfusu $P$, alınan göç $A$, verilen göç $V$ ve net göç $N=A-V$ olsun. Ortak payda $D$ ile giriş hızı $h_A$ ve çıkış hızı $h_V$ aşağıdaki gibi hesaplanır.

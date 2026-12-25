@@ -2,7 +2,7 @@
   "use strict";
   const $ = (selector) => document.querySelector(selector);
   const all = (selector) => [...document.querySelectorAll(selector)];
-  const { years, provinces, grid, models } = JSON.parse($("#payload").textContent);
+  const { years, provinces, grid, models, flows } = JSON.parse($("#payload").textContent);
   const icons = (name) => '<svg aria-hidden="true"><use href="#' + name + '"/></svg>';
   const fmt = (value, digits = 0) =>
     Number(value)
@@ -31,7 +31,7 @@
     year: 7,
     metric: "netRate",
     city: findCity("34"),
-    page: "harita",
+    page: "arastirma",
     labels: true,
     grid: false,
     flow: "out",
@@ -46,8 +46,8 @@
     state.metric === "pga" ? fmt(n, 3) + " g" : (state.metric === "netRate" ? signed(n) : fmt(n, 2)) + "‰";
   const metricColor = (n) => (n < 0 ? "negative" : "positive");
   const colors = {
-    netRate: ["#b9362a", "#ee7452", "#f8b78c", "#f5e9d8", "#b0dccc", "#51b6a4", "#108775", "#02534c"],
-    inRate: ["#ecf7ee", "#cdebdc", "#96d4bf", "#36ad99", "#007868", "#004642"],
+    netRate: ["#a93028", "#df684c", "#f6b397", "#f6f1e9", "#b9d8ec", "#6ba6d4", "#2676ac", "#143d67"],
+    inRate: ["#edf5fb", "#cbdfea", "#8ebfe3", "#4986b6", "#1b609d", "#102f57"],
     outRate: ["#fff1df", "#ffddba", "#f9b284", "#f27951", "#c13e29", "#86202c"],
     pga: ["#ffffff", "#ffdddd", "#ffa4a4", "#f76363", "#dc2929"],
     change: ["#225c96", "#77acd0", "#cee2ed", "#faf9f5", "#f8c5ac", "#eb7959", "#a52129"],
@@ -418,7 +418,11 @@
   function choose(p) {
     state.city = p;
     hideTip();
-    if (state.page !== "harita") location.hash = "harita";
+    if (state.page !== "harita") {
+      state.grid = false;
+      location.hash = "harita";
+      return;
+    }
     const [x, y] = locate(p);
     if (x < 0 || y < 0 || x > width || y > height) reset();
     highlight.attr("d", p.path);
@@ -572,8 +576,8 @@
       r = w - 15,
       t = 14;
     const x = d3.scaleLinear([0, 7], [l, r]);
-    const peak = d3.max(series.flatMap((s) => s.values));
-    const y = d3.scaleLinear([0, peak * 1.07], [b, t]).nice(4);
+    const [low, peak] = d3.extent(series.flatMap((s) => s.values));
+    const y = d3.scaleLinear([Math.min(0, low * 1.07), Math.max(0, peak * 1.07)], [b, t]).nice(4);
     const chart = d3
       .select(el)
       .html("")
@@ -610,37 +614,41 @@
         .attr("x2", r)
         .attr("y1", y(v))
         .attr("y2", y(v))
-        .attr("stroke", "#d9e3e8")
+        .attr("stroke", "var(--line)")
         .attr("stroke-dasharray", v ? "3 4" : null);
       txt(
         l - 7,
         y(v) + 3.7,
-        rate ? fmt(v) : v >= 1000 ? fmt(v / 1000, v % 1000 ? 1 : 0) + " bin" : fmt(v),
+        rate
+          ? fmt(v, Number.isInteger(v) ? 0 : 1)
+          : v >= 1000
+            ? fmt(v / 1000, v % 1000 ? 1 : 0) + " bin"
+            : fmt(v),
         "end",
       );
     });
     const visible = w >= 390 ? [0, 1, 2, 3, 4, 5, 6, 7] : w >= 248 ? [0, 2, 5, 7] : [0, 3, 7];
     visible.forEach((i) => txt(x(i), b + 20, years[i]));
-    if (rate)
+    if (rate && container !== "#compareChart")
       chart
         .append("rect")
-        .attr("x", x(4.62))
-        .attr("width", x(5.38) - x(4.62))
+        .attr("x", x(state.period === "2023" ? 4.62 : 5.62))
+        .attr("width", x(state.period === "2023" ? 5.38 : 7) - x(state.period === "2023" ? 4.62 : 5.62))
         .attr("y", t)
         .attr("height", b - t)
-        .attr("fill", "#fae6d9")
+        .attr("fill", "var(--shade)")
         .attr("opacity", 0.6);
     const line = d3
       .line()
       .x((v, i) => x(i))
       .y((v) => y(v))
-      .curve(d3.curveMonotoneX);
+      .curve(d3.curveLinear);
     const area = d3
       .area()
       .x((v, i) => x(i))
       .y1((v) => y(v))
-      .y0(b)
-      .curve(d3.curveMonotoneX);
+      .y0(y(0))
+      .curve(d3.curveLinear);
     series.forEach((s, j) => {
       const id = el.id + "-fade-" + j;
       const fill = defs
@@ -746,8 +754,8 @@
     linePlot(
       "#cityChart",
       [
-        { name: "Alınan", color: "#069783", values: p.years.map((v) => v.arrivals) },
-        { name: "Verilen", color: "#eb7750", values: p.years.map((v) => v.departures) },
+        { name: "Alınan", color: "var(--teal)", values: p.years.map((v) => v.arrivals) },
+        { name: "Verilen", color: "var(--coral)", values: p.years.map((v) => v.departures) },
       ],
       false,
       yearly ? state.year : null,
@@ -793,7 +801,7 @@
                 p,
                 value(p),
                 max,
-                pga || key === "outRate" || (net && value(p) < 0) ? "#eb7750" : "#139884",
+                pga || key === "outRate" || (net && value(p) < 0) ? "var(--coral)" : "var(--teal)",
                 metricValue(value(p)),
                 i,
               ),
@@ -854,14 +862,21 @@
     linePlot(
       "#groupChart",
       [
-        { name: "11 il", color: "#dc653c", values: a },
-        { name: "70 il", color: "#008875", values: b },
+        { name: "11 il", color: "var(--coral)", values: a },
+        { name: "70 il", color: "var(--teal)", values: b },
       ],
       true,
       null,
     );
+    const oneYear = state.period === "2023";
+    const summary = (values) => fmt(oneYear ? values[5] : d3.mean(values.slice(6)), 2);
     $("#groupReading").textContent =
-      "2023’te ortalama hız 11 ilde " + fmt(a[5], 2) + "‰, diğer 70 ilde " + fmt(b[5], 2) + "‰ oldu.";
+      (oneYear ? "2023’te" : "2024–2025’te") +
+      " ortalama hız 11 ilde ‰" +
+      summary(a) +
+      ", diğer 70 ilde ‰" +
+      summary(b) +
+      " oldu.";
   }
   function intervalChart(r) {
     const x = d3.scaleLinear([-18, 54], [5, 345]);
@@ -877,10 +892,10 @@
       x(r.ci_low) +
       " 14v12M" +
       x(r.ci_high) +
-      ' 14v12" stroke="#078c7d" stroke-width="2.5"/>' +
+      ' 14v12" stroke="var(--teal)" stroke-width="2.5"/>' +
       '<circle cx="' +
       x(r.estimate) +
-      '" cy="20" r="5.5" fill="#006f64"/><text x="' +
+      '" cy="20" r="5.5" fill="var(--teal)"/><text x="' +
       x(0) +
       '" y="44" text-anchor="middle" class="chartText">0</text></svg>'
     );
@@ -896,7 +911,9 @@
       .map((per) => {
         const r = models.did[per + "_" + flow];
         return (
-          '<div class="inter"><div class="row"><strong>' +
+          '<div class="inter' +
+          (per === state.period ? " selected" : "") +
+          '"><div class="row"><strong>' +
           per.replace("_", "–") +
           "</strong><h2>" +
           signed(r.estimate) +
@@ -941,6 +958,7 @@
       .map((p) => rankRow(p, delta(p), max, delta(p) > 0 ? "#e57653" : "#3b82b3", signed(delta(p))))
       .join("");
     const pickChange = (p) => {
+      research.mark(p);
       $("#changeReadout").textContent = p.name + " · " + signed(delta(p)) + " binde puan";
       all("#regionalList button").forEach((b) => b.classList.toggle("active", b.dataset.id === p.id));
       map.selectAll("path").classed("picked", (item) => item === p);
@@ -953,7 +971,7 @@
           pickChange(findCity(b.dataset.id));
         }),
     );
-    pickChange(group[0]);
+    research.attach(delta, pickChange, group[0]);
     const model = models.did[id],
       pga = models.pga[id];
     $("#notes").innerHTML =
@@ -961,7 +979,11 @@
       direction +
       " göç hızında " +
       state.period.replace("_", "–") +
-      " için iki grubun değişimleri arasındaki fark " +
+      " dönemindeki değişim 11 ilde " +
+      signed(model.affected_change) +
+      ", diğer 70 ilde " +
+      signed(model.other_change) +
+      " binde puan. İki grubun değişimleri arasındaki fark " +
       signed(model.estimate) +
       " binde puan. Her ilin 2018–2022 eğilimini uzatırsak bu fark " +
       signed(model.trend_adjusted) +
@@ -1088,6 +1110,9 @@
     const fields = [["year", "Yıl"], ["id", "İl kodu"], ...columns, ["group", "Deprem bölgesi (1=evet)"]];
     const records = rows.map((r) => fields.map(([k]) => String(r[k]).replace(".", ",")));
     const body = [fields.map((c) => c[1]), ...records].map((r) => r.join(";")).join("\r\n");
+    download(body, filename);
+  }
+  function download(body, filename) {
     const url = URL.createObjectURL(new Blob(["\uFEFF", body], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
@@ -1102,6 +1127,7 @@
     content = $("#modalContent");
   function openDialog(title, html) {
     stop();
+    explorer.stopRace();
     $("#modalHeading").textContent = title;
     content.innerHTML = html;
     modal.showModal();
@@ -1167,8 +1193,12 @@
         '2018–2025<span>648 satır · CSV</span></button><button class="download-row" id="oneCsv">' +
         icons("download") +
         years[state.year] +
-        "<span>81 il · CSV</span></button>",
+        "<span>81 il · CSV</span></button>" +
+        '<button class="download-row" id="flowCsv">' +
+        icons("download") +
+        "İller arası akışlar<span>51.840 satır · CSV</span></button>",
     );
+    $("#flowCsv").onclick = () => explorer.flowCsv(true);
     $("#allCsv").onclick = () =>
       csv(
         years.flatMap((y, i) => provinces.map((p) => rowOf(p, i))),
@@ -1188,14 +1218,60 @@
     choose(findCity(target.dataset.id));
     if (target.closest(".ranking")) window.scrollTo(0, 0);
   });
+  function setTheme(theme) {
+    const dark = theme === "dark",
+      button = $("#theme");
+    document.documentElement.dataset.theme = theme;
+    button.title = dark ? "Açık temaya geç" : "Koyu temaya geç";
+    button.setAttribute("aria-label", button.title);
+    button.innerHTML = icons(dark ? "sun" : "moon");
+    $("meta[name=theme-color]").content = dark ? "#141b24" : "#faf9f5";
+  }
+  let initialTheme = "light";
+  try {
+    if (localStorage.getItem("atlas-theme") === "dark") initialTheme = "dark";
+  } catch {}
+  setTheme(initialTheme);
+  $("#theme").onclick = () => {
+    const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    setTheme(theme);
+    try {
+      localStorage.setItem("atlas-theme", theme);
+    } catch {}
+  };
+  const cityOptions = (list) =>
+    list
+      .slice()
+      .sort((a, b) => a.name.localeCompare(b.name, "tr"))
+      .map((p) => '<option value="' + p.id + '">' + p.name + "</option>")
+      .join("");
+  const shared = { $, all, provinces, years, findCity, fmt, signed, state, cityOptions };
+  const explorer = createExplore({
+    ...shared,
+    flows,
+    normalized,
+    icons,
+    scales,
+    legend,
+    title,
+    linePlot,
+    download,
+  });
+  const research = createResearch({ ...shared, models, showRoutes: explorer.showRoutes });
   function route() {
     const hash = location.hash.slice(1);
-    state.page = ["harita", "deprem", "veri"].includes(hash) ? hash : "harita";
-    all("main>section").forEach((s) => (s.hidden = s.id !== state.page));
+    const pages = all("#tabs a").map((a) => a.hash.slice(1));
+    const article = !pages.includes(hash);
+    state.page = article ? "arastirma" : hash;
+    all("main>section").forEach((s) => (s.hidden = !(s.id === state.page || (article && s.id === "deprem"))));
+    $("#tabs").hidden = article;
     all("nav a").forEach((a) => {
-      if (a.hash === "#" + state.page) a.setAttribute("aria-current", "page");
+      const key = a.closest("#mainNav") && !article ? "harita" : state.page;
+      if (a.hash === "#" + key) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
+    explorer.stopRace();
+    explorer.render(state.page);
     if ($("#atlas").classList.contains("expanded")) expand();
     stop();
     tip.hidden = true;
@@ -1205,10 +1281,23 @@
       renderMap();
     }
     if (state.page === "veri") renderTable();
-    if (state.page === "deprem") renderAnalysis();
-    window.scrollTo(0, 0);
+    if (article) {
+      research.drawStory();
+      renderAnalysis();
+    }
+    if (hash === "deprem") $("#deprem").scrollIntoView();
+    else window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
+  // A click on the current tab must also return to the top of the page.
+  all("nav a, .brand").forEach((a) =>
+    a.addEventListener("click", (e) => {
+      if (a.hash === location.hash && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+        e.preventDefault();
+        window.scrollTo(0, 0);
+      }
+    }),
+  );
   window.addEventListener(
     "scroll",
     () => {
@@ -1217,12 +1306,15 @@
     { passive: true },
   );
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stop();
+    if (document.hidden) {
+      stop();
+      explorer.stopRace();
+    }
   });
   new ResizeObserver(resizeMap).observe(photo);
   new ResizeObserver(drawCity).observe($("#cityChart"));
   new ResizeObserver(() => {
-    if (state.page === "deprem") drawGroups();
+    if (state.page === "arastirma") drawGroups();
   }).observe($("#groupChart"));
   document.fonts.ready.then(drawLabels);
   route();

@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from statistics import fmean
 
-from scripts import build_site
+from scripts import build_flows, build_site
 from scripts.build_hazard import PROCESSED, read_csv
 
 
@@ -25,8 +25,9 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(path.read_text(encoding="utf8"), self.html)
             self.assertEqual(list(path.parent.iterdir()), [path])
         self.assertNotRegex(self.html, r'<(?:script|img|link)[^>]+(?:src|href)="https?://')
-        self.assertNotRegex(self.html, r'<!--(APP|DATA|D3|STYLE|LICENSES)-->|@latin(-ext)?@')
-        self.assertEqual(self.html.count("data:font/woff2;base64,"), 2)
+        self.assertNotRegex(self.html, r'<!--(APP|DATA|D3|STYLE|LICENSES|RESEARCH|EXPLORE)-->|@latin(-ext)?@')
+        self.assertNotIn("@serif-", self.html)
+        self.assertEqual(self.html.count("data:font/woff2;base64,"), 6)
         self.assertIn("SIL OPEN FONT LICENSE", self.html)
         self.assertIn("Copyright 2010-2023 Mike Bostock", self.html)
         self.assertNotIn("data/raw/", self.html)
@@ -51,6 +52,65 @@ class SiteTests(unittest.TestCase):
                                     ("netRate", "net_rate_per_1000")):
                     self.assertEqual(annual[key], float(expected[column]))
                 self.assertAlmostEqual(annual["netRate"], annual["inRate"] - annual["outRate"])
+
+    def test_story_ranks_and_pga_lines(self):
+        for column, indices, period, leaders in [
+            ("out", [5], "2023", ["44", "31", "46", "02"]),
+            ("in", [6, 7], "2024_2025", ["31", "44", "46", "02"]),
+        ]:
+            def change(p):
+                rates = [item[column+"Rate"] for item in p["years"]]
+                return fmean(rates[i] for i in indices) - fmean(rates[:5])
+
+            ranked = sorted(self.rows, key=change, reverse=True)
+            self.assertEqual([p["id"] for p in ranked[:4]], leaders)
+            self.assertTrue(all(p["affected"] for p in ranked[:4]))
+            model = self.data["models"]["pga"][f"{period}_{column}"]
+            expected = fmean(change(p) for p in self.rows)
+            yhat = [model["intercept"] + 10 * p["pga"] * model["beta_per_01g"] for p in self.rows]
+            self.assertAlmostEqual(fmean(yhat), expected)
+            rss = sum((change(p) - f) ** 2 for p, f in zip(self.rows, yhat, strict=True))
+            tss = sum((change(p) - expected) ** 2 for p in self.rows)
+            self.assertAlmostEqual(model["r_squared"], 1 - rss / tss)
+
+    def test_direction_and_annual_margins(self):
+        flows = self.data["flows"]
+        self.assertEqual(len(flows), 8)
+        self.assertEqual((flows[5][30][5], flows[5][5][30]), (18356, 2153))
+        for i, matrix in enumerate(flows):
+            self.assertEqual(sum(n is not None for row in matrix for n in row), 6480)
+            for k, p in enumerate(self.rows):
+                self.assertIsNone(matrix[k][k])
+                self.assertEqual(sum(n for n in matrix[k] if n is not None), p["years"][i]["departures"])
+                self.assertEqual(sum(r[k] for j, r in enumerate(matrix) if j != k), p["years"][i]["arrivals"])
+
+    def test_invalid_or_missing_flows_fail_build(self):
+        panel = {(r["province_id"], int(r["year"])): r for r in read_csv(build_flows.MIGRATION)}
+        valid = build_flows.FLOW_FILE.read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "flows.csv"
+            for bad in (valid.split("\n", 1)[1], valid.replace("2018,01,,", "2018,01,0,", 1),
+                        valid.replace("2018,01,,909", "2018,01,,908", 1),
+                        valid.replace("2018,01,,909", "2018,01,,", 1)):
+                path.write_text(bad, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    build_flows.load_flows(panel, path)
+
+    def test_flow_conversion_checks_each_reverse_pair(self):
+        records = [dict(Yil=year, VerenIlKodu=i+1, AlanIlKodu=j+1, AldigiGoc=value,
+                        VerdigiGoc=matrix[j][i], NetGoc=value-matrix[j][i])
+                   for year, matrix in zip(build_flows.YEARS, self.data["flows"], strict=True)
+                   for i, row in enumerate(matrix) for j, value in enumerate(row) if i != j]
+        converted = build_flows.convert(reversed(records))
+        self.assertEqual([row[2:] for row in converted], [row for m in self.data["flows"] for row in m])
+        with self.assertRaises(ValueError):
+            build_flows.convert(records[:-1])
+        with self.assertRaises(ValueError):
+            build_flows.convert([*records, records[0]])
+        records[0]["VerdigiGoc"] += 1
+        records[0]["NetGoc"] -= 1
+        with self.assertRaisesRegex(ValueError, "Karşılıklı"):
+            build_flows.convert(records)
 
     def test_grid_cells_and_external_labels(self):
         self.assertEqual(len(self.data["grid"]), 8600)

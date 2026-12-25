@@ -16,6 +16,27 @@ Dosyalara ayırt edici adlar verildi. İçerikleri değiştirilmedi. TÜİK ayn�
 | tuik_ic_goc_2008_2024.xls | 252928 | `7f3d49bd422d726d7e9285a527a5f726d305c29ba0fccad0fcf3610575c423bb` |
 | tuik_ic_goc_2025.xls | 48128 | `3baefd6625110dec67a60ae1be3d9ca10ddc757b604c51d1893b5c3cd5dedc76` |
 
+## İller arası göç akışları
+
+[TÜİK Nüfus İstatistikleri Portalı, İller Arası Göç](https://nip.tuik.gov.tr/?value=IllerArasiGoc) tablosundan alınan yıllık sayılar, 25 Aralık 2026. [İşlenmiş matris](processed/migration_flows_2018_2025.csv) her yıl için 81 × 80 yönlü bağlantıyı içerir. Çıkış ili `VerenIlKodu`, varış ili `AlanIlKodu`, kişi sayısı `AldigiGoc` alanıdır. Örneğin 2023’te Hatay’dan Ankara’ya 18.356, ters yönde 2.153 kişi göç etmiştir.
+
+Portalın tablo sorgusunu tekrar etmek için aşağıdaki komutlar depo kökünde çalıştırılabilir. İki il filtresi de tüm illeri kapsar. Sonraki yıllar yayımlanırsa 2018’e kadar olan kayıtları içerecek şekilde sorgu uzunluğunu artırın. Depodaki matrisle siteyi üretirken bu indirmeye gerek yoktur.
+
+```bash
+curl --fail --location --compressed \
+  -H 'X-Requested-With: XMLHttpRequest' \
+  --data 'draw=1&start=0&length=51840&alanIlAdi=Hepsi&verenIlAdi=Hepsi&search%5Bvalue%5D=' \
+  'https://nip.tuik.gov.tr/Home/IlYilIcGocIllerArasiForTable' \
+  --output /tmp/tuik-iller-arasi.json
+python -m scripts.build_flows /tmp/tuik-iller-arasi.json
+```
+
+[Dönüşüm betiği](../scripts/build_flows.py) yılları 2018–2025 ile sınırlar. Her kayıtta net göç eşitliğini, iki yönün karşılık gelen alanlarını ve her il çiftinin yılda bir kez yer aldığını doğrular. Ters kayıttaki `VerdigiGoc` yalnızca kontrol için kullanılır. Aynı hareket ikinci kez toplanmaz. Yıllık matrislerin satır ve sütun toplamları, bağımsız il tablosundaki 648 çıkış ve 648 giriş toplamının tamamıyla aynıdır.
+
+- Sorgu yanıtı SHA-256 `ec0f62190140d0bb2471dfef6adb33991fd2c3b3b3e2a90bb15ceaf43966788c`
+- Matris SHA-256 `c7818e6f6b4fcfbf6e62969c99ead24ecccbf1b862739d4955bc17e02c79b393`
+
+
 ## Okuma kuralları
 
 - İlk dosyanın `163` sayfasında her dönemin toplam satırını 81 il izler. Dönem bitiş yılı esas alınır. Örneğin `2017-2018(1)` kaydı 2018’e aittir. (1) işaretli dönemlerde Türkiye’de ikamet eden yabancı nüfus kapsama dahildir. (2) işaretli önceki dönemler kapsam farkı nedeniyle analiz dışında kalır.

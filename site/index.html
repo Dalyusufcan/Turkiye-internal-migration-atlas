@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f5f7f9">
+<meta name="theme-color" content="#faf9f5">
 <meta name="description" content="Türkiye'nin 81 ilinde 2018–2025 iç göç hareketlerini, deprem tehlikesini ve 6 Şubat sonrası değişimi karşılaştırın.">
 <title>Türkiye İç Göç Atlası</title>
 <style><!--STYLE--></style>
@@ -31,23 +31,122 @@
  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" stroke-width="1" fill="currentColor"/></symbol>
  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
  <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 21a7 7 0 0 1 14 0M16 5a3.5 3.5 0 0 1 0 6.5M18 15a6 6 0 0 1 4 6"/></symbol>
+ <symbol id="arcs" viewBox="0 0 24 24"><path d="M4 17Q12 -4 20 14M15 12l5 2 1-5"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/></symbol>
+ <symbol id="compare" viewBox="0 0 24 24"><path d="M2 5h8v14H2zM14 5h8v14h-8z"/></symbol>
+ <symbol id="matrix" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
+ <symbol id="bars" viewBox="0 0 24 24"><path d="M5 5h15M5 12h10M5 19h5" stroke-width="3"/></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 14.2A9.3 9.3 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11.1 11.1Z"/></symbol>
+ <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
 </svg>
 <header><div class="wrap top">
- <a href="#harita" class="brand" aria-label="Türkiye İç Göç Atlası ana sayfa">
- <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><path fill="#0b8175" d="M2 10 13 4v26L2 36Z"/><path fill="#13a795" d="M14.8 4 25 10v26l-10.2-6Z"/><path fill="#075c56" d="M26.8 10 38 4v26l-11.2 6Z"/><path d="m5 24 7-7 9 4 12-10m-6 1 6-1-.5 6" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ <a href="#arastirma" class="brand" aria-label="Türkiye İç Göç Atlası ana sayfa">
+ <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path fill="var(--coral)" d="M2 9 13 3v28L2 37Z"/><path fill="var(--ink)" d="M14.8 3 25 9v28l-10.2-6Z"/><path fill="var(--teal)" d="M26.8 9 38 3v28l-11.2 6Z"/><path d="M4 24q9-14 14-6t16-5m-6 1 6-1v6" stroke="var(--paper)" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
  Türkiye İç Göç Atlası</a>
- <nav aria-label="Sayfalar">
-  <a href="#harita"><svg><use href="#map"/></svg>Harita</a>
-  <a href="#deprem"><svg><use href="#activity"/></svg>Deprem analizi</a>
-  <a href="#veri"><svg><use href="#table"/></svg>Veri tablosu</a>
+ <nav id="mainNav" aria-label="Sayfalar">
+  <a href="#arastirma">Araştırma</a>
+  <a href="#harita">Keşfet</a>
  </nav>
  <div class="top-actions">
+  <button id="theme" aria-label="Koyu temaya geç" title="Koyu temaya geç"><svg><use href="#moon"/></svg></button>
   <button id="method" aria-label="Yöntem ve kaynaklar" title="Yöntem ve kaynaklar"><svg><use href="#book"/></svg><span>Yöntem</span></button>
   <button id="export" aria-label="Veri indir" class="primary" title="Veri indir"><svg><use href="#download"/></svg><span>Veri indir</span></button>
  </div>
 </div></header>
 <main class="wrap">
  <noscript>Harita ve grafikler için tarayıcınızda JavaScript’i etkinleştirin.</noscript>
+ <section id="arastirma" aria-label="Araştırma">
+  <div class="lead">
+   <div>
+    <div class="eyebrow">6 Şubat depremleri ve iç göç <span>2018–2025</span></div>
+    <h1>İki yönde de <em>aynı dört il</em></h1>
+    <p>2023’te göç verme hızı en çok artan dört il, 2024–2025’te göç alma hızındaki artışta da Türkiye’de ilk dört sırayı aldı.</p>
+   </div>
+   <figure class="locator"><svg viewBox="40 120 1360 650" role="img" aria-label="Türkiye içinde deprem bölgesi"></svg><figcaption>Deprem bölgesi · 11 il</figcaption></figure>
+  </div>
+  <div class="plates">
+   <figure class="plate away">
+    <div class="plate-title"><span><svg><use href="#out"/></svg></span><h2>Göç verme hızı</h2><b>2023</b></div>
+    <svg id="outMap" class="plate-map" role="group" aria-label="2023’te göç verme hızındaki artışa göre Türkiye sıralaması"></svg>
+   </figure>
+   <figure class="plate toward">
+    <div class="plate-title"><span><svg><use href="#in"/></svg></span><h2>Göç alma hızı</h2><b>2024–2025</b></div>
+    <svg id="inMap" class="plate-map" role="group" aria-label="2024–2025’te göç alma hızındaki artışa göre Türkiye sıralaması"></svg>
+   </figure>
+  </div>
+  <div class="caption"><span><i>1</i> Daireler 81 il içindeki sırayı gösterir.</span><span>Renkli değerler ilgili ilin 2018–2022 ortalamasına göre artışı gösterir (binde puan).</span></div>
+  <div class="linked">
+   <label><span>İl ayrıntısı</span><select id="leaderCity" aria-label="Deprem bölgesinden il seç"></select></label>
+   <div id="leaderOut" class="away"></div><div id="leaderIn" class="toward"></div>
+   <a id="routeLink" href="#akis">Göç akışlarını gör <svg><use href="#right"/></svg></a>
+  </div>
+  <p class="caution">İl toplamları, 2023’te ayrılan kişilerin daha sonra geri dönüp dönmediğini göstermiyor.</p>
+  <div class="story-title"><div class="eyebrow">Yıllara göre değişim</div><h2>2023’te ne değişti?</h2></div>
+  <div id="story">
+   <figure class="stickyChart">
+    <h3>Ortalama göç verme hızı <span>(‰)</span></h3>
+    <div class="series"><span class="outgoing">Deprem bölgesi · 11 il</span><span class="incoming">Diğer 70 il</span></div>
+    <div id="storyChart"></div>
+    <div id="stepsNav" role="group" aria-label="Grafiğin dönemine ilerle">
+     <button data-step="0">2018–2022</button><button data-step="1">2023</button><button data-step="2">2024–2025</button>
+    </div>
+   </figure>
+   <div class="passages">
+    <article><b>01 &nbsp; / &nbsp; 2018–2022</b><h3>Beş yıl boyunca daha düşük</h3><p>Deprem bölgesindeki 11 ilin ortalama göç verme hızı, beş yılın her birinde diğer 70 ilin ortalamasının altında kaldı. 2020’de iki grubun da hızı düştü.</p></article>
+    <article><b>02 &nbsp; / &nbsp; 2023</b><h3>İki çizgi yer değiştirdi</h3><p>11 ilin göç verme hızı ortalama <strong>‰60,21</strong> düzeyine çıktı. Diğer illerde ortalama ‰46,42 oldu. Malatya tek başına ‰132,10’a ulaştı.</p></article>
+    <article><b>03 &nbsp; / &nbsp; 2024–2025</b><h3>Çıkış hızı yeniden düştü</h3><p>11 ilin ortalaması 2024’te ‰33,10’a, 2025’te ‰31,32’ye geriledi. Aynı dönemde bu illerin göç alma hızındaki değişim, diğer illerinkinden ortalama <strong>8,87 binde puan</strong> daha yüksekti.</p><p>Bu fark, önceki eğilimleri hesaba kattığımızda 1,61 puana iniyor.</p></article>
+   </div>
+  </div>
+ </section>
+ <nav id="tabs" hidden aria-label="Keşfet görünümleri">
+  <a href="#harita"><svg><use href="#map"/></svg>Harita</a>
+  <a href="#akis"><svg><use href="#arcs"/></svg>Göç akışları</a>
+  <a href="#karsilastir"><svg><use href="#compare"/></svg>Karşılaştır</a>
+  <a href="#matris"><svg><use href="#matrix"/></svg>Isı haritası</a>
+  <a href="#siralama"><svg><use href="#bars"/></svg>Sıralama</a>
+  <a href="#veri"><svg><use href="#table"/></svg>Veri tablosu</a>
+ </nav>
+ <section id="akis" hidden>
+  <div class="page-head"><div><h1>İller arası göç akışları</h1><p>Haritada bir il seç. En büyük sekiz akışı ve iki yönün yıllık sayılarını incele.</p></div>
+   <div class="filters"><select id="flowCity" aria-label="Akışların merkez ili"></select><select id="flowYear" aria-label="Akış yılı"></select>
+   <div class="switcher"><button data-way="out">Gidenler</button><button data-way="in">Gelenler</button></div></div>
+  </div>
+  <div class="panel flowlayout">
+   <div class="flowmain">
+    <div class="row"><h2 id="flowHeading"></h2><span id="flowTotal"></span></div>
+    <svg id="flowMap" viewBox="40 80 1360 685" role="group" aria-label="Seçilen ilin en büyük sekiz göç akışı"></svg>
+    <div id="flowCaption" aria-live="polite"></div>
+    <p class="note">Kalın çizgiler daha fazla kişiyi gösterir. Bir bağlantıyı seçerek iki il arasındaki akışı incele. Çizgiler izlenen seyahat rotasını göstermez.</p>
+   </div>
+   <div class="flowaside"><h3 id="flowListTitle"></h3><div id="flowList"></div><p id="flowShare" class="note"></p><button id="saveRoutes" class="link"><svg><use href="#download"/></svg>80 bağlantıyı indir</button></div>
+  </div>
+  <div class="panel report"><div class="row"><h2 id="routeTitle">İki il arasında</h2><select id="otherCity" aria-label="Karşı il"></select></div><div id="routeSeries" class="series"></div><div id="routeChart" class="widechart"></div></div>
+ </section>
+ <section id="karsilastir" hidden>
+  <div class="page-head"><div><h1>Yılları ve illeri karşılaştır</h1><p>İki haritada renk ölçeği aynı. İlk ili değiştirmek için haritaya dokun, ikinci ili aşağıdaki listeden seç.</p></div><select id="compareMetric" aria-label="Karşılaştırma göstergesi"></select></div>
+  <div class="panel">
+   <div class="twin"><figure><div class="row"><select id="leftYear" aria-label="İlk yıl"></select><span id="leftRead"></span></div><svg id="leftMap"></svg></figure>
+   <figure><div class="row"><select id="rightYear" aria-label="İkinci yıl"></select><span id="rightRead"></span></div><svg id="rightMap"></svg></figure></div>
+   <div id="twinLegend"></div>
+  </div>
+  <div class="panel report"><div class="row"><h2 id="compareTitle"></h2><div class="filters"><select id="leftCity" aria-label="Birinci il"></select><select id="rightCity" aria-label="İkinci il"></select></div></div>
+   <div id="compareSeries" class="series"></div><div id="compareChart" class="widechart"></div><div id="compareReading"></div>
+  </div>
+ </section>
+ <section id="matris" hidden>
+  <div class="page-head"><div><h1>81 il, sekiz yıl</h1><p>Her hücre bir ilin o yılki göç hızını gösterir. Yıla göre sıralamak için sütun başlığını seç.</p></div><div class="filters">
+   <label class="find"><svg><use href="#search"/></svg><input type="search" id="heatSearch" aria-label="Isı haritasında il ara" placeholder="İl ara"></label><select id="heatMetric" aria-label="Isı haritası göstergesi"></select>
+  </div></div>
+  <div class="panel"><div class="row heat-head"><div id="heatLegend"></div><div id="heatRead" aria-live="polite"></div><label class="toggle"><input type="checkbox" id="heatValues" checked><span></span><b>Değerleri yaz</b></label></div><div class="scroll heat-scroll"><table id="heat" aria-label="İllere ve yıllara göre göç hızları"></table></div></div>
+ </section>
+ <section id="siralama" hidden>
+  <div class="page-head"><div><h1>İllerin değişen sıralaması</h1><p>Her yıl ilk 10’a hangi illerin girdiğini izle. Bir ile dokunarak o yılın haritasını aç.</p></div><div class="filters"><select id="raceMetric" aria-label="Sıralama göstergesi"></select><select id="raceOrder" aria-label="Sıralama yönü"><option value="desc">En yüksek</option><option value="asc">En düşük</option></select></div></div>
+  <div class="panel">
+   <div class="row"><h2 id="raceTitle"></h2><strong id="raceYear"></strong></div>
+   <div id="race"></div>
+   <div class="playline"><button id="racePlay" class="primary"></button><div id="raceYears" role="group" aria-label="Sıralama yılı"></div></div>
+   <p class="note" id="raceNote"></p>
+  </div>
+ </section>
  <section id="harita" aria-label="Göç haritası">
   <div class="dashboard">
    <div class="panel atlas" id="atlas">
@@ -103,19 +202,32 @@
   </div>
  </section>
  <section id="deprem" hidden>
-  <div class="page-head"><div><h1>6 Şubat depremleri ve iç göç</h1><p>Deprem bölgesindeki 11 il ve diğer 70 il · 2018–2025</p></div>
-   <div class="switcher"><button data-flow="out" aria-pressed="true">Verilen göç</button><button data-flow="in" aria-pressed="false">Alınan göç</button></div>
+  <div class="story-title"><div class="eyebrow">İstatistiksel analiz</div><h2>11 il ile diğer 70 il arasındaki fark</h2><p>SBB’nin deprem bölgesinde saydığı 11 ili diğer 70 ille karşılaştırdık. Her ile eşit ağırlık verdik. Göç yönünü ve dönemi değiştirerek sonuçları incele.</p></div>
+  <div class="research-controls">
+   <div class="switcher" role="group" aria-label="Göç yönü"><button data-flow="out" aria-pressed="true">Verilen göç</button><button data-flow="in" aria-pressed="false">Alınan göç</button></div>
+   <div class="switcher" role="group" aria-label="Karşılaştırma dönemi"><button data-window="2023" aria-pressed="true">2023</button><button data-window="2024_2025" aria-pressed="false">2024–2025</button></div>
   </div>
   <div class="analysis-grid">
    <article class="panel"><h2 id="groupTitle"></h2><div class="series"><span class="outgoing">Deprem bölgesi · 11 il</span><span class="incoming">Diğer 70 il</span></div><div id="groupChart"></div><p id="groupReading" class="reading" aria-live="polite"></p></article>
    <article class="panel"><h2>Farkların farkı</h2><p class="sub">2018–2022 ortalamasına göre değişim, binde puan</p><div id="intervals"></div><p class="note">Çizgiler %95 güven aralıklarını gösterir. Sıfır, iki grubun aynı miktarda değiştiği noktadır.</p></article>
   </div>
   <div class="panel report">
-   <div class="row"><h2>İllerdeki değişim</h2><div class="switcher"><button data-window="2023" aria-pressed="true">2023</button><button data-window="2024_2025" aria-pressed="false">2024–2025</button></div></div>
+   <div class="row"><h2>İllerdeki değişim</h2><select id="probe" aria-label="Grafiklerde il seç"></select></div>
    <div class="compare-grid"><div><p class="sub" id="changeTitle"></p><div id="changeMap"></div><div id="changeLegend"></div><div id="changeReadout" aria-live="polite"></div></div>
     <div><h3>Deprem bölgesindeki iller</h3><div id="regionalList"></div></div></div>
   </div>
+  <div class="analysis-grid distributions report">
+   <article class="panel"><h2>İllerin dağılımı</h2><p class="sub analysisLabel"></p>
+    <div id="boxplot" class="plot"></div><div id="boxNumbers"></div>
+    <p class="note">Her nokta bir il. Kutunun ortasındaki çizgi medyanı, kutu ortadaki %50’yi gösterir. Bıyıklar çeyrekler arası açıklığın 1,5 katı sınırları içindeki son gözlemlere uzanır.</p></article>
+   <article class="panel"><h2>Deprem tehlikesi ve göç</h2><p class="sub analysisLabel"></p>
+    <div id="scatter" class="plot"></div>
+    <div class="series"><span class="outgoing">11 il</span><span class="incoming">70 il</span><span class="fit" id="fitLabel">Doğrusal uyum</span></div><div class="reading" id="pointInfo" aria-live="polite"></div>
+    <p class="note">Her nokta bir ili gösterir. Ayrıntı için dokun. Yatay eksen ildeki model noktalarının nüfus ağırlıksız ortalama PGA değeridir.</p>
+   </article>
+  </div>
   <article class="panel report" id="notes"></article>
+  <a class="endlink" href="#harita">81 ili haritada keşfet <svg><use href="#right"/></svg></a>
  </section>
  <section id="veri" hidden>
   <div class="page-head"><div><h1>Veri tablosu</h1><p>İl adına dokunarak haritada inceleyebilirsin.</p></div><div class="filters">
@@ -135,15 +247,19 @@
  <h3>Göç hızı nasıl okunur?</h3>
  <p>Her yıl başka bir ilden gelenleri (A), başka bir ile gidenleri (V) ve yıl sonu nüfusunu (P) kullanıyoruz. Net göç, gelenlerden gidenlerin çıkarılmasıyla bulunur. Pozitif değer ilin göçle nüfus kazandığını gösterir.</p>
  <p>Ortak payda P − (A − V) / 2’dir. Göç sayılarını bu paydaya bölüp 1.000 ile çarparak binde (‰) hızları hesapladık. Net göç hızı TÜİK tablosundaki değerdir. Ülke toplamı, her hareketi bir kez sayar.</p>
+ <h3>İller arası akışlar</h3>
+ <p>TÜİK tablosunda her yönü yalnızca bir kez sayıyoruz. Çizgiler iki il arasındaki yıllık kişi sayılarını temsil ediyor. Çizgi kalınlığı, o haritadaki en büyük akışa göre kişi sayısının kareköküyle ölçeklenir. İl içi taşınmalar kapsam dışıdır. Bu veriden aynı kişilerin izlediği yol ya da geri dönüş oranı çıkartılamaz.</p>
  <h3>Deprem tehlikesi</h3>
  <p>PGA, en büyük yer ivmesidir. ESHM20, referans kayada 50 yılda %10 aşılma olasılığı olan değeri g birimiyle verir. İl ortalaması, il içinde kalan model noktalarının basit ortalamasıdır. Izgara görünümü 0,1° aralıklı özgün model değerlerini gösterir.</p>
  <p>Bu gösterge uzun dönemli tehlikeyi anlatır. 6 Şubat’taki sarsıntıyı, hasarı veya bina güvenliğini ölçmez.</p>
  <h3>Grup karşılaştırması</h3>
- <p>SBB’nin belirttiği 11 ili diğer 70 ille karşılaştırdık. Her ilin 2018–2022 ortalamasını 2023 hızından ve 2024–2025 ortalamasından ayrı ayrı çıkardık. İller ve dönem içindeki yıllar eşit ağırlıklı. İlk grubun değişiminden ikinci grubun değişimini çıkararak farkların farkını bulduk.</p>
+ <p>SBB’nin belirttiği 11 ili diğer 70 ille karşılaştırdık. Her ilin 2018–2022 ortalamasını 2023 hızından ve 2024–2025 ortalamasından ayrı ayrı çıkardık. İller ve dönem içindeki yıllar eşit ağırlıklı. İlk grubun değişiminden ikinci grubun değişimini çıkararak farkların farkını bulduk. Açılıştaki sıralamalar 81 ili kapsayan betimsel bir karşılaştırmadır.</p>
  <p>Güven aralıkları 26 İBBS Düzey 2 bölgesine göre kümelenen CR2 hataları ve Satterthwaite düzeltmesine dayanır. 11 il beş bölgeye yayıldığından belirsizlik yüksektir. Dört ana karşılaştırmanın p değerlerinde Holm düzeltmesi uyguladık.</p>
+ <p>Saçılım grafiğindeki doğru, 81 ilin hız değişimini ortalama PGA ile açıklayan sabit terimli doğrusal regresyondur. Bu modelde 26 bölgeye göre kümelenmiş CR1 hataları kullanılır. R², gözlenen değişkenliğin doğrusal modelle açıklanan payıdır.</p>
  <h3>Veri kaynakları</h3>
  <ul>
  <li>TÜİK · <a href="https://veriportali.tuik.gov.tr/tr/press/54082">İç Göç İstatistikleri, 2024</a> ve <a href="https://veriportali.tuik.gov.tr/tr/press/58139">2025</a></li>
+ <li>TÜİK · <a href="https://nip.tuik.gov.tr/?value=IllerArasiGoc">Nüfus İstatistikleri Portalı, iller arası göç</a> (2018–2025)</li>
  <li>TÜİK · <a href="https://cip.tuik.gov.tr/">Coğrafi İstatistik Portalı</a>, il sınırları</li>
  <li>SBB · <a href="https://www.sbb.gov.tr/wp-content/uploads/2024/02/Kahramanmaras-ve-Hatay-Depremleri-Yeniden-Imar-ve-Gelisme-Raporu-1.pdf#page=8">Kahramanmaraş ve Hatay Depremleri Yeniden İmar ve Gelişme Raporu</a> (2024)</li>
  <li><a href="https://doi.org/10.12686/a15">ESHM20 · Danciu vd. (2021)</a>, © 2020 ETH Zurich, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Model noktaları Türkiye sınırında kırpıldı, illere göre özetlendi ve yeniden renklendirildi.</li>
@@ -152,6 +268,8 @@
 </template>
 <script type="application/json" id="payload"><!--DATA--></script>
 <script><!--D3--></script>
+<script><!--RESEARCH--></script>
+<script><!--EXPLORE--></script>
 <script><!--APP--></script>
 </body>
 </html>
