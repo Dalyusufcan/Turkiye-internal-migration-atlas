@@ -1,3 +1,6 @@
-xlrd==2.0.1
-scipy==1.17.0
-numpy==2.2.6
+# PyPI, onaylı sürümlerin yayımlanmış wheel dosyaları (SHA-256).
+--require-hashes
+--only-binary :all:
+-r requirements-numeric.txt
+xlrd==2.0.1 \
+    --hash=sha256:6a33ee89877bd9abc1158129f6e94be74e2679636b8a205b43b85206c3f0bbdd

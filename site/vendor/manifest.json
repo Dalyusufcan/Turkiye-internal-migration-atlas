@@ -1,0 +1,33 @@
+[
+  {
+    "name": "d3",
+    "version": "7.9.0",
+    "license": "ISC",
+    "sha256": {
+      "d3.min.js": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539",
+      "d3.LICENSE": "3e6849627f74ff73c257a3ae1efb574015d94fc1035c05ec3c15805165efcbc4"
+    }
+  },
+  {
+    "name": "@fontsource-variable/inter",
+    "version": "5.3.2",
+    "license": "OFL-1.1",
+    "sha256": {
+      "inter-latin-ext-wght-normal.woff2": "8bfb02595f5ea5b0869793008207c2b3cd9f8bebb4760c53f761c23c5d80b110",
+      "inter-latin-wght-normal.woff2": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90",
+      "inter.LICENSE": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+    }
+  },
+  {
+    "name": "@fontsource-variable/source-serif-4",
+    "version": "5.3.2",
+    "license": "OFL-1.1",
+    "sha256": {
+      "source-serif-4-latin-ext-wght-italic.woff2": "14e38c2d6a4ea6effcddde38f0262c03af252cbf82dbc68037f2d6c9112f2097",
+      "source-serif-4-latin-ext-wght-normal.woff2": "d10ccbbd0dc4ebae2938958dc1f622a53460fe297e9c958564742dd684309c3f",
+      "source-serif-4-latin-wght-italic.woff2": "b4f56ddc9873487f1c9a3ad5bbce31982fe89b951f57e4604f62b4c8a540fb19",
+      "source-serif-4-latin-wght-normal.woff2": "382475f38242c52d42a3e5ff8dc69b5d73f10d0d21e4550b5fe232984688779a",
+      "source-serif.LICENSE": "b8a1e6b74de6363e3fd44df125279370d1f71aacc68e26bc83677acf1ec121f6"
+    }
+  }
+]

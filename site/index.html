@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src @script-hashes@; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#faf9f5">
 <meta name="description" content="Türkiye'nin 81 ilinde 2018–2025 iç göç hareketlerini, deprem tehlikesini ve 6 Şubat sonrası değişimi karşılaştırın.">
@@ -19,6 +20,7 @@
  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
  <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
  <symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2.3 8M3 4v6h6"/></symbol>
+ <symbol id="back" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></symbol>
  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
@@ -45,6 +47,7 @@
  <nav id="mainNav" aria-label="Sayfalar">
   <a href="#arastirma">Araştırma</a>
   <a href="#harita">Keşfet</a>
+  <a href="#pga">PGA haritası</a>
  </nav>
  <div class="top-actions">
   <button id="theme" aria-label="Koyu temaya geç" title="Koyu temaya geç"><svg><use href="#moon"/></svg></button>
@@ -163,7 +166,12 @@
      </div>
     </div>
     <div class="viewport" id="viewport">
+     <canvas id="surface" aria-hidden="true" hidden></canvas>
      <svg id="turkiye" role="group" aria-label="Türkiye illeri"></svg>
+     <div id="focusTools" hidden>
+      <button id="focusProvince"><svg><use href="#expand"/></svg><span></span></button>
+      <select id="district" aria-label="Bir ilçeye yakınlaş" hidden></select>
+     </div>
      <div class="north" aria-hidden="true">K<svg viewBox="0 0 22 29"><path d="M11 1 21 27 11 21 1 27Z" stroke="currentColor" fill="none"/><path fill="currentColor" d="M11 1v20L1 27Z"/></svg></div>
      <div id="tooltip" hidden role="tooltip"></div>
      <div class="zoom">
@@ -178,8 +186,13 @@
      <div id="yearRail" role="group" aria-label="Yıl seçimi"></div>
     </div>
     <div id="hazard" hidden><div class="switcher">
-     <button id="meanMap" aria-pressed="true">İl ortalaması</button><button id="gridMap" aria-pressed="false">Model ızgarası</button>
-    </div><span>ESHM20 · 475 yıl · Referans kaya</span></div>
+     <button id="meanMap" aria-pressed="true">İl ortalaması</button><button id="gridMap" aria-pressed="false">Model ızgarası</button><button id="smoothMap" aria-pressed="false">Sürekli yüzey</button>
+    </div><button id="mapHelp" class="link"><svg><use href="#info"/></svg>Haritayı oku</button></div>
+    <div id="layers" hidden>
+     <label class="toggle"><input id="showDistricts" type="checkbox" checked><span></span><b>İlçeler</b></label>
+     <label class="toggle"><input id="showUrban" type="checkbox" checked><span></span><b>Yerleşim</b></label>
+     <label class="toggle"><input id="showNodes" type="checkbox"><span></span><b>Model noktaları</b></label>
+    </div>
    </div>
    <aside class="panel detail">
     <div class="province-picker">
@@ -187,12 +200,22 @@
      <span id="selectedYear"></span>
     </div>
     <div id="profile" aria-live="polite"></div>
+    <div id="distribution" hidden>
+      <div class="dist-head"><strong>PGA dağılımı</strong><span id="binValue"></span></div>
+      <svg id="pgaBars" viewBox="0 0 300 63" role="img"></svg>
+      <div class="ticks"><span>0</span><span>0,2</span><span>0,4</span><span>0,6</span><span>0,8 g</span></div>
+    </div>
+    <div id="pointCard" hidden>
+      <div class="spot-head"><h3 id="spotTitle">Nokta inceleme</h3><button id="clearPoint" aria-label="Seçilen noktayı kaldır" hidden><svg><use href="#close"/></svg></button></div>
+      <div id="spotInfo" aria-live="polite"></div>
+    </div>
     <div class="mini"><h3 id="trendTitle">Yıllık göç hareketi (kişi)</h3>
      <div class="series"><span class="incoming">Alınan</span><span class="outgoing">Verilen</span></div>
      <div id="cityChart"></div>
     </div>
    </aside>
   </div>
+  <div id="pgaFoot" hidden><div><i></i>ESHM20 · 475 yıl · Referans kaya</div><span>İlçeler · TÜİK</span><span>Yerleşim · DLR WSF 2019</span><button id="detailMethod" class="link">Yöntem ve sınırlar <svg><use href="#right"/></svg></button></div>
   <div class="below">
    <div class="panel ranking">
     <div class="row"><h2>İl sıralaması</h2><button class="link" id="seeAll">Tüm iller <svg><use href="#right"/></svg></button></div>
@@ -252,6 +275,18 @@
  <h3>Deprem tehlikesi</h3>
  <p>PGA, en büyük yer ivmesidir. ESHM20, referans kayada 50 yılda %10 aşılma olasılığı olan değeri g birimiyle verir. İl ortalaması, il içinde kalan model noktalarının basit ortalamasıdır. Izgara görünümü 0,1° aralıklı özgün model değerlerini gösterir.</p>
  <p>Bu gösterge uzun dönemli tehlikeyi anlatır. 6 Şubat’taki sarsıntıyı, hasarı veya bina güvenliğini ölçmez.</p>
+ <div id="pgaMethod">
+ <h3>Haritada gezinme</h3>
+ <p>Haritada bir il seçip fare tekerleğini ileri çevir. Aynı görünümü açmak için bir ile çift dokunabilir veya “İl görünümü” düğmesini kullanabilirsin. Listeden bir ilçe seçebilir, sürükleyerek gezebilir ve + / − ile ölçeği değiştirebilirsin. İl ölçeğindeyken tekerleği geri çevirerek ya da “Türkiye” düğmesiyle tüm haritaya dön.</p>
+ <h3>Üç görünüm, aynı renk ölçeği</h3>
+ <p>Beyazdan koyu kırmızıya sabit ölçek tüm görünümlerde 0 ile 0,8 g arasındadır. İl görünümündeki özet, ülke haritasında da kullanılan TÜİK il sınırları içindeki ESHM20 noktalarına dayanır. Standart sapma tüm bu noktalar üzerinden N paydasıyla hesaplanır. Dağılım grafiğinde çubuklar 0,02 g aralıklarla nokta sayısını gösterir. Çubuk yüksekliği ildeki en kalabalık aralığa göre ölçeklenir. Kesikli çizgi il ortalamasını, koyu işaret seçilen noktayı gösterir.</p>
+ <p>Model ızgarasında bir hücreyi seçtiğinde hücrenin merkezindeki özgün PGA değeri ve merkezin koordinatı gösterilir. Hücre kıyıda veya sınırdaysa merkez il dışında kalabilir.</p>
+ <p>Sürekli yüzeyde tıklanan konumun enlem ve boylamı, 0,1° aralıklı komşu noktalar arasındaki ağırlıkları belirler. Önce iki sırada doğu–batı, ardından iki sonuç arasında kuzey–güney doğrusal enterpolasyonu yapılır. Model noktalarını açıp birine dokunduğunda doğrudan model değeri gösterilir. Gerekli komşular yoksa tahmin üretilmez.</p>
+ <p>Koordinatlar WGS84 sistemindedir. Yakınlaştırma ve enterpolasyon model çözünürlüğünü artırmaz. Yerel zemin koşulları, bina dayanımı ve parsel güvenliği bu haritadan belirlenemez.</p>
+ <h3>İlçeler ve yerleşim dokusu</h3>
+ <p>İl görünümünde dış çizgi, TÜİK’in genelleştirilmiş ilçe sınırlarının birleşimidir. İl haritasıyla özellikle kıyılarda küçük farklar olabilir. İlçe adları yakınlaştıkça görünür. Haritadaki noktalar ilçe geometrisiyle kırpıldığından kıyılarda ve sınırlarda il özetine giren noktalarla küçük farklar olabilir.</p>
+ <p>Gri tarama, DLR World Settlement Footprint 2019 yerleşim maskesinden türetilmiştir. 250 m hücrelerde en az %20 yerleşim payı olan, kenardan bitişik en az 8 hücrelik kümeler sadeleştirilmiştir. Bu gösterim 2019’a aittir. Resmî metropol sınırlarını veya güncel yapı stokunu vermez ve PGA hesabına katılmaz.</p>
+ </div>
  <h3>Grup karşılaştırması</h3>
  <p>SBB’nin belirttiği 11 ili diğer 70 ille karşılaştırdık. Her ilin 2018–2022 ortalamasını 2023 hızından ve 2024–2025 ortalamasından ayrı ayrı çıkardık. İller ve dönem içindeki yıllar eşit ağırlıklı. İlk grubun değişiminden ikinci grubun değişimini çıkararak farkların farkını bulduk. Açılıştaki sıralamalar 81 ili kapsayan betimsel bir karşılaştırmadır.</p>
  <p>Güven aralıkları 26 İBBS Düzey 2 bölgesine göre kümelenen CR2 hataları ve Satterthwaite düzeltmesine dayanır. 11 il beş bölgeye yayıldığından belirsizlik yüksektir. Dört ana karşılaştırmanın p değerlerinde Holm düzeltmesi uyguladık.</p>
@@ -260,9 +295,10 @@
  <ul>
  <li>TÜİK · <a href="https://veriportali.tuik.gov.tr/tr/press/54082">İç Göç İstatistikleri, 2024</a> ve <a href="https://veriportali.tuik.gov.tr/tr/press/58139">2025</a></li>
  <li>TÜİK · <a href="https://nip.tuik.gov.tr/?value=IllerArasiGoc">Nüfus İstatistikleri Portalı, iller arası göç</a> (2018–2025)</li>
- <li>TÜİK · <a href="https://cip.tuik.gov.tr/">Coğrafi İstatistik Portalı</a>, il sınırları</li>
+ <li>TÜİK · <a href="https://cip.tuik.gov.tr/">Coğrafi İstatistik Portalı</a>, il ve <a href="https://cip.tuik.gov.tr/assets/geometri/nuts4.json">ilçe sınırları</a></li>
+ <li>© DLR · <a href="https://geoservice.dlr.de/eoc/ogc/stac/v1/collections/WSF_2019?f=html">World Settlement Footprint 2019</a>, Sentinel-1/2. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Türkiye kesiti yeniden projekte edildi, toplulaştırıldı, eşiklendi ve vektörleştirildi.</li>
  <li>SBB · <a href="https://www.sbb.gov.tr/wp-content/uploads/2024/02/Kahramanmaras-ve-Hatay-Depremleri-Yeniden-Imar-ve-Gelisme-Raporu-1.pdf#page=8">Kahramanmaraş ve Hatay Depremleri Yeniden İmar ve Gelişme Raporu</a> (2024)</li>
- <li><a href="https://doi.org/10.12686/a15">ESHM20 · Danciu vd. (2021)</a>, © 2020 ETH Zurich, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Model noktaları Türkiye sınırında kırpıldı, illere göre özetlendi ve yeniden renklendirildi.</li>
+ <li><a href="https://doi.org/10.12686/a15">ESHM20 · Danciu vd. (2021)</a>, © 2020 ETH Zurich, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Model noktaları Türkiye sınırında kırpıldı, illere göre özetlendi, enterpolasyon uygulandı ve yeniden renklendirildi.</li>
  </ul>
  <details><summary>Yazılım ve yazı tipi lisansları</summary><pre><!--LICENSES--></pre></details>
 </template>
@@ -270,6 +306,7 @@
 <script><!--D3--></script>
 <script><!--RESEARCH--></script>
 <script><!--EXPLORE--></script>
+<script><!--DETAIL--></script>
 <script><!--APP--></script>
 </body>
 </html>

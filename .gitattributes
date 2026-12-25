@@ -2,3 +2,5 @@
 *.csv text eol=lf
 *.gz binary
 *.woff2 binary
+site/vendor/*.LICENSE text eol=lf
+site/vendor/*.js text eol=lf

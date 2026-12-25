@@ -25,7 +25,7 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(path.read_text(encoding="utf8"), self.html)
             self.assertEqual(list(path.parent.iterdir()), [path])
         self.assertNotRegex(self.html, r'<(?:script|img|link)[^>]+(?:src|href)="https?://')
-        self.assertNotRegex(self.html, r'<!--(APP|DATA|D3|STYLE|LICENSES|RESEARCH|EXPLORE)-->|@latin(-ext)?@')
+        self.assertNotRegex(self.html, r'<!--(APP|DATA|D3|STYLE|LICENSES|RESEARCH|EXPLORE|DETAIL)-->|@latin(-ext)?@')
         self.assertNotIn("@serif-", self.html)
         self.assertEqual(self.html.count("data:font/woff2;base64,"), 6)
         self.assertIn("SIL OPEN FONT LICENSE", self.html)
@@ -120,6 +120,63 @@ class SiteTests(unittest.TestCase):
             self.assertTrue(path.startswith("M") and path.endswith("Z"))
             self.assertRegex(color, "^#[a-f0-9]{6}$")
             self.assertRegex(label, r"^0,\d{3} g$")
+
+    def test_source_coordinates_and_cell_labels(self):
+        grid = self.data["detail"]
+        self.assertEqual((grid["nx"], grid["ny"]), (193, 71))
+        self.assertEqual(len(grid["values"]), grid["nx"] * grid["ny"])
+        self.assertEqual(sum(v is not None for v in grid["values"]), 10680)
+        self.assertEqual(len(set(grid["cells"])), 8600)
+        for lon, lat, z in build_site.load_pga():
+            index = round((lon - grid["x0"]) * 10) + round((lat - grid["y0"]) * 10) * grid["nx"]
+            self.assertEqual(grid["values"][index], z)
+        for cell, key in zip(self.data["grid"], grid["cells"], strict=True):
+            self.assertEqual(cell[2], f'{grid["values"][key]:.3f} g'.replace(".", ","))
+
+    def test_local_geometry_and_distribution(self):
+        info = self.data["detail"]["byCode"]
+        self.assertEqual(set(info), {p["id"] for p in self.rows})
+        self.assertEqual(sum(len(p["districts"]) for p in info.values()), 973)
+        for p in self.rows:
+            local = info[p["id"]]
+            self.assertEqual(sum(local["bins"]), p["sites"])
+            self.assertEqual(len(local["bins"]), 40)
+            self.assertTrue(0 < local["sd"] < p["high"] - p["low"])
+            for k in ["urban", "outline"]:
+                self.assertRegex(local[k], r"^M[0-9 .MZ,]+Z$")
+            districts = local["districts"]
+            self.assertTrue(districts)
+            self.assertEqual(len({row[0] for row in districts}), len(districts))
+            for name, x, y, radius, path in districts:
+                self.assertTrue(name and 0 < x < 1440 and 0 < y < 892 and radius > 0)
+                self.assertRegex(path, r"^M[0-9 .MZ,]+Z$")
+        self.assertEqual(len(info["06"]["districts"]), 25)
+        self.assertEqual(len(info["34"]["districts"]), 39)
+        self.assertIn("Adalar", [row[0] for row in info["34"]["districts"]])
+        self.assertEqual(info["06"]["sd"], .03760847)
+        self.assertEqual(info["06"]["bins"][6], 86)
+
+    def test_asset_integrity_and_script_allowlist(self):
+        from base64 import b64encode
+        from hashlib import sha256
+        import re
+        import shutil
+
+        with tempfile.TemporaryDirectory() as directory:
+            vendor = Path(directory) / "vendor"
+            shutil.copytree(build_site.WEB / "vendor", vendor)
+            (vendor / "d3.min.js").write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                build_site.vendor_assets(vendor)
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            build_site.verified_geometry("districts", "0" * 64)
+        self.assertIn("default-src 'none'", self.html)
+        scripts = re.findall(r"<script>(.*?)</script>", self.html, re.DOTALL)
+        self.assertEqual(len(scripts), 5)
+        expected = {b64encode(sha256(src.encode()).digest()).decode() for src in scripts}
+        self.assertEqual(set(re.findall(r"'sha256-([^']+)'", self.html)), expected)
+        self.assertNotIn("@script-hashes@", self.html)
+
 
     def test_contrasts_match_displayed_provinces(self):
         for period, indices in [("2023", [5]), ("2024_2025", [6, 7])]:

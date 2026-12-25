@@ -2,7 +2,7 @@
   "use strict";
   const $ = (selector) => document.querySelector(selector);
   const all = (selector) => [...document.querySelectorAll(selector)];
-  const { years, provinces, grid, models, flows } = JSON.parse($("#payload").textContent);
+  const { years, provinces, grid, models, flows, detail } = JSON.parse($("#payload").textContent);
   const icons = (name) => '<svg aria-hidden="true"><use href="#' + name + '"/></svg>';
   const fmt = (value, digits = 0) =>
     Number(value)
@@ -34,6 +34,9 @@
     page: "arastirma",
     labels: true,
     grid: false,
+    smooth: false,
+    focus: false,
+    cityChosen: false,
     flow: "out",
     period: "2023",
     sort: "netRate",
@@ -69,10 +72,9 @@
       netRate: [-20, -10, 0, 10, 20],
       inRate: [15, 35, 55, 75, 95],
       outRate: [15, 35, 55, 75, 95],
-      pga: [0, 0.1, 0.2, 0.3, 0.4],
+      pga: [0, 0.2, 0.4, 0.6, 0.8],
       change: [-25, -12.5, 0, 12.5, 25],
     };
-    if (state.grid && metric === "pga") bands.pga = [0, 0.2, 0.4, 0.6, 0.8];
     const stops = bands[metric],
       interpolator = scales[metric];
     const ramp = d3.range(41).map((i) => interpolator(stops[0] + ((stops[4] - stops[0]) * i) / 40));
@@ -85,13 +87,7 @@
         "</span>",
     );
     const heading =
-      metric === "pga"
-        ? state.grid
-          ? "Model PGA (g)"
-          : "Ortalama PGA (g)"
-        : metric === "change"
-          ? "Değişim (binde puan)"
-          : title[metric] + " (‰)";
+      metric === "pga" ? "PGA (g)" : metric === "change" ? "Değişim (binde puan)" : title[metric] + " (‰)";
     return (
       '<div class="scale"><strong>' +
       heading +
@@ -118,7 +114,9 @@
     .attr("stroke-width", 1.9)
     .attr("role", "img")
     .on("click", (event, p) => {
-      if (!event.defaultPrevented) choose(p);
+      if (event.defaultPrevented) return;
+      if (terrain.high()) terrain.selectPoint(event, p);
+      else choose(p);
     });
   const overlay = geo.append("g").attr("class", "gridlines");
   const highlight = geo
@@ -143,8 +141,10 @@
     .scaleExtent([1, 7])
     .filter((e) =>
       e.type === "wheel"
-        ? e.ctrlKey || e.metaKey
+        ? state.metric !== "pga" && (e.ctrlKey || e.metaKey)
         : !e.button &&
+          !(e.type === "mousedown" && (e.sourceCapabilities?.firesTouchEvents || transform.k <= 1)) &&
+          !terrain.animating() &&
           (e.type !== "touchstart" ||
             transform.k > 1 ||
             e.touches.length >= 2 ||
@@ -156,9 +156,12 @@
       stage.attr("transform", transform);
       svg.classed("drag", transform.k > 1);
       $("#zoomMinus").disabled = transform.k <= 1;
-      $("#zoomPlus").disabled = transform.k >= 7;
-      drawLabels();
+      $("#zoomPlus").disabled = transform.k >= zoom.scaleExtent()[1] - 0.001;
+      drawLabels(false);
     });
+  zoom.on("end.detail", () => {
+    if (terrain.high()) terrain.paint();
+  });
   svg.call(zoom).on("dblclick.zoom", null);
   function reset() {
     svg.call(zoom.transform, d3.zoomIdentity);
@@ -167,8 +170,9 @@
     const [x, y] = center && p.anchor ? p.anchor : [p.x, p.y];
     return transform.apply([dx + x * scale, dy + y * scale]);
   }
-  function resizeMap() {
+  function resizeMap(force = false) {
     if (!photo.clientWidth) return;
+    if (force !== true && width === photo.clientWidth && height === photo.clientHeight) return;
     width = photo.clientWidth;
     height = photo.clientHeight;
     const pad = width < 600 ? 10 : 26;
@@ -186,7 +190,8 @@
         [0, 0],
         [width, height],
       ]);
-    reset();
+    if (state.focus) terrain.fitProvince(true);
+    else reset();
   }
   const priority = "34 06 35 07 42 55 25 65 01 21 16 58 61 44 38 27 26 22 48 31 63 17 23 52 20 37".split(" ");
   const labelOrder = provinces.slice().sort((a, b) => rank(a) - rank(b));
@@ -194,8 +199,13 @@
     const idx = priority.indexOf(p.id);
     return idx < 0 ? 100 : idx;
   }
-  function drawLabels() {
+  function drawLabels(fine = true) {
     if (!width) return;
+    if (terrain.high()) {
+      terrain.paint(fine);
+      return;
+    }
+    if (state.grid) terrain.drawCursor();
     const k = transform.k,
       pga = state.metric === "pga";
     const [sx, sy] = locate(state.city);
@@ -337,12 +347,13 @@
   }
   lands
     .on("pointermove", (e, p) => {
+      if (terrain.high()) return terrain.preview(e, p);
       if (!state.grid && p !== state.city) showTip(e, p.name + " · " + metricValue(value(p)));
     })
     .on("pointerleave", hideTip);
   function drawGrid() {
-    overlay.attr("display", state.grid ? null : "none");
-    if (!state.grid || overlay.node().childNodes.length) return;
+    overlay.attr("display", state.grid && !state.focus ? null : "none");
+    if (!state.grid || state.focus || overlay.node().childNodes.length) return;
     svg
       .append("defs")
       .append("clipPath")
@@ -362,7 +373,8 @@
       .data(grid)
       .join("path")
       .attr("d", (d) => d[0])
-      .attr("fill", (d) => d[1])
+      .attr("fill", (_, i) => scales.pga(detail.values[detail.cells[i]]))
+      .attr("data-node", (_, i) => detail.cells[i])
       .attr("class", "cell");
     overlay
       .append("g")
@@ -385,8 +397,7 @@
         const point = svg.node().createSVGPoint();
         [point.x, point.y] = d3.pointer(e, geo.node());
         const hit = lands.nodes().find((el) => el.isPointInFill(point));
-        if (hit) choose(hit.__data__);
-        $("#gridValue").textContent = "Seçilen hücre · " + e.target.__data__[2];
+        if (hit) terrain.selectPoint(e, hit.__data__, Number(e.target.dataset.node));
       });
   }
   function renderMap() {
@@ -395,9 +406,15 @@
     $("#timeline").hidden = pga;
     $("#hazard").hidden = !pga;
     $("#gridMap").setAttribute("aria-pressed", state.grid);
-    $("#meanMap").setAttribute("aria-pressed", !state.grid);
+    $("#meanMap").setAttribute("aria-pressed", !state.grid && !state.smooth);
     $("#labelCaption").textContent = pga && !state.grid ? "PGA değerleri" : "İl adları";
     $("#legend").innerHTML = legend(state.metric);
+    if (pga && state.smooth) {
+      const missing = document.createElement("span");
+      missing.className = "no-sample";
+      missing.textContent = "Veri yok";
+      $("#legend strong").append(missing);
+    }
     $("#labels").checked = state.labels;
     $("#yearRail").style.setProperty("--progress", (state.year / 7) * 100 + "%");
     all("[data-year]").forEach((b) => {
@@ -411,23 +428,30 @@
     highlight.attr("d", state.city.path);
     drawGrid();
     hideTip();
-    drawLabels();
     renderProfile();
+    terrain.showDetails();
+    drawLabels();
     renderRanking();
   }
   function choose(p) {
     state.city = p;
+    state.cityChosen = true;
     hideTip();
     if (state.page !== "harita") {
       state.grid = false;
       location.hash = "harita";
       return;
     }
+    if (state.focus) {
+      terrain.chosen();
+      return;
+    }
     const [x, y] = locate(p);
     if (x < 0 || y < 0 || x > width || y > height) reset();
     highlight.attr("d", p.path);
-    drawLabels();
     renderProfile();
+    terrain.chosen();
+    drawLabels();
   }
   function stop() {
     clearInterval(playTimer);
@@ -469,26 +493,26 @@
     (b) =>
       (b.onclick = () => {
         stop();
-        state.metric = b.dataset.metric;
-        state.grid = false;
+        if (state.metric !== b.dataset.metric) {
+          if (state.metric === "pga" || b.dataset.metric === "pga") terrain.clear();
+          state.metric = b.dataset.metric;
+          if (state.metric === "pga" && !state.cityChosen) state.city = findCity("06");
+          if (location.hash === "#pga" && state.metric !== "pga") {
+            location.hash = "harita";
+            return;
+          }
+        }
         renderMap();
       }),
   );
-  $("#meanMap").onclick = () => {
-    state.grid = false;
-    renderMap();
-  };
-  $("#gridMap").onclick = () => {
-    state.grid = true;
-    renderMap();
-  };
   $("#labels").onchange = (e) => {
     state.labels = e.target.checked;
     drawLabels();
   };
-  $("#zoomPlus").onclick = () => svg.call(zoom.scaleBy, 1.5);
-  $("#zoomMinus").onclick = () => svg.call(zoom.scaleBy, 1 / 1.5);
-  $("#resetMap").onclick = reset;
+  $("#zoomPlus").onclick = () => (state.metric === "pga" ? terrain.step(1) : svg.call(zoom.scaleBy, 1.5));
+  $("#zoomMinus").onclick = () =>
+    state.metric === "pga" ? terrain.step(-1) : svg.call(zoom.scaleBy, 1 / 1.5);
+  $("#resetMap").onclick = () => (state.focus ? terrain.leave() : reset());
   function expand() {
     const on = $("#atlas").classList.toggle("expanded");
     const button = $("#expandMap");
@@ -499,7 +523,9 @@
   }
   $("#expandMap").onclick = expand;
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && $("#atlas").classList.contains("expanded")) expand();
+    if (e.key !== "Escape" || modal.open) return;
+    if ($("#atlas").classList.contains("expanded")) expand();
+    else if (state.focus) terrain.leave();
   });
 
   function stat(icon, name, amount) {
@@ -541,6 +567,7 @@
     const stats = isPga
       ? stat("activity", "En düşük PGA", fmt(p.low, 3) + " g") +
         stat("activity", "En yüksek PGA", fmt(p.high, 3) + " g") +
+        stat("activity", "Standart sapma", fmt(detail.byCode[p.id].sd, 3) + " g") +
         stat("net", "Model noktası", fmt(p.sites))
       : stat("in", "Alınan göç", fmt(r.arrivals)) +
         stat("out", "Verilen göç", fmt(r.departures)) +
@@ -1184,6 +1211,10 @@
       a.rel = "noopener noreferrer";
     });
   };
+  $("#detailMethod").onclick = $("#mapHelp").onclick = () => {
+    const info = $("#methodInfo").content.querySelector("#pgaMethod");
+    openDialog("PGA haritasını okuma", info.innerHTML);
+  };
   $("#export").onclick = () => {
     openDialog(
       "Veri indir",
@@ -1246,6 +1277,37 @@
       .map((p) => '<option value="' + p.id + '">' + p.name + "</option>")
       .join("");
   const shared = { $, all, provinces, years, findCity, fmt, signed, state, cityOptions };
+  const terrain = createDetailMap({
+    ...shared,
+    labelOrder,
+    detail,
+    svg,
+    geo,
+    zoom,
+    lands,
+    highlight,
+    labels,
+    pin,
+    seas,
+    icons,
+    scales,
+    getView: () => ({
+      width,
+      height,
+      dx,
+      dy,
+      scale,
+      k: transform.k,
+      ox: transform.x + dx * transform.k,
+      oy: transform.y + dy * transform.k,
+      f: scale * transform.k,
+    }),
+    renderMap,
+    choose,
+    hideTip,
+    showTip,
+    measure,
+  });
   const explorer = createExplore({
     ...shared,
     flows,
@@ -1259,14 +1321,21 @@
   });
   const research = createResearch({ ...shared, models, showRoutes: explorer.showRoutes });
   function route() {
-    const hash = location.hash.slice(1);
+    const pgaLink = location.hash === "#pga";
+    const hash = pgaLink ? "harita" : location.hash.slice(1);
+    if (state.focus || state.smooth || state.grid) terrain.clear();
+    if (pgaLink) {
+      state.metric = "pga";
+      if (!state.cityChosen) state.city = findCity("06");
+    } else if (hash === "harita" && state.metric === "pga" && state.page === "harita")
+      state.metric = "netRate";
     const pages = all("#tabs a").map((a) => a.hash.slice(1));
     const article = !pages.includes(hash);
     state.page = article ? "arastirma" : hash;
     all("main>section").forEach((s) => (s.hidden = !(s.id === state.page || (article && s.id === "deprem"))));
     $("#tabs").hidden = article;
     all("nav a").forEach((a) => {
-      const key = a.closest("#mainNav") && !article ? "harita" : state.page;
+      const key = a.closest("#mainNav") && !article ? (pgaLink ? "pga" : "harita") : state.page;
       if (a.hash === "#" + key) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
@@ -1277,7 +1346,7 @@
     tip.hidden = true;
     $("#filterYear").value = state.year;
     if (state.page === "harita") {
-      resizeMap();
+      resizeMap(true);
       renderMap();
     }
     if (state.page === "veri") renderTable();

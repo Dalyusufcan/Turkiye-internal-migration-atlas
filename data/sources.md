@@ -84,6 +84,19 @@ TÜİK nüfus kaynağının adres şablonu `https://cip.tuik.gov.tr/assets/veri/
 
 **ESHM20 atfı** — Danciu L., Nandan S., Reyes C., Basili R., Weatherill G., Beauval C., Rovida A., Vilanova S., Sesetyan K., Bard P.-Y., Cotton F., Wiemer S. ve Giardini D. (2021). [The 2020 update of the European Seismic Hazard Model: Model Overview](https://doi.org/10.12686/a15). EFEHR Technical Report 001, v1.0.0. © 2020 ETH Zurich. [EFEHR lisans açıklaması](https://hazard.efehr.org/en/licenses-copyright/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Nokta eşlemesi, nüfus ağırlıkları, il ortalamaları ve görselleştirme bu çalışmada üretildi. Bu lisans açıklaması ESHM20 ürünlerine aittir.
 
+## İlçeler ve yerleşim alanları
+
+25 Aralık 2026'da kullanılan iki yardımcı katman, yalnızca etkileşimli PGA haritasında konumları tanımayı kolaylaştırır. İl düzeyindeki tehlike ve göç hesapları değişmez.
+
+**İlçeler.** [TÜİK Coğrafi İstatistik Portalı](https://cip.tuik.gov.tr/) üzerinden [il](https://cip.tuik.gov.tr/assets/geometri/nuts3.json) ve [ilçe](https://cip.tuik.gov.tr/assets/geometri/nuts4.json) geometrileri alındı. İndirmede SHA-256 doğrulaması yapılır. 973 farklı ilçe, EPSG:3035 üzerinde en büyük alan örtüşmesini sağlayan il ile eşleştirildi ve İBBS Düzey 2 kodları doğrulandı. İl altlığında gösterilmeyen Adalar, TR10 içinde İstanbul'a eklendi. İlçe etiketleri her ilçenin içine sığan en büyük çemberin merkezine yerleştirildi. Aynı ildeki ilçelerin birleşimi, il görünümündeki dış sınırı belirler. [İlçe dosyası](interim/districts.json.gz) ayrıca özgün il istatistiklerindeki noktaların kaynak sıralarını taşır. İl ve ilçe haritalarının genelleştirme düzeyleri farklı olduğundan kıyılarda ve sınırlarda görünen noktalar ile özete giren noktalar farklı olabilir.
+
+**Yerleşim.** © DLR, [World Settlement Footprint 2019](https://geoservice.dlr.de/eoc/ogc/stac/v1/collections/WSF_2019?f=html), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 2019 tarihli Sentinel-1 ve Sentinel-2 görüntülerinden üretilmiş 10 m çözünürlüklü ikili yerleşim maskesi kullanıldı. [37 paftanın adları ve SHA-256 özetleri](raw/wsf2019.sha256) depodadır. Paftalar [DLR indirme dizininden](https://download.geoservice.dlr.de/WSF2019/files/) dosya adıyla alınır.
+
+[İşleme betiği](../scripts/build_detail.py) tam çözünürlüklü maskeyi atlasın alan koruyan Lambert düzleminde 250 m hücrelere ortalama ile toplulaştırır. 0–255 ölçeğinde 51 ve üzeri değerler yaklaşık %20 veya üzerinde yerleşim payını belirtir. Kenardan bitişik en az sekiz hücreden oluşan kümeler vektörleştirilir. Bu eşik 0,5 km² hücre alanına karşılık gelir. İçindeki yapılaşmış alan daha küçük olabilir. Konturlar 140 m toleransla sadeleştirilip ilçe birleşimine kırpılır. [Türetilen alanlar](interim/settlements.json.gz) gri taramayla gösterilir. Küçük yerleşimler elenebilir ve 2019 sonrası yapılaşma bu veride yoktur. Tarama resmî metropol sınırını veya bina stokunu göstermez.
+
+**Konum hesabı.** WGS84 elipsoidi üzerindeki atlas izdüşümü, merkez boylamı 35° ve merkez enlemi 39° olan Lambert azimutal eş alan izdüşümüdür. Tıklanan nokta önce coğrafi koordinatlara dönüştürülür. [Yüzey hesabı](../site/detail.js), yuvarlatılmamış ESHM20 değerleri üzerinde önce doğu–batı, ardından kuzey–güney doğrusal enterpolasyonu uygular. Payı sıfırdan farklı bir komşu eksikse değer üretilmez. Model ızgarasının dışına ekstrapolasyon yapılmaz. Yerleşim maskesinin ayrıntı düzeyi PGA çözünürlüğünü artırmaz.
+
+
 ## Şubat 2023 depremleri için il grubu
 
 Cumhurbaşkanlığı Strateji ve Bütçe Başkanlığı (SBB), [Kahramanmaraş ve Hatay Depremleri Yeniden İmar ve Gelişme Raporu](https://www.sbb.gov.tr/wp-content/uploads/2024/02/Kahramanmaras-ve-Hatay-Depremleri-Yeniden-Imar-ve-Gelisme-Raporu-1.pdf#page=8), Şubat 2024, Yönetici Özeti, ilk paragraf. Erişim tarihi 25 Aralık 2026.

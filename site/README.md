@@ -18,12 +18,37 @@ Kaydırarak veya dönem düğmelerini kullanarak yıllık eğilimleri inceleyin.
 ## Keşfet
 
 - **Harita.** Yıl ve il seçimi, yılları sırayla oynatma, göç hızları, il sıralamaları ve kişi sayıları. Sabit renk ölçekleri yıllar arası karşılaştırmayı kolaylaştırır. Haritaya dokunarak veya il adını arayarak seçim yapılır. Dar ekranlarda etiketler çakıştığında daha az il gösterilir. Yakınlaştırmak için harita düğmeleri kullanılabilir.
-- **PGA.** İl sınırlarındaki ESHM20 noktalarının nüfus ağırlıksız ortalaması veya Türkiye sınırında kırpılmış model ızgarası. İl özeti ve tek hücre değerleri ayrı gösterilir. Bu katman yıla göre değişmez.
+- **PGA haritası** üzerinden il ortalaması, model ızgarası ve sürekli yüzey görünümleri arasında geçiş yapılabilir.
 - **Göç akışları.** Seçilen il ve yıl için en büyük sekiz il bağlantısı ve toplam içindeki payları gösterilir. Listede veya grafiğin üstündeki menüde karşı ili seçerek iki yönün yıllık sayılarını inceleyin. İlk sekizden farklı bir il seçilirse o bağlantı da çizilir. Her haritada çizgi kalınlıkları seçili akışların en büyük değerine göre karekök ölçeğinde hesaplanır. Çizgi, kentler arası yol güzergâhını belirtmez. Seçili yönün 80 bağlantısı veya tüm 51.840 yönlü kayıt CSV olarak indirilebilir.
 - **Karşılaştır.** İki yıl aynı renk ölçeğinde haritalanır. İki ilin sekiz yıllık serisi ve seçili yıllar arasındaki değişimi birlikte gösterilir.
 - **Isı haritası.** 81 il ve sekiz yıl tek tabloda gösterilir. Yıl başlıklarıyla sıralama yapabilirsiniz. Küçük ekranlarda tüm yılları görebilmeniz için hücre değerleri başlangıçta gizlenir. Hücreye dokunun veya “Değerleri yaz” seçeneğini açın.
 - **Sıralama.** Hız, sıralama yönü ve yıl seçilebilir. Animasyon kullanıcı başlattığında oynar. Çubuk ölçeği oynatma boyunca sabittir.
 - **Veri tablosu.** Yıl, il grubu ve ad filtreleri, sütun sıralama ve CSV indirme. Üst menüden tüm panel veya tek bir yıl indirilebilir. Filtreli dışa aktarım için tablodaki indirme düğmesini kullanın. CSV dosyaları UTF-8 BOM, noktalı virgül alan ayracı ve ondalık virgül kullanır. İl kodlarını metin olarak içe aktarın.
+
+## PGA haritası
+
+Üst menüden **PGA haritası** seçeneğini açın. Doğrudan erişim için dosya adresinin sonuna `#pga` ekleyebilirsiniz. Önceden seçtiğiniz il yoksa Ankara ile başlarsınız. Harita beyazdan koyu kırmızıya aynı 0–0,8 g ölçeğini kullanır. Yıl, nüfus ve yerleşim katmanı renkleri belirlemez.
+
+- **İl ortalaması** görünümünde il içindeki özgün model noktaları eşit ağırlık taşır. İl özetinde en düşük ve en yüksek değer, nokta sayısı ve N paydalı standart sapma yer alır. Dağılım grafiğinde her çubuk 0,02 g genişliğinde bir aralığa düşen nokta sayısını gösterir. En yüksek çubuk grafiğin yüksekliğini belirler. Kesikli çizgi ortalamayı, koyu işaret seçilen konumu gösterir.
+- **Model ızgarası** görünümünde hücreye dokunarak merkezinin özgün değerini ve koordinatını okuyun. Kıyıda veya il sınırında bu merkez seçtiğiniz ilin dışında kalabilir.
+- **Sürekli yüzey** görünümünde dilediğiniz konuma dokunun. Hesaplama, 0,1° aralıklı komşu model noktalarını enlem ve boylama göre ağırlıklandırır. Tam ortada dört komşunun basit ortalamasını verir. Bir ızgara çizgisinde iki komşu yeterlidir. Özgün noktalarda model değeri korunur. Gerekli bir komşu eksikse yüzey gri görünür ve tahmin verilmez.
+
+Bir il seçip harita üzerinde tekerleği ileri çevirin. **İl görünümü**, **+** veya çift dokunma da seçili ili öne getirir. İlçe listesinden bir ilçeye yakınlaşın. Haritayı sürükleyerek gezin. İl ölçeğine kadar uzaklaştığınızda bir geri adım daha Türkiye görünümüne döner. **Türkiye** düğmesi her ölçekte geri döner. Animasyonlar cihazın azaltılmış hareket tercihine uyar.
+
+İlçeler, yerleşim taraması ve model noktaları bağımsız açılıp kapanabilir. **Model noktaları** açıkken bir noktaya dokunarak özgün değeri okuyun. Konum kartı, model değerini veya enterpolasyon sonucunu WGS84 koordinatıyla birlikte gösterir. Enterpolasyon yeni bir gözlem sağlamaz. Bu değerlerden parselin zemin davranışı veya binanın güvenliği belirlenemez. [Katmanların türetilmesi ve sınırları](../data/sources.md#ilçeler-ve-yerleşim-alanları)
+
+### İsteğe bağlı doğrulama
+
+Standart site üretimi için depodaki iki sıkıştırılmış katman yeterlidir. Aşağıdaki ilk komut, siteyi ürettikten sonra Node.js üzerinde ek paket kurmadan koordinat dönüşümlerini, 10.680 model noktasını ve ara değerleri kontrol eder. Sonraki komutlar yalnızca ilçe ve yerleşim geometrilerini kaynaklardan yeniden doğrulamak içindir. Bunun için sistemde GDAL komutları (`gdalbuildvrt`, `gdalwarp`, `gdal_translate`, denenen sürüm 3.10.3) bulunmalıdır.
+
+```bash
+node tests/test_pga.cjs
+python -m pip install -r requirements-geo.txt
+python -m scripts.build_detail --download --check
+```
+
+Varsayılan önbellek `.cache/detail` dizinidir. Kaynaklar indirildikten sonra `--download` seçeneğini kaldırarak çevrimdışı doğrulayabilirsiniz. `--check` seçeneğini kaldırmak, `data/interim` altındaki iki dosyayı yeniden yazar. Kaynak veya geometri değişikliği planlandıysa farkları inceleyip `scripts/build_site.py` içindeki açılmış JSON özetlerini güncelleyin. Sıkıştırma farkları doğrulamayı etkilemez.
+
 
 ## Üretim ve yayın ayrımı
 
@@ -36,5 +61,9 @@ Kaydırarak veya dönem düğmelerini kullanarak yıllık eğilimleri inceleyin.
 - [D3 7.9.0](https://www.npmjs.com/package/d3/v/7.9.0) dağıtımı, [ISC lisansı](vendor/d3.LICENSE)
 - [Inter Variable 5.3.2 paketi](https://www.npmjs.com/package/@fontsource-variable/inter/v/5.3.2), Latin ve Latin Extended WOFF2, [SIL OFL 1.1](vendor/inter.LICENSE)
 - [Source Serif 4 Variable 5.3.2 paketi](https://www.npmjs.com/package/@fontsource-variable/source-serif-4/v/5.3.2), Latin ve Latin Extended WOFF2, normal ve italik, [SIL OFL 1.1](vendor/source-serif.LICENSE)
+
+[Bileşen listesi](vendor/manifest.json) sürümleri, lisansları ve paketlenen dosyaların SHA-256 özetlerini içerir. Source Serif lisans dosyasında pakete ek olarak Adobe telif satırı bulunur. Üretim sırasında doğrulanan baytlar HTML içine gömülür. İçerik Güvenliği Politikası (CSP) yalnızca üretilen beş betiğin özetlerine izin verir. Derleme sırasında paket yöneticisi, CDN veya harita sunucusu kullanılmaz.
+
+Analiz ve coğrafya kurulum dosyalarında doğrudan ve dolaylı Python bağımlılıkları sürüm ve wheel özetleriyle sabitlenmiştir. Uyumlu bir wheel olmayan platformlarda kurulum durur. Pasif Pages örneğindeki dört eylem tam Git commit kimlikleriyle belirtilmiştir. Güncellerken sürümü ve özeti birlikte inceleyin. Bu kontrollerin güven dayanağı, depodaki kaynak ve özetlerin denetlenmesidir.
 
 Tüm lisanslar üretilen dosyanın yöntem bölümünde bulunur. [Veri kaynakları ve atıflar](../data/sources.md)

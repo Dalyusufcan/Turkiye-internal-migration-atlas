@@ -12,6 +12,8 @@ Depo kökünde `python -m scripts.build_site` komutunu çalıştırıp oluşan `
 
 **Keşfet** bölümünde il ve yıl karşılaştırması, [51.840 yönlü il çifti kaydı](data/processed/migration_flows_2018_2025.csv), ısı haritası, oynatılabilir sıralama, göç haritası, ESHM20 PGA ve filtrelenebilir tablo bulunuyor.
 
+[**PGA haritası**](site/README.md#pga-haritası) il ortalamalarını, özgün model ızgarasını ve sürekli yüzeyi aynı 0–0,8 g ölçeğinde gösterir. Bir il seçip tekerleği ileri çevirin veya iki kez dokunun. İlçeler ve 2019 yerleşim alanları görünür. Bir konumu seçerek PGA değerinin kaynağını ve ilin dağılımındaki yerini inceleyebilirsiniz. Bu katman referans kayadaki deprem tehlikesini gösterir. Bina güvenliğini değerlendirmez.
+
 ## Araştırma soruları
 
 İllerin aldığı ve verdiği göç hızları 2018–2022 ortalamasına göre 2023’te ve 2024–2025 döneminde nasıl değişti? Şubat 2023 depremlerinden etkilenen 11 ildeki değişim diğer 70 ilden nasıl ayrıştı? Ayrıca illerin uzun dönemli deprem tehlikesi ile göç hızındaki değişim arasında bir ilişki var mı?
