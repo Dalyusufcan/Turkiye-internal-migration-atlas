@@ -4,11 +4,12 @@ const raw=fs.readFileSync(process.argv[2]||path.join(__dirname,"../dist/index.ht
 const data=JSON.parse(raw.split('id="payload">')[1].split("</script>")[0]);
 const scripts=[...raw.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 const ctx={console};vm.createContext(ctx);vm.runInContext(scripts[0],ctx);
+let drawnRoutes=[], routeClick=null, compareSeries=null;
 class Selection {
-  constructor(items=[]){this.items=items}
+  constructor(items=[],selector=""){this.items=items;this.selector=selector}
   html(){return this} append(){return new Selection(this.items)} attr(){return this} style(){return this}
-  selectAll(){return new Selection()} data(items){this.items=items;return this} join(){return this}
-  text(){return this} on(){return this} classed(){return this}
+  selectAll(selector){return new Selection([],selector)} data(items){this.items=items;if(this.selector==="g.route")drawnRoutes=items;return this} join(){return this}
+  text(){return this} on(event,cb){if(this.selector==="g.route"&&event==="click")routeClick=cb;return this} classed(){return this}
   each(cb){this.items.forEach(d=>cb.call({querySelector:()=>({getTotalLength:()=>100,getPointAtLength:x=>({x,y:0})})},d));return this}
 }
 const d3={...ctx.d3,select:()=>new Selection(),selectAll:()=>new Selection()};
@@ -20,12 +21,12 @@ function element(k){
 const buttons=["both","in","out"].map(way=>({...element("way:"+way),dataset:{way}}));
 const fmt=(n,d=0)=>Number(n).toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d});
 let download;
-const source=fs.readFileSync(path.join(__dirname,"../site/explore.js"),"utf8");
+const source=scripts.find(s=>s.includes("function createExplore"));
 const create=vm.runInNewContext(source+"\ncreateExplore",{d3,innerWidth:1440,ResizeObserver:class{observe(){}},console});
 const explorer=create({$:element,all:s=>s==="[data-way]"?buttons:[],
  ...data,findCity:id=>data.provinces.find(p=>p.id===id),fmt,signed:fmt,normalized:s=>s,icons:()=>"",
  cityOptions:()=>"",scales:{},legend:()=>"",title:{netRate:"Net",outRate:"Out",inRate:"In"},
- state:{},linePlot(){},download:(body,file)=>download={body,file}});
+ state:{},linePlot(id,series){if(id==="#routeChart")compareSeries=series},download:(body,file)=>download={body,file}});
 explorer.render("akis");
 function list(){return [...element("#flowList").innerHTML.matchAll(/data-to="(\d+)" data-dir="(in|out)"/g)].map(m=>[m[1],m[2]]);}
 for(const [year,city] of [[5,"38"],[5,"31"],[0,"34"],[7,"06"],[3,"77"]]){
@@ -38,6 +39,7 @@ for(const [year,city] of [[5,"38"],[5,"31"],[0,"34"],[7,"06"],[3,"77"]]){
    id:p.id,n:dir==="in"?data.flows[year][+p.id-1][idx]:data.flows[year][idx][+p.id-1]
   })).sort((a,b)=>b.n-a.n||a.id.localeCompare(b.id)).slice(0,n).map(p=>[p.id,dir]));
   assert.deepEqual(list(),expected);
+  assert.deepEqual(Array.from(drawnRoutes,r=>[r.p.id,r.dir]),expected,"Map must draw exactly the ranked list");
   element("#saveRoutes").onclick();const rows=download.body.split("\r\n");
   assert.equal(rows.length,dirs.length*80+1);
   assert.equal(new Set(rows.slice(1)).size,dirs.length*80);
@@ -48,6 +50,41 @@ for(const [year,city] of [[5,"38"],[5,"31"],[0,"34"],[7,"06"],[3,"77"]]){
   }
  }
 }
+// Regression: Mersin → Gaziantep was 7th in 2023 and 9th in 2022.
+element("#flowCity").value="33";element("#flowYear").value="5";element("#flowCity").onchange();
+buttons.find(b=>b.dataset.way==="out").onclick();
+const gaziantep=drawnRoutes.find(r=>r.p.id==="27");
+assert.equal(gaziantep.rank,7);
+routeClick(null,gaziantep);
+assert.match(element("#flowCaption").innerHTML,/Gaziantep/);
+element("#flowYear").value="4";element("#flowYear").onchange();
+assert.equal(drawnRoutes.length,8,"No ninth connection when the selected city falls out of the top eight");
+assert.deepEqual(Array.from(drawnRoutes,r=>[r.p.id,r.dir]),list());
+assert.equal(drawnRoutes.some(r=>r.p.id==="27"),false);
+assert.equal(element("#otherCity").value,"34","Linked comparison switches to the current leading route");
+assert.match(element("#flowCaption").innerHTML,/İstanbul/);
+// A remaining ranked selection is preserved.
+const adana=drawnRoutes.find(r=>r.p.id==="01");routeClick(null,adana);
+element("#flowYear").value="5";element("#flowYear").onchange();
+assert.equal(element("#otherCity").value,"01");
+assert.match(element("#flowCaption").innerHTML,/Adana/);
+// Deliberate selection in the independent lower chart never changes the ranked map.
+element("#otherCity").value="27";element("#otherCity").onchange();
+assert.match(compareSeries[0].name,/Gaziantep/);
+element("#flowYear").value="4";element("#flowYear").onchange();
+assert.equal(element("#otherCity").value,"27");
+assert.match(compareSeries[0].name,/Gaziantep/);
+assert.equal(drawnRoutes.length,8);
+assert.equal(drawnRoutes.some(r=>r.p.id==="27"),false);
+assert.match(element("#flowCaption").innerHTML,/Adana/);
+// Dual direction can never exceed 3 + 3, even with a non-ranked manual comparison.
+buttons.find(b=>b.dataset.way==="both").onclick();
+element("#otherCity").value="27";element("#otherCity").onchange();
+element("#flowYear").value="5";element("#flowYear").onchange();
+assert.equal(drawnRoutes.length,6);
+assert.deepEqual(Array.from(drawnRoutes,r=>[r.p.id,r.dir]),list());
+assert.equal(element("#otherCity").value,"27");
+console.log("Mersin/Gaziantep year-change regression and independent comparison PASS");
 explorer.showRoutes("38");explorer.render("akis");assert.equal(list().length,6);
 console.log("Dual/single flow ranking, direction, 80/160 CSV records and research link PASS (DOM stub)");
 

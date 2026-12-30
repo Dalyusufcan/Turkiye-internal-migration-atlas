@@ -33,7 +33,7 @@ function createExplore({
     fy = options("#flowYear", yearOptions, 5);
   const other = $("#otherCity");
   let way = "both",
-    routes = [], selectedWay = "out", active = false;
+    routes = [], selectedId = null, selectedWay = "out", active = false, chartManual = false;
   const anchor = (p) => p.anchor || [p.x, p.y];
   const count = (i, a, b) => flows[i][Number(a.id) - 1][Number(b.id) - 1];
   function national(el) {
@@ -69,9 +69,10 @@ function createExplore({
       .join("");
     linePlot("#routeChart", series, false, +fy.value);
   }
-  function highlightRoute(r, emphasize = true) {
+  function highlightRoute(r, emphasize = true, syncChart = true) {
     if (!r) return;
-    other.value = r.p.id;
+    if (syncChart) { other.value = r.p.id; chartManual = false; }
+    selectedId = r.p.id;
     selectedWay = r.dir;
     active = emphasize;
     const i = +fy.value;
@@ -84,9 +85,9 @@ function createExplore({
     drawRouteChart();
   }
   function drawFlows(keep = false) {
-    const p = findCity(city.value), i = +fy.value, previous = other.value;
+    const p = findCity(city.value), i = +fy.value, previousChart = other.value;
     const dirs = way === "both" ? ["in", "out"] : [way];
-    if (!keep) active = false;
+    if (!keep) { active = false; chartManual = false; }
     all("[data-way]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.way === way));
     const groups = dirs.map((dir) => {
       const ranked = provinces.filter((q) => q !== p).map((q) => {
@@ -106,9 +107,13 @@ function createExplore({
     });
     routes = groups.flatMap((g) => g.ranked);
     const best = groups.flatMap((g) => g.best);
-    const selected = (keep && routes.find((r) => r.p.id === previous && r.dir === selectedWay))
-      || (keep && routes.find((r) => r.p.id === previous)) || best[0];
+    // The map is a ranked view, never a superset created by a stale selection.
+    const retained = keep && best.find((r) => r.p.id === selectedId && r.dir === selectedWay);
+    const selected = retained || best[0];
+    if (!retained) active = false;
     other.innerHTML = cityOptions(provinces.filter((q) => q !== p));
+    if (chartManual && previousChart !== p.id && findCity(previousChart)) other.value = previousChart;
+    else { chartManual = false; other.value = selected.p.id; }
     $("#flowHeading").textContent = p.name+" · "+years[i]+(way === "both" ? " · İki yön" : way === "out" ? " · Verilen göç" : " · Alınan göç");
     $("#flowTotal").innerHTML = groups.map((g) => `<span class="${g.dir === "in" ? "incoming" : "outgoing"}">${g.dir === "in" ? "Gelen" : "Giden"} <b>${fmt(g.total)}</b></span>`).join("");
     $("#flowListTitle").textContent = way === "both" ? "En büyük akışlar" : way === "out" ? "En çok göç verilen 8 il" : "En çok göç alınan 8 il";
@@ -123,7 +128,7 @@ function createExplore({
     const map = d3.select(host).attr("viewBox","40 44 1360 720");
     const large = host.clientWidth < 590, size = large ? 22 : 15;
     const lineWidth = d3.scaleSqrt([0, d3.max(best,(r)=>r.n)||1],[1.5, large?13:10]);
-    const drawn = !best.includes(selected) && (way !== "both" || active) ? [...best, selected] : best;
+    const drawn = best;
     const routeData = drawn.map((r)=>{
       const [x,y]=anchor(r.from), [a,b]=anchor(r.to);
       const length=Math.hypot(a-x,b-y)||1, lift=Math.min(195,length*.29);
@@ -233,7 +238,7 @@ function createExplore({
         g.append("circle").attr("r",group.length===2?size*.77:size).attr("fill","var(--surface)")
           .attr("stroke",r.paint).attr("stroke-width",3);
         g.append("text").attr("text-anchor","middle").attr("y",size*.36).attr("font-size",size*(group.length===2?.85:1.12))
-          .attr("font-weight",700).attr("fill","var(--ink)").text(r.rank<= (way==="both"?3:8)?r.rank:"·");
+          .attr("font-weight",700).attr("fill","var(--ink)").text(r.rank);
       });
     });
     map.append("circle").attr("cx",x).attr("cy",y).attr("r",size*.8).attr("fill","var(--ink)")
@@ -246,11 +251,12 @@ function createExplore({
     all("#flowList [data-to]").forEach(b=>b.onclick=()=>{
       highlightRoute(routes.find(r=>r.p.id===b.dataset.to&&r.dir===b.dataset.dir));
     });
-    highlightRoute(selected, active);
+    highlightRoute(selected, active, !chartManual);
   }
   city.onchange = () => drawFlows();
   fy.onchange = () => drawFlows(true);
-  other.onchange = () => { active = true; drawFlows(true); };
+  // The comparison selector supports all 80 peers without changing the ranked map.
+  other.onchange = () => { chartManual = true; drawRouteChart(); };
   all("[data-way]").forEach(
     (b) =>
       (b.onclick = () => {
@@ -561,6 +567,9 @@ function createExplore({
       city.value = id;
       fy.value = 5;
       way = "both";
+      selectedId = null;
+      chartManual = false;
+      active = false;
       other.value = "";
     },
     render(page) {
