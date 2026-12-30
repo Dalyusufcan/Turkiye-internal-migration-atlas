@@ -4,39 +4,51 @@ const raw=fs.readFileSync(process.argv[2]||path.join(__dirname,"../dist/index.ht
 const data=JSON.parse(raw.split('id="payload">')[1].split("</script>")[0]);
 const scripts=[...raw.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 const ctx={console};vm.createContext(ctx);vm.runInContext(scripts[0],ctx);
-let drawnRoutes=[], routeClick=null, compareSeries=null, membership={}, fillById={}, motionPaths=[], motionRotate=[], arrowFills=[], animations=[];
-function curveLength(d){
- if(!d)return 100;
+let drawnRoutes=[], routeClick=null, compareSeries=null, membership={}, fillById={}, arrowFills=[], arrowNodes=[];
+function referenceCurve(d){
  const [x,y,cx,cy,a,b]=d.match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi).map(Number);
- let total=0,px=x,py=y;
- for(let j=1;j<=100;j++){
-  const t=j/100,u=1-t,qx=u*u*x+2*u*t*cx+t*t*a,qy=u*u*y+2*u*t*cy+t*t*b;
-  total+=Math.hypot(qx-px,qy-py);px=qx;py=qy;
+ const point=t=>({x:(1-t)**2*x+2*(1-t)*t*cx+t*t*a,y:(1-t)**2*y+2*(1-t)*t*cy+t*t*b});
+ const tangent=t=>Math.atan2((1-t)*(cy-y)+t*(b-cy),(1-t)*(cx-x)+t*(a-cx))*180/Math.PI;
+ const steps=1000,lengths=[0];
+ let previous=point(0);
+ for(let j=1;j<=steps;j++){
+  const p=point(j/steps);
+  lengths.push(lengths[j-1]+Math.hypot(p.x-previous.x,p.y-previous.y));previous=p;
  }
- return total;
+ return {length:lengths[steps],at(fraction){
+  const dist=fraction*lengths[steps];
+  const hi=lengths.findIndex(l=>l>=dist),lo=Math.max(0,hi-1);
+  const t=(lo+(hi===lo?0:(dist-lengths[lo])/(lengths[hi]-lengths[lo])))/steps;
+  return {...point(t),angle:tangent(t)};
+ }};
 }
 class Selection {
   constructor(items=[],selector="",tag=""){this.items=items;this.selector=selector;this.tag=tag}
-  html(){return this}
+  html(){if(this.host===element("#flowMap")){arrowNodes=[];arrowFills=[]}return this}
   append(tag){return new Selection(this.items,"",tag)}
   attr(key,value){
    if(key==="data-flow-membership"){membership=Object.fromEntries(this.items.map(p=>[p.id,value(p)]));}
    if(this.selector==="path"&&key==="fill"&&typeof value==="function"){fillById=Object.fromEntries(this.items.map(p=>[p.id,value(p)]));}
-   if(this.tag==="animateMotion"){
-    if(!this.animation){this.animation={};animations.push(this.animation)}
-    this.animation[key]=value;
-    if(key==="path")motionPaths.push(value);
+   if(this.tag==="g"&&key==="class"&&value==="flow-motion"){
+    this.dom={route:this.items[0].d,attrs:{},setAttribute(k,v){this.attrs[k]=v}};
+    arrowNodes.push(this.dom);
    }
-   if(this.tag==="animateMotion"&&key==="rotate")motionRotate.push(value);
    if(key==="fill"&&typeof value==="string"&&value.startsWith("var(--flow-chevron-"))arrowFills.push(value);
    return this
   }
+  node(){return this.dom}
   style(){return this}
   selectAll(selector){return new Selection([],selector)} data(items){this.items=items;if(this.selector==="g.route")drawnRoutes=items;return this} join(){return this}
   text(){return this} on(event,cb){if(this.selector==="g.route"&&event==="click")routeClick=cb;return this} classed(){return this}
-  each(cb){this.items.forEach(d=>cb.call({querySelector:()=>({getTotalLength:()=>curveLength(d.d),getPointAtLength:x=>({x,y:0})})},d));return this}
+  each(cb){this.items.forEach(d=>cb.call({route:d},d));return this}
 }
-const d3={...ctx.d3,select:()=>new Selection(),selectAll:()=>new Selection()};
+const d3={...ctx.d3,select:host=>{const sel=new Selection(host?.route?[host.route]:[]);sel.host=host;return sel},selectAll:()=>new Selection()};
+let frameId=0;
+const frames=new Map(),events={};
+const doc={hidden:false,addEventListener(name,fn){events[name]=fn}};
+const media={matches:false,addEventListener(name,fn){events.reduced=fn}};
+function runFrame(now){const queued=[...frames.values()];frames.clear();queued.forEach(fn=>fn(now))}
+
 const nodes=new Map();
 function element(k){
  if(!nodes.has(k))nodes.set(k,{value:"",dataset:{},innerHTML:"",textContent:"",clientWidth:900,hidden:false,attrs:{},setAttribute(k,v){this.attrs[k]=v},classList:{toggle(k,v){this[k]=v}}});
@@ -46,7 +58,7 @@ const buttons=["both","in","out"].map(way=>({...element("way:"+way),dataset:{way
 const fmt=(n,d=0)=>Number(n).toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d});
 let download;
 const source=scripts.find(s=>s.includes("function createExplore"));
-const create=vm.runInNewContext(source+"\ncreateExplore",{d3,innerWidth:1440,ResizeObserver:class{observe(){}},console});
+const create=vm.runInNewContext(source+"\ncreateExplore",{d3,innerWidth:1440,ResizeObserver:class{observe(){}},console,document:doc,matchMedia:()=>media,requestAnimationFrame:fn=>{frames.set(++frameId,fn);return frameId},cancelAnimationFrame:id=>frames.delete(id)});
 const explorer=create({$:element,all:s=>s==="[data-way]"?buttons:[],
  ...data,findCity:id=>data.provinces.find(p=>p.id===id),fmt,signed:fmt,normalized:s=>s,icons:()=>"",
  cityOptions:()=>"",scales:{},legend:()=>"",title:{netRate:"Net",outRate:"Out",inRate:"In"},
@@ -156,7 +168,7 @@ console.log("Optional all-province mode, exact positive flows, zero-record CSV, 
 // Visual membership derives only from the displayed ranked directions.
 element("#flowMotion").checked=true;
 element("#flowCity").value="03";element("#flowYear").value="5";
-motionPaths=[];motionRotate=[];arrowFills=[];animations=[];
+arrowFills=[];arrowNodes=[];
 element("#flowCity").onchange();
 assert.equal(drawnRoutes.length,6);
 assert.equal(membership["03"],"center");
@@ -168,39 +180,67 @@ assert.equal(membership["27"],"none","Unranked provinces are not colored");
 assert.equal(fillById["34"],"url(#flow-both-province)");
 assert.equal(fillById["20"],"var(--flow-province-in)");
 assert.equal(fillById["06"],"var(--flow-province-out)");
-function checkArrowTrains(){
+function checkArrowTrains(large=false){
  for(const r of drawnRoutes){
-  const train=animations.filter(a=>a.path===r.d);
-  const duration=parseFloat(train[0]?.dur);
-  const length=curveLength(r.d);
-  const expected=Math.max(2,Math.ceil(length/(r.ranked?58:110)));
+  const train=arrowNodes.filter(a=>a.route===r.d);
+  const reference=referenceCurve(r.d);
+  const spacing=r.ranked?(large?80:58):(large?145:110);
+  const expected=Math.max(2,Math.ceil(reference.length/spacing));
   assert.equal(train.length,expected,"Every displayed curve gets a regularly spaced train");
-  assert.ok(train.every(a=>a.rotate==="auto"&&a.repeatCount==="indefinite"&&a.calcMode==="paced"&&parseFloat(a.dur)===duration));
   for(let j=0;j<train.length;j++){
-   assert.ok(Math.abs(parseFloat(train[j].begin)+duration*(j+.5)/train.length)<1e-9,"Equal phase spacing");
+   const transform=train[j].attrs.transform;
+   assert.match(transform,/^translate\(-?[\d.]+ -?[\d.]+\)rotate\(-?[\d.]+\)$/,"Arrows have a visible position before the first frame");
+   const [x,y,angle]=transform.match(/-?[\d.]+/g).map(Number);
+   const ref=reference.at((j+.5)/train.length);
+   assert.ok(Math.hypot(x-ref.x,y-ref.y)<.1,"Arrow starts at intended arc-length position, not the SVG origin");
+   assert.ok(Math.abs(((angle-ref.angle+540)%360)-180)<.15,"Arrow points toward the destination");
   }
  }
 }
 checkArrowTrains();
-assert.ok(motionRotate.length>=6&&motionRotate.every(r=>r==="auto"));
+const prior=arrowNodes.map(n=>n.attrs.transform);
+assert.equal(frames.size,1,"Only one frame loop for the entire map");
+runFrame(1000);runFrame(1060);
+assert.ok(arrowNodes.every((n,i)=>n.attrs.transform!==prior[i]),"Every arrow moves along its path");
+assert.equal(frames.size,1);
 assert.ok(arrowFills.includes("var(--flow-chevron-in)")&&arrowFills.includes("var(--flow-chevron-out)"));
 assert.equal(element("#flowLegendBoth").hidden,false);
 element("#flowMotion").checked=false;element("#flowMotion").onchange();
 assert.equal(element("#flowMap").classList["paused-flow"],true);
+assert.equal(frames.size,0,"Pausing cancels work, not the arrow glyphs");
+const paused=arrowNodes.map(n=>n.attrs.transform);runFrame(1200);
+assert.deepEqual(arrowNodes.map(n=>n.attrs.transform),paused);
 element("#flowMotion").checked=true;element("#flowMotion").onchange();
 assert.equal(element("#flowMap").classList["paused-flow"],false);
+assert.equal(frames.size,1);
+media.matches=true;events.reduced();assert.equal(frames.size,0);
+assert.deepEqual(arrowNodes.map(n=>n.attrs.transform),paused,"Reduced motion preserves direction markers");
+media.matches=false;events.reduced();assert.equal(frames.size,1);
+doc.hidden=true;events.visibilitychange();assert.equal(frames.size,0);
+doc.hidden=false;events.visibilitychange();assert.equal(frames.size,1);
 buttons.find(b=>b.dataset.way==="out").onclick();
 assert.equal(element("#flowLegendBoth").hidden,true);
 assert.equal(membership["34"],"out");
 assert.ok(Object.values(membership).every(m=>m!=="both"&&m!=="in"));
 // In dense mode every positive connection in both directions has multiple moving arrows.
 buttons.find(b=>b.dataset.way==="both").onclick();
-animations=[];motionPaths=[];motionRotate=[];
+
 element("#flowAll").checked=true;element("#flowAll").onchange();
 assert.equal(drawnRoutes.length,160);
 assert.equal(membership["27"],"none","All-province view still highlights only ranked provinces");
 checkArrowTrains();
-assert.ok(animations.length>=320);
+assert.ok(arrowNodes.length>=320);
+runFrame(1300);const dense=arrowNodes.map(n=>n.attrs.transform);runFrame(1360);
+assert.ok(arrowNodes.every((n,i)=>n.attrs.transform!==dense[i]),"Dense mode also animates each arrow");
+// Reported Erzincan case and narrow viewport: arrows are on the curves immediately.
+element("#flowAll").checked=false;element("#flowAll").onchange();
+element("#flowCity").value="24";element("#flowCity").onchange();
+assert.equal(drawnRoutes.length,6);checkArrowTrains();
+element("#flowMap").clientWidth=380;
+element("#flowYear").onchange();checkArrowTrains(true);
+explorer.render("harita");
+assert.equal(frames.size,0,"Leaving the flow view cancels the animation");
+assert.doesNotMatch(raw,/\.flow-motion\s*\{[^}]*display\s*:\s*none/,"Direction arrows never disappear when animation is off");
 console.log("Flow province membership, direction arrows, even spacing on every ranked/all route, and motion toggle PASS (DOM stub)");
 
 // Exercise the actual route function in isolation, with the existing map rendering stubbed.

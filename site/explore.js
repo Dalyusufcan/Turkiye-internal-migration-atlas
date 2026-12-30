@@ -35,12 +35,70 @@ function createExplore({
   let way = "both", allConnections = false,
     routes = [], selectedId = null, selectedWay = "out", active = false, chartManual = false;
   const motionPreference = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
+  // One frame loop for the whole map. Positions are computed from the same
+  // quadratic curves as the visible paths, not from an SVG animation clock.
+  let arrowTracks = [], flowFrame = null, frameTime = null, motionTime = 0;
+  function stopFlowMotion() {
+    if (flowFrame !== null) cancelAnimationFrame(flowFrame);
+    flowFrame = null;
+    frameTime = null;
+  }
+  function motionEnabled() {
+    return $("#flowMotion").checked && !motionPreference?.matches
+      && $("#flowMap").clientWidth > 0 && !document.hidden;
+  }
+  function curvePoint(curve,t) {
+    const [x,y,cx,cy,a,b]=curve, u=1-t;
+    return {x:u*u*x+2*u*t*cx+t*t*a, y:u*u*y+2*u*t*cy+t*t*b};
+  }
+  function makeTrack(curve) {
+    // A monotone arc-length lookup from a sampled quadratic avoids querying
+    // SVG geometry or triggering layout on every animation frame.
+    const steps=96, lengths=[0];
+    let previous=curvePoint(curve,0);
+    for(let k=1;k<=steps;k++){
+      const point=curvePoint(curve,k/steps);
+      lengths.push(lengths[k-1]+Math.hypot(point.x-previous.x,point.y-previous.y));
+      previous=point;
+    }
+    return {curve,steps,lengths,length:lengths[steps],nodes:[]};
+  }
+  function placeArrows(track,elapsed) {
+    const {curve,steps,lengths,length,nodes}=track;
+    const [x,y,cx,cy,a,b]=curve;
+    const phase=elapsed/Math.max(.6,length/110);
+    for(let j=0;j<nodes.length;j++){
+      const distance=((phase+(j+.5)/nodes.length)%1)*length;
+      let lo=0,hi=steps;
+      while(hi-lo>1){
+        const mid=(lo+hi)>>1;
+        if(lengths[mid]<=distance)lo=mid;else hi=mid;
+      }
+      const segment=lengths[hi]-lengths[lo];
+      const t=(lo+(segment>0?(distance-lengths[lo])/segment:0))/steps;
+      const point=curvePoint(curve,t), dx=(1-t)*(cx-x)+t*(a-cx), dy=(1-t)*(cy-y)+t*(b-cy);
+      const angle=Math.atan2(dy,dx)*180/Math.PI;
+      nodes[j].setAttribute("transform",`translate(${point.x.toFixed(2)} ${point.y.toFixed(2)})rotate(${angle.toFixed(2)})`);
+    }
+  }
+  function advanceFlowMotion(now) {
+    flowFrame=null;
+    if(!motionEnabled()){frameTime=null;return;}
+    if(frameTime===null)frameTime=now;
+    const delta=now-frameTime;
+    // Dense view has many more SVG nodes; cap its updates around 30 fps.
+    if(!allConnections||delta>=30){
+      motionTime+=Math.min(delta,100)/1000;
+      frameTime=now;
+      arrowTracks.forEach(track=>placeArrows(track,motionTime));
+    }
+    flowFrame=requestAnimationFrame(advanceFlowMotion);
+  }
   function syncFlowMotion() {
-    const host = $("#flowMap");
-    const paused = !$("#flowMotion").checked || !!motionPreference?.matches;
-    host.classList.toggle("paused-flow", paused);
-    if (paused) host.pauseAnimations?.();
-    else host.unpauseAnimations?.();
+    const enabled=motionEnabled();
+    $("#flowMap").classList.toggle("paused-flow",!enabled);
+    if(!enabled)stopFlowMotion();
+    else if(flowFrame===null&&arrowTracks.length)flowFrame=requestAnimationFrame(advanceFlowMotion);
   }
   const anchor = (p) => p.anchor || [p.x, p.y];
   const count = (i, a, b) => flows[i][Number(a.id) - 1][Number(b.id) - 1];
@@ -93,6 +151,9 @@ function createExplore({
     drawRouteChart();
   }
   function drawFlows(keep = false) {
+    stopFlowMotion();
+    arrowTracks=[];
+    motionTime=0;
     const p = findCity(city.value), i = +fy.value, previousChart = other.value;
     const dirs = way === "both" ? ["in", "out"] : [way];
     if (!keep) { active = false; chartManual = false; }
@@ -169,7 +230,7 @@ function createExplore({
       // Reversing direction reverses the normal, so reciprocal flows stay separate.
       const cx=Math.max(52,Math.min(1388,(a+x)/2-(b-y)/length*lift)),
         cy=Math.max(56,Math.min(752,(b+y)/2+(a-x)/length*lift));
-      return {...r,ranked:rankedSet.has(r),d:`M${x} ${y} Q${cx} ${cy} ${a} ${b}`};
+      return {...r,ranked:rankedSet.has(r),curve:[x,y,cx,cy,a,b],d:`M${x} ${y} Q${cx} ${cy} ${a} ${b}`};
     });
     const arcs=map.append("g").selectAll("g.route").data(routeData).join("g")
       .attr("class",r=>r.ranked?"route":"route background-flow").on("click",(_,r)=>highlightRoute(r));
@@ -178,33 +239,22 @@ function createExplore({
     arcs.append("path").attr("d",r=>r.d).attr("fill","none").attr("stroke",r=>r.paint)
       .attr("stroke-linecap","round").attr("stroke-width",r=>lineWidth(r.n));
     const arrowColor = r => r.dir === "in" ? "var(--flow-chevron-in)" : "var(--flow-chevron-out)";
-    const arrow = "M-8 -5 L4 0 L-8 5 L-5 0 Z";
+    const arrow = "M-7 -6 L6 0 L-7 6 L-3 0 Z";
     arcs.each(function(r){
-      const path=this.querySelector("path"), length=path.getTotalLength(), at=length*.58;
-      const a=path.getPointAtLength(at), b=path.getPointAtLength(at+1);
-      const angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
-      const layer=d3.select(this);
-      // A static arrow remains visible when motion is disabled.
-      const staticScale=large?1.75:1.25;
-      layer.append("path").attr("class","flow-arrow-static").attr("d",arrow)
-        .attr("transform",`translate(${a.x} ${a.y})rotate(${angle})scale(${staticScale})`)
-        .attr("fill",arrowColor(r)).attr("pointer-events","none");
-      // A paced train of arrows covers every curve. Equal phase offsets give
-      // equal arc-length spacing, with fewer (but still multiple) arrows on
-      // the less prominent routes of the dense all-province view.
+      const track=makeTrack(r.curve), layer=d3.select(this);
       const spacing=r.ranked?(large?80:58):(large?145:110);
-      const arrows=Math.max(2,Math.ceil(length/spacing));
-      const duration=Math.max(.6,length/110);
-      // Prevent glyph overlap even on very short connections.
-      const arrowScale=Math.min(r.ranked?(large?1.7:1.15):(large?1.35:.85),length/arrows/18);
+      const arrows=Math.max(2,Math.ceil(track.length/spacing));
+      const arrowScale=Math.min(r.ranked?(large?1.95:1.5):(large?1.5:1.05),track.length/arrows/20);
       for(let j=0;j<arrows;j++){
         const motion=layer.append("g").attr("class","flow-motion").attr("pointer-events","none");
         motion.append("path").attr("d",arrow).attr("transform",`scale(${arrowScale})`)
           .attr("fill",arrowColor(r));
-        motion.append("animateMotion").attr("path",r.d).attr("rotate","auto")
-          .attr("dur",duration+"s").attr("begin",(-duration*(j+.5)/arrows)+"s")
-          .attr("repeatCount","indefinite").attr("calcMode","paced");
+        track.nodes.push(motion.node());
       }
+      // Direction arrows are visible from the first paint, even if motion
+      // is disabled, reduced, or the animation frame hasn't arrived.
+      placeArrows(track,0);
+      arrowTracks.push(track);
     });
     syncFlowMotion();
     arcs.append("title").text(r=>`${r.from.name} → ${r.to.name} · ${fmt(r.n)} kişi · %${fmt(r.share*100,1)}`);
@@ -341,10 +391,12 @@ function createExplore({
   $("#saveRoutes").onclick = () => flowCsv(false);
   $("#flowMotion").onchange = syncFlowMotion;
   motionPreference?.addEventListener?.("change", syncFlowMotion);
+  document.addEventListener("visibilitychange",syncFlowMotion);
   let currentWidth = 0;
   new ResizeObserver(() => {
     const w = $("#flowMap").clientWidth;
-    if (w && currentWidth !== w) {
+    if(!w){currentWidth=0;stopFlowMotion();return;}
+    if (currentWidth !== w) {
       currentWidth = w;
       drawFlows(true);
     }
@@ -633,6 +685,7 @@ function createExplore({
       other.value = "";
     },
     render(page) {
+      if(page !== "akis")stopFlowMotion();
       if (page === "akis") drawFlows(!!other.value);
       if (page === "karsilastir") drawCompare();
       if (page === "matris") heat();
