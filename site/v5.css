@@ -6,6 +6,7 @@
 #pgaTabs a {font-size:14px;position:relative}
 #pgaTabs a[aria-current]::after {bottom:0;height:2px}
 #pgaRankRows {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px}
+#pgaRankRows .pga-rank-column {display:flex;flex-direction:column;min-width:0}
 #pgaRankRows .rankrow {width:100%}
 #pgaRankRows .pga-selected, #pgaTableBody .pga-selected {background:var(--mint);border-radius:5px}
 #pgaTableBody button {padding:6px}

@@ -1336,7 +1336,12 @@
   function pgaRanking() {
     const direction = $("#pgaOrder").value==="desc"?-1:1;
     const ordered=provinces.slice().sort((a,b)=>direction*(a.pga-b.pga));
-    $("#pgaRankRows").innerHTML=ordered.map((p,i)=>rankRow(p,p.pga,.8,scales.pga(p.pga),fmt(p.pga,3)+" g",i)).join("");
+    const split=Math.ceil(ordered.length/2);
+    // Two consecutive columns, rather than alternating ranks across a row.
+    $("#pgaRankRows").innerHTML=[ordered.slice(0,split),ordered.slice(split)].map((column,j)=>
+      '<div class="pga-rank-column">'+column.map((p,i)=>
+        rankRow(p,p.pga,.8,scales.pga(p.pga),fmt(p.pga,3)+" g",j*split+i)).join("")+"</div>"
+    ).join("");
     all("#pgaRankRows button").forEach(b=>b.classList.toggle("pga-selected",b.dataset.id===state.city.id));
   }
   function pgaCsv(rows, name) {

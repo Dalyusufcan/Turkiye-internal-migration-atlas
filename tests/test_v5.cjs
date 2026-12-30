@@ -114,3 +114,19 @@ go("harita");assert.equal(rctx.state.metric,"outRate");assert.equal(rctx.state.c
 go("pga");assert.equal(rctx.state.metric,"pga");assert.equal(rctx.state.city.id,"80");
 go("akis");assert.equal(rctx.state.metric,"outRate");
 console.log("PGA section switching preserves city, PGA metric, map layer and migration state PASS (route stub)");
+
+// PGA ranking is read down the first column, then down the second, on all screen sizes.
+const rankSource=app.slice(app.indexOf("  function pgaRanking() {"),app.indexOf("  function pgaCsv("));
+const rankCtx={
+ provinces:data.provinces,$:element,all:()=>[],state:{city:{id:"34"}},fmt,scales:{pga:()=>"#abc"},
+ rankRow:(p,v,max,color,label,i)=>`<button data-id="${p.id}" data-rank="${i+1}">${label}</button>`
+};
+vm.createContext(rankCtx);vm.runInContext(rankSource,rankCtx);
+for(const order of ["desc","asc"]){
+ element("#pgaOrder").value=order;rankCtx.pgaRanking();
+ const cols=[...element("#pgaRankRows").innerHTML.matchAll(/<div class="pga-rank-column">(.*?)<\/div>/gs)].map(c=>[...c[1].matchAll(/data-id="(\d+)" data-rank="(\d+)"/g)].map(m=>[m[1],+m[2]]));
+ assert.deepEqual(cols.map(c=>c.length),[41,40]);
+ assert.deepEqual(cols.flat().map(c=>c[1]),Array.from({length:81},(_,i)=>i+1));
+ assert.deepEqual(cols.flat().map(c=>c[0]),data.provinces.slice().sort((a,b)=>(order==="desc"?-1:1)*(a.pga-b.pga)).map(p=>p.id));
+}
+console.log("PGA ranking consecutive columns, 1–41 / 42–81, both sort orders PASS");
