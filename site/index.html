@@ -147,8 +147,8 @@
     <div class="row"><h2 id="flowHeading"></h2><span id="flowTotal"></span></div>
     <svg id="flowMap" viewBox="40 80 1360 685" role="group" aria-label="Seçilen ilin en büyük üç gelen ve üç giden göç akışı"></svg>
     <div id="flowCaption" aria-live="polite"></div>
-    <div class="flow-legend"><span style="color:var(--green)">● Gelen</span><span style="color:var(--red)">● Giden</span><label class="toggle"><input type="checkbox" id="flowMotion" checked><span></span><b>Hareket</b></label></div>
-    <p class="note">Oklar akış yönünü, kalınlık kişi sayısını gösterir. Bir bağlantıyı seçerek iki il arasındaki akışı incele. Çizgiler seyahat rotası değildir.</p>
+    <div class="flow-legend"><span class="flow-key" id="flowLegendIn"><i class="flow-key-in"></i>Gelen</span><span class="flow-key" id="flowLegendOut"><i class="flow-key-out"></i>Giden</span><span class="flow-key" id="flowLegendBoth"><i class="flow-key-both"></i>Her iki yönde</span><label class="toggle"><input type="checkbox" id="flowMotion" checked><span></span><b>Hareket</b></label></div>
+    <p class="note">Oklar akış yönünü, kalınlık kişi sayısını gösterir. İl dolgusu sıralamaya dahil olduğu yönü, çift renkli desen her iki yönü gösterir; desen bir oran değildir. Bir bağlantıyı seçerek iki il arasındaki akışı incele. Çizgiler seyahat rotası değildir.</p>
    </div>
    <div class="flowaside"><h3 id="flowListTitle"></h3><div id="flowList"></div><p id="flowShare" class="note"></p><button id="saveRoutes" class="link"><svg><use href="#download"/></svg>80 bağlantıyı indir</button></div>
   </div>

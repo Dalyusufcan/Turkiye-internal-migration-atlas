@@ -22,9 +22,16 @@
 #flowList button {align-items:center}
 #flowList .flow-group button {padding-block:7px}
 #flowList .flow-group button em {flex-basis:94px}
-.flow-motion {stroke-dasharray:5 21;stroke-linecap:round;opacity:.8;pointer-events:none;animation:flow-forward 1.7s linear infinite}
-@keyframes flow-forward {to {stroke-dashoffset:-26}}
-@media(prefers-reduced-motion:reduce){.flow-motion{animation:none;display:none}}
+:root {
+  --flow-province-in:#a7cce5; --flow-province-out:#edb39e;
+  --flow-chevron-in:#0b3c67; --flow-chevron-out:#82260d;
+}
+:root[data-theme="dark"] {
+  --flow-province-in:#345b7d; --flow-province-out:#865240;
+  --flow-chevron-in:#b3e0ff; --flow-chevron-out:#ffc1a9;
+}
+.flow-motion,.flow-arrow-static {pointer-events:none}
+@media(prefers-reduced-motion:reduce){.flow-motion{display:none}}
 .primary-lead h1 {font-size:clamp(36px,5vw,67px);max-width:1080px}
 .primary-research {display:grid;gap:17px}
 .primary-intro {display:flex;align-items:center;justify-content:space-between;gap:20px}
@@ -69,9 +76,14 @@
   #pgaTabs a svg{display:none}
 }
 
-.paused-flow .flow-motion{animation-play-state:paused;display:none}
+.paused-flow .flow-motion{display:none}
 .flow-legend{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:12px;font-size:12px;font-weight:600}
 .flow-legend .toggle{margin-left:auto}
+.flow-key{display:inline-flex;align-items:center;gap:5px}
+.flow-key i{display:inline-block;width:15px;height:12px;border:1px solid var(--line);border-radius:3px}
+.flow-key-in{background:var(--flow-province-in)}
+.flow-key-out{background:var(--flow-province-out)}
+.flow-key-both{background:repeating-linear-gradient(40deg,var(--flow-province-in) 0 4px,var(--flow-province-out) 4px 8px)}
 @media(prefers-reduced-motion:reduce){.flow-legend .toggle{display:none}}
 
 /* PGA group sensitivity: every threshold remains visible on a common CI scale. */

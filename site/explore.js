@@ -34,6 +34,14 @@ function createExplore({
   const other = $("#otherCity");
   let way = "both",
     routes = [], selectedId = null, selectedWay = "out", active = false, chartManual = false;
+  const motionPreference = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function syncFlowMotion() {
+    const host = $("#flowMap");
+    const paused = !$("#flowMotion").checked || !!motionPreference?.matches;
+    host.classList.toggle("paused-flow", paused);
+    if (paused) host.pauseAnimations?.();
+    else host.unpauseAnimations?.();
+  }
   const anchor = (p) => p.anchor || [p.x, p.y];
   const count = (i, a, b) => flows[i][Number(a.id) - 1][Number(b.id) - 1];
   function national(el) {
@@ -121,11 +129,31 @@ function createExplore({
     $("#saveRoutes").innerHTML = icons("download") + (way === "both" ? "160 bağlantıyı indir" : "80 bağlantıyı indir");
     const host = $("#flowMap");
     host.setAttribute("aria-label", way === "both" ? "En çok alınan ve verilen üç göç akışı" : "En büyük sekiz göç akışı");
-    const shapes = national(host).attr("fill", (q) => q === p ? "var(--ink)" : "var(--land)").on("click", (_,q) => {
+    // Province fill encodes membership in the displayed ranking, not net migration.
+    const incoming = new Set(best.filter(r=>r.dir==="in").map(r=>r.p.id));
+    const outgoing = new Set(best.filter(r=>r.dir==="out").map(r=>r.p.id));
+    const membership = q => q === p ? "center" : incoming.has(q.id) && outgoing.has(q.id) ? "both"
+      : incoming.has(q.id) ? "in" : outgoing.has(q.id) ? "out" : "none";
+    const fills = {center:"var(--ink)", in:"var(--flow-province-in)", out:"var(--flow-province-out)",
+      both:"url(#flow-both-province)", none:"var(--land)"};
+    const shapes = national(host).attr("data-flow-membership",membership)
+      .attr("fill",q=>fills[membership(q)]).on("click", (_,q) => {
       if (q !== p) { city.value=q.id; drawFlows(); }
     });
-    shapes.append("title").text((q) => q.name);
+    shapes.append("title").text((q) => {
+      const label={center:"Merkez il",in:"Alınan göç sıralamasında",out:"Verilen göç sıralamasında",both:"Her iki sıralamada"};
+      const kind=membership(q);
+      return q.name+(label[kind]?" · "+label[kind]:"");
+    });
     const map = d3.select(host).attr("viewBox","40 44 1360 720");
+    const pattern = map.append("defs").append("pattern").attr("id","flow-both-province")
+      .attr("patternUnits","userSpaceOnUse").attr("width",14).attr("height",14)
+      .attr("patternTransform","rotate(40)");
+    pattern.append("rect").attr("width",7).attr("height",14).attr("fill","var(--flow-province-in)");
+    pattern.append("rect").attr("x",7).attr("width",7).attr("height",14).attr("fill","var(--flow-province-out)");
+    $("#flowLegendIn").hidden = way === "out";
+    $("#flowLegendOut").hidden = way === "in";
+    $("#flowLegendBoth").hidden = way !== "both";
     const large = host.clientWidth < 590, size = large ? 22 : 15;
     const lineWidth = d3.scaleSqrt([0, d3.max(best,(r)=>r.n)||1],[1.5, large?13:10]);
     const drawn = best;
@@ -143,16 +171,31 @@ function createExplore({
       .attr("stroke-width",large?30:20);
     arcs.append("path").attr("d",r=>r.d).attr("fill","none").attr("stroke",r=>r.paint)
       .attr("stroke-linecap","round").attr("stroke-width",r=>lineWidth(r.n));
-    arcs.append("path").attr("class","flow-motion").attr("d",r=>r.d).attr("fill","none")
-      .attr("stroke","white").attr("stroke-width",r=>Math.max(1.4,lineWidth(r.n)*.36));
+    const arrowColor = r => r.dir === "in" ? "var(--flow-chevron-in)" : "var(--flow-chevron-out)";
+    const arrow = "M-8 -5 L4 0 L-8 5 L-5 0 Z";
     arcs.each(function(r){
-      const path=this.querySelector("path"), at=path.getTotalLength()*.58;
+      const path=this.querySelector("path"), length=path.getTotalLength(), at=length*.58;
       const a=path.getPointAtLength(at), b=path.getPointAtLength(at+1);
       const angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
-      d3.select(this).append("path").attr("d","M-10 -7 L3 0 L-10 7")
-        .attr("transform",`translate(${a.x} ${a.y})rotate(${angle})scale(${large?1.6:1})`)
-        .attr("fill","none").attr("stroke",r.paint).attr("stroke-width",4).attr("stroke-linejoin","round");
+      const layer=d3.select(this);
+      // A static arrow remains visible when motion is disabled.
+      const staticScale=large?1.75:1.25;
+      layer.append("path").attr("class","flow-arrow-static").attr("d",arrow)
+        .attr("transform",`translate(${a.x} ${a.y})rotate(${angle})scale(${staticScale})`)
+        .attr("fill",arrowColor(r)).attr("pointer-events","none");
+      // Native SVG motion follows each actual curve from origin to destination.
+      const arrows=Math.max(1,Math.min(4,Math.floor(length/(large?120:105))));
+      const duration=Math.max(1.5,length/115);
+      for(let j=0;j<arrows;j++){
+        const motion=layer.append("g").attr("class","flow-motion").attr("pointer-events","none");
+        motion.append("path").attr("d",arrow).attr("transform",`scale(${large?1.4:1})`)
+          .attr("fill",arrowColor(r));
+        motion.append("animateMotion").attr("path",r.d).attr("rotate","auto")
+          .attr("dur",duration+"s").attr("begin",(-duration*(j+.25)/arrows)+"s")
+          .attr("repeatCount","indefinite").attr("calcMode","paced");
+      }
     });
+    syncFlowMotion();
     arcs.append("title").text(r=>`${r.from.name} → ${r.to.name} · ${fmt(r.n)} kişi · %${fmt(r.share*100,1)}`);
     const [x,y]=anchor(p);
     // Place the origin first. Reserve space for all endpoint markers before naming other provinces.
@@ -281,7 +324,8 @@ function createExplore({
     );
   }
   $("#saveRoutes").onclick = () => flowCsv(false);
-  $("#flowMotion").onchange = (e) => $("#flowMap").classList.toggle("paused-flow",!e.target.checked);
+  $("#flowMotion").onchange = syncFlowMotion;
+  motionPreference?.addEventListener?.("change", syncFlowMotion);
   let currentWidth = 0;
   new ResizeObserver(() => {
     const w = $("#flowMap").clientWidth;

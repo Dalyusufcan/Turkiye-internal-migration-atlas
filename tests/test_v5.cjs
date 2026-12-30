@@ -4,10 +4,20 @@ const raw=fs.readFileSync(process.argv[2]||path.join(__dirname,"../dist/index.ht
 const data=JSON.parse(raw.split('id="payload">')[1].split("</script>")[0]);
 const scripts=[...raw.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 const ctx={console};vm.createContext(ctx);vm.runInContext(scripts[0],ctx);
-let drawnRoutes=[], routeClick=null, compareSeries=null;
+let drawnRoutes=[], routeClick=null, compareSeries=null, membership={}, fillById={}, motionPaths=[], motionRotate=[], arrowFills=[];
 class Selection {
-  constructor(items=[],selector=""){this.items=items;this.selector=selector}
-  html(){return this} append(){return new Selection(this.items)} attr(){return this} style(){return this}
+  constructor(items=[],selector="",tag=""){this.items=items;this.selector=selector;this.tag=tag}
+  html(){return this}
+  append(tag){return new Selection(this.items,"",tag)}
+  attr(key,value){
+   if(key==="data-flow-membership"){membership=Object.fromEntries(this.items.map(p=>[p.id,value(p)]));}
+   if(this.selector==="path"&&key==="fill"&&typeof value==="function"){fillById=Object.fromEntries(this.items.map(p=>[p.id,value(p)]));}
+   if(this.tag==="animateMotion"&&key==="path")motionPaths.push(value);
+   if(this.tag==="animateMotion"&&key==="rotate")motionRotate.push(value);
+   if(key==="fill"&&typeof value==="string"&&value.startsWith("var(--flow-chevron-"))arrowFills.push(value);
+   return this
+  }
+  style(){return this}
   selectAll(selector){return new Selection([],selector)} data(items){this.items=items;if(this.selector==="g.route")drawnRoutes=items;return this} join(){return this}
   text(){return this} on(event,cb){if(this.selector==="g.route"&&event==="click")routeClick=cb;return this} classed(){return this}
   each(cb){this.items.forEach(d=>cb.call({querySelector:()=>({getTotalLength:()=>100,getPointAtLength:x=>({x,y:0})})},d));return this}
@@ -15,7 +25,7 @@ class Selection {
 const d3={...ctx.d3,select:()=>new Selection(),selectAll:()=>new Selection()};
 const nodes=new Map();
 function element(k){
- if(!nodes.has(k))nodes.set(k,{value:"",dataset:{},innerHTML:"",textContent:"",clientWidth:900,hidden:false,attrs:{},setAttribute(k,v){this.attrs[k]=v},classList:{toggle(){}}});
+ if(!nodes.has(k))nodes.set(k,{value:"",dataset:{},innerHTML:"",textContent:"",clientWidth:900,hidden:false,attrs:{},setAttribute(k,v){this.attrs[k]=v},classList:{toggle(k,v){this[k]=v}}});
  return nodes.get(k);
 }
 const buttons=["both","in","out"].map(way=>({...element("way:"+way),dataset:{way}}));
@@ -87,6 +97,35 @@ assert.equal(element("#otherCity").value,"27");
 console.log("Mersin/Gaziantep year-change regression and independent comparison PASS");
 explorer.showRoutes("38");explorer.render("akis");assert.equal(list().length,6);
 console.log("Dual/single flow ranking, direction, 80/160 CSV records and research link PASS (DOM stub)");
+
+// Visual membership derives only from the displayed ranked directions.
+element("#flowMotion").checked=true;
+element("#flowCity").value="03";element("#flowYear").value="5";
+motionPaths=[];motionRotate=[];arrowFills=[];
+element("#flowCity").onchange();
+assert.equal(drawnRoutes.length,6);
+assert.equal(membership["03"],"center");
+assert.equal(membership["34"],"both","Istanbul belongs to both Afyon rankings");
+assert.equal(membership["35"],"both","Izmir belongs to both Afyon rankings");
+assert.equal(membership["20"],"in","Denizli belongs to the inbound ranking only");
+assert.equal(membership["06"],"out","Ankara belongs to the outbound ranking only");
+assert.equal(membership["27"],"none","Unranked provinces are not colored");
+assert.equal(fillById["34"],"url(#flow-both-province)");
+assert.equal(fillById["20"],"var(--flow-province-in)");
+assert.equal(fillById["06"],"var(--flow-province-out)");
+assert.ok(drawnRoutes.every(r=>motionPaths.includes(r.d)),"Every ranked route animates on its own directed curve");
+assert.ok(motionRotate.length>=6&&motionRotate.every(r=>r==="auto"));
+assert.ok(arrowFills.includes("var(--flow-chevron-in)")&&arrowFills.includes("var(--flow-chevron-out)"));
+assert.equal(element("#flowLegendBoth").hidden,false);
+element("#flowMotion").checked=false;element("#flowMotion").onchange();
+assert.equal(element("#flowMap").classList["paused-flow"],true);
+element("#flowMotion").checked=true;element("#flowMotion").onchange();
+assert.equal(element("#flowMap").classList["paused-flow"],false);
+buttons.find(b=>b.dataset.way==="out").onclick();
+assert.equal(element("#flowLegendBoth").hidden,true);
+assert.equal(membership["34"],"out");
+assert.ok(Object.values(membership).every(m=>m!=="both"&&m!=="in"));
+console.log("Flow province membership, two-color overlap, direction arrows, and motion toggle PASS (DOM stub)");
 
 // Exercise the actual route function in isolation, with the existing map rendering stubbed.
 const app=fs.readFileSync(path.join(__dirname,"../site/app.js"),"utf8");
