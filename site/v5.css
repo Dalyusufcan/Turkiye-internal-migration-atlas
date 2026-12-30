@@ -1,22 +1,33 @@
-/* Compact, explicit light/dark choice in the header. */
+/* Single day/night switch with a sliding circular thumb. */
 #themePicker {
-  display:inline-flex;align-items:center;flex:none;gap:2px;padding:3px;
-  border:1px solid var(--line);border-radius:10px;background:var(--soft);
+  --theme-thumb:30px;--theme-inset:3px;
+  position:relative;isolation:isolate;display:inline-grid;grid-template-columns:repeat(2,1fr);
+  place-items:center;flex:none;gap:0;
+  width:calc(var(--theme-thumb)*2 + var(--theme-inset)*2 + 2px);
+  height:calc(var(--theme-thumb) + var(--theme-inset)*2 + 2px);
+  padding:var(--theme-inset);border:1px solid var(--line);border-radius:999px;
+  background:var(--soft);color:var(--muted);
 }
-#themePicker button {
-  width:33px;height:30px;padding:0;border:1px solid transparent;
-  border-radius:7px;color:var(--muted);
+#themePicker::before {
+  content:"";position:absolute;z-index:0;pointer-events:none;box-sizing:border-box;
+  left:var(--theme-inset);top:var(--theme-inset);
+  width:var(--theme-thumb);height:var(--theme-thumb);border-radius:50%;
+  background:var(--surface);border:1px solid var(--line);box-shadow:0 1px 4px #192b3926;
+  transform:translateX(0);transition:transform .28s cubic-bezier(.22,.61,.36,1);
 }
-#themePicker button svg {width:17px;height:17px;stroke-width:1.8}
-#themePicker button:hover {color:var(--ink)}
-#themePicker button[aria-pressed="true"] {
-  background:var(--surface);color:var(--green);border-color:var(--line);
-  box-shadow:0 1px 3px #192b3918;
+#themePicker[aria-checked="true"]::before {transform:translateX(var(--theme-thumb))}
+#themePicker svg {
+  position:relative;z-index:1;width:17px;height:17px;stroke-width:1.8;
+  color:var(--muted);transition:color .18s ease;
 }
+#themePicker[aria-checked="false"] .theme-sun,
+#themePicker[aria-checked="true"] .theme-moon {color:var(--green)}
 @media(max-width:650px){
-  #themePicker {padding:2px;gap:1px;border-radius:8px}
-  #themePicker button {width:28px;height:28px;border-radius:6px}
-  #themePicker button svg {width:15px;height:15px}
+  #themePicker {--theme-thumb:27px;--theme-inset:2px}
+  #themePicker svg {width:15px;height:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  #themePicker::before,#themePicker svg {transition:none}
 }
 
 /* Distinct PGA navigation, dual flow channels, and primary evidence. */

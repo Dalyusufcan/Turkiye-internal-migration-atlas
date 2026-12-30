@@ -202,14 +202,14 @@ const prior=arrowNodes.map(n=>n.attrs.transform);
 assert.equal(frames.size,1,"Only one frame loop for the entire map");
 runFrame(1000);runFrame(1060);
 assert.ok(arrowNodes.every((n,i)=>n.attrs.transform!==prior[i]),"Every arrow moves along its path");
-// The actual displacement after 60 ms follows the new 55-unit/s paced speed.
+// The actual displacement after 60 ms follows the new 27.5-unit/s paced speed.
 for(const r of drawnRoutes){
  const train=arrowNodes.filter(a=>a.route===r.d), reference=referenceCurve(r.d);
- const phase=.06/Math.max(1.2,reference.length/55);
+ const phase=.06/Math.max(2.4,reference.length/27.5);
  for(let j=0;j<train.length;j++){
   const [x,y]=train[j].attrs.transform.match(/-?[\d.]+/g).map(Number);
   const ref=reference.at(((j+.5)/train.length+phase)%1);
-  assert.ok(Math.hypot(x-ref.x,y-ref.y)<.1,"Motion runs at the slower 55-unit/s speed");
+  assert.ok(Math.hypot(x-ref.x,y-ref.y)<.1,"Motion runs at the slower 27.5-unit/s speed");
  }
 }
 assert.equal(frames.size,1);
@@ -255,28 +255,30 @@ console.log("Flow province membership, direction arrows, even spacing on every r
 
 // Exercise the actual route function in isolation, with the existing map rendering stubbed.
 const app=fs.readFileSync(path.join(__dirname,"../site/app.js"),"utf8");
-// Theme choices are explicit, mutually exclusive, persisted, and accessible.
+// One accessible switch toggles the theme and persists its selected state.
 const themeSource=app.slice(app.indexOf("  function setTheme(theme) {"),app.indexOf("  const cityOptions"));
-assert.match(raw,/id="themePicker"[^>]*role="group"[^>]*aria-label="Renk teması"/);
-for(const mode of ["light","dark"]){
- const icon=mode==="light"?"sun":"moon";
- assert.match(raw,new RegExp('data-theme-option="'+mode+'"[^>]*aria-pressed="(?:true|false)"[^>]*><svg[^>]*><use href="#'+icon+'"'));
-}
+assert.match(raw,/<button[^>]+id="themePicker"[^>]+role="switch"[^>]+aria-label="Gece modu"[^>]+aria-checked="false"/);
+assert.match(raw,/<svg class="theme-sun"[^>]*><use href="#sun"\/>/);
+assert.match(raw,/<svg class="theme-moon"[^>]*><use href="#moon"\/>/);
+assert.match(raw,/#themePicker\[aria-checked="true"\]::before\s*\{transform:translateX\(var\(--theme-thumb\)\)\}/);
+assert.match(raw,/#themePicker::before\s*\{[^}]*border-radius:50%[^}]*transition:transform/);
 for(const saved of [null,"light","dark"]){
- const themeButtons=["light","dark"].map(mode=>({dataset:{themeOption:mode},attrs:{},setAttribute(k,v){this.attrs[k]=v}}));
+ const themeSwitch={attrs:{},setAttribute(k,v){this.attrs[k]=v}};
  const root={dataset:{}},meta={content:""};let stored=saved;
- const themeCtx={document:{documentElement:root},localStorage:{getItem:k=>stored,setItem:(k,v)=>{stored=v}},all:()=>themeButtons,$:()=>meta};
+ const themeCtx={document:{documentElement:root},localStorage:{getItem:k=>stored,setItem:(k,v)=>{stored=v}},$:id=>id==="#themePicker"?themeSwitch:meta};
  vm.runInNewContext(themeSource,themeCtx);
  const verify=mode=>{
   assert.equal(root.dataset.theme,mode);
-  assert.deepEqual(themeButtons.map(b=>b.attrs["aria-pressed"]),[String(mode==="light"),String(mode==="dark")]);
+  assert.equal(themeSwitch.attrs["aria-checked"],String(mode==="dark"));
+  assert.equal(themeSwitch.title,mode==="dark"?"Gündüz moduna geç":"Gece moduna geç");
   assert.equal(meta.content,mode==="dark"?"#141b24":"#faf9f5");
  };
- verify(saved==="dark"?"dark":"light");
- themeButtons[1].onclick();verify("dark");assert.equal(stored,"dark");
- themeButtons[0].onclick();verify("light");assert.equal(stored,"light");
+ const initial=saved==="dark"?"dark":"light",other=initial==="dark"?"light":"dark";
+ verify(initial);
+ themeSwitch.onclick();verify(other);assert.equal(stored,other);
+ themeSwitch.onclick();verify(initial);assert.equal(stored,initial);
 }
-console.log("Explicit day/night choices, pressed state, saved theme and theme-color PASS (DOM stub)");
+console.log("Single sliding day/night switch, checked state, saved theme and theme-color PASS (DOM stub)");
 
 const routeSrc=app.slice(app.indexOf("  function route() {"),app.indexOf('  window.addEventListener("hashchange", route);'));
 const keys=["harita","akis","karsilastir","matris","siralama","veri"];

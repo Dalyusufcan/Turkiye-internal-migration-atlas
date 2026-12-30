@@ -66,7 +66,7 @@ function createExplore({
   function placeArrows(track,elapsed) {
     const {curve,steps,lengths,length,nodes}=track;
     const [x,y,cx,cy,a,b]=curve;
-    const phase=elapsed/Math.max(1.2,length/55);
+    const phase=elapsed/Math.max(2.4,length/27.5);
     for(let j=0;j<nodes.length;j++){
       const distance=((phase+(j+.5)/nodes.length)%1)*length;
       let lo=0,hi=steps;

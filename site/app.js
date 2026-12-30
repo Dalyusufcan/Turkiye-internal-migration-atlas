@@ -1250,25 +1250,24 @@
     if (target.closest(".ranking")) window.scrollTo(0, 0);
   });
   function setTheme(theme) {
-    document.documentElement.dataset.theme = theme;
-    all("#themePicker [data-theme-option]").forEach(button =>
-      button.setAttribute("aria-pressed", String(button.dataset.themeOption === theme)));
-    $("meta[name=theme-color]").content = theme === "dark" ? "#141b24" : "#faf9f5";
+    const dark=theme==="dark", button=$("#themePicker");
+    document.documentElement.dataset.theme=theme;
+    button.setAttribute("aria-checked",String(dark));
+    button.title=dark?"Gündüz moduna geç":"Gece moduna geç";
+    $("meta[name=theme-color]").content=dark?"#141b24":"#faf9f5";
   }
   let initialTheme = "light";
   try {
     if (localStorage.getItem("atlas-theme") === "dark") initialTheme = "dark";
   } catch {}
   setTheme(initialTheme);
-  all("#themePicker [data-theme-option]").forEach(button => {
-    button.onclick = () => {
-      const theme = button.dataset.themeOption;
-      setTheme(theme);
-      try {
-        localStorage.setItem("atlas-theme", theme);
-      } catch {}
-    };
-  });
+  $("#themePicker").onclick=()=>{
+    const theme=document.documentElement.dataset.theme==="dark"?"light":"dark";
+    setTheme(theme);
+    try {
+      localStorage.setItem("atlas-theme",theme);
+    } catch {}
+  };
   const cityOptions = (list) =>
     list
       .slice()
