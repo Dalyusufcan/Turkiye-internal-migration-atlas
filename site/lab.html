@@ -1,0 +1,45 @@
+<section id="laboratuvar" hidden aria-label="İstatistik laboratuvarı">
+  <div class="page-head lab-head"><div><h1>İstatistik laboratuvarı</h1><p>2018–2025 iç göç panelini farklı varsayımlarla inceleyin.</p></div><button class="link" id="labDownload"><svg><use href="#download"/></svg>Analizi indir</button></div>
+  <div id="labTabs" class="lab-tabs" role="group" aria-label="Laboratuvar görünümü">
+    <button data-lab="sensitivity" aria-pressed="true">Dayanıklılık</button>
+    <button data-lab="recovery">Normalleşme</button>
+    <button data-lab="anomaly">Anomali haritası</button>
+    <button data-lab="flows">Akış payları</button>
+  </div>
+  <div class="panel lab-filters" id="labFilters">
+    <label data-control="metric">Gösterge<select id="labMetric"><option value="outRate">Verilen göç hızı</option><option value="inRate">Alınan göç hızı</option><option value="netRate">Net göç hızı</option></select></label>
+    <label data-control="baseline">Referans dönemi<select id="labBaseline"><option value="full">2018–2022</option><option value="no2020">2018–2022 (2020 hariç)</option><option value="recent">2021–2022</option><option value="last">2022</option></select></label>
+    <label data-control="period">İncelenen dönem<select id="labPeriod"><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option><option value="2024_2025">2024–2025</option></select></label>
+    <label data-control="sample">İl kapsamı<select id="labSample"><option value="all">11 il / diğer 70 il</option><option value="omit44_31">Malatya ve Hatay hariç</option><option value="separate">Karma İBBS-2 karşılaştırma illeri hariç</option></select></label>
+    <label data-control="weight">Ağırlıklandırma<select id="labWeight"><option value="equal">İllere eşit ağırlık</option><option value="pop2022">Sabit 2022 nüfusu</option></select></label>
+    <label data-control="confidence">Güven düzeyi<select id="labConfidence"><option value="90">%90</option><option value="95" selected>%95</option><option value="99">%99</option></select></label>
+    <label data-control="city" hidden>İl<select id="labCity"></select></label>
+    <label data-control="way" hidden>Akış yönü<select id="labWay"><option value="out">Gidenler</option><option value="in">Gelenler</option></select></label>
+  </div>
+  <div id="labSensitivity">
+    <div class="lab-kpis" id="labKpis" aria-live="polite"></div>
+    <div class="lab-two">
+      <article class="panel"><h2>Alternatif varsayımlar</h2><p class="sub">Aynı dönem ve gösterge, farklı örneklem ve referanslar. bp: binde puan.</p><div id="labForest"></div><p id="labForestNote" class="note"></p></article>
+      <article class="panel"><h2>Grupların yıllık eğilimleri</h2><div class="series"><span class="outgoing">Deprem bölgesi</span><span class="incoming">Karşılaştırma illeri</span></div><div id="labTrends"></div><p id="labTrendNote" class="note"></p></article>
+    </div>
+    <article class="panel report"><h2>Tek bölgeyi dışarıda bırakma</h2><div id="labOmit"></div><p class="note">Bu aralık güven aralığı değildir; her seferinde bir İBBS-2 bölgesi çıkartıldığında tahminin duyarlılığını gösterir.</p></article>
+    <details class="panel lab-method"><summary>Hesaplama ve yorumlama</summary><p>Önce her il için Δ = incelenen dönem ortalaması − referans dönemi ortalaması hesaplanır. Farkların farkı, deprem bölgesinin ortalama Δ değerinden karşılaştırma grubunun ortalama Δ değerinin çıkarılmasıdır.</p><p>Eşit ağırlıkta güven aralıkları önceki çalışmayla aynı CR2 kümelenmiş standart hata (İBBS Düzey 2) ve Satterthwaite t serbestlik derecesine dayanır. Laboratuvarın etkileşimli alternatifleri keşifseldir; çoklu karşılaştırma düzeltmesi uygulanmaz. Ana araştırma bölümündeki dört Holm-düzeltilmiş sınama korunmuştur.</p><p>2022 nüfusu ile yapılan ağırlıklandırma, her ilin hız değişimini sabit deprem öncesi nüfusla ağırlıklandırır; farklı bir betimsel ölçüdür ve eşit ağırlıklı modelin güven aralığı aktarılmaz. Ortak eğilim varsayımı garanti değildir; diğer iller de deprem sonrası göçten etkilenebilir. Sonuçlar nedensel etki değildir.</p></details>
+  </div>
+  <div id="labRecovery" hidden>
+    <div class="lab-kpis" id="recoveryKpis" aria-live="polite"></div>
+    <article class="panel"><h2 id="recoveryTitle"></h2><p class="sub">Seçili ilin yıllık göç hızı ve referans ortalaması (‰).</p><div id="recoveryChart"></div></article>
+    <article class="panel report"><h2>Deprem bölgesindeki iller</h2><div class="scroll"><table class="lab-table"><thead><tr><th>İl</th><th>Referans (‰)</th><th>2023 farkı</th><th>2024 farkı</th><th>2025 farkı</th></tr></thead><tbody id="recoveryRows"></tbody></table></div><p class="note">bp: binde puan. Sıfıra yaklaşan fark, göç hızının tarihsel ortalamaya yaklaştığını gösterir; aynı kişilerin geri döndüğü anlamına gelmez.</p></article>
+  </div>
+  <div id="labAnomaly" hidden>
+    <div class="lab-two lab-map-two">
+      <article class="panel"><h2>Referans döneminden standart sapma</h2><p class="sub">Z = (dönem hızı − referans ortalaması) / örneklem standart sapması</p><svg id="anomalyMap" viewBox="40 120 1360 650" role="group" aria-label="İl bazında standartlaştırılmış göç hızı farkı"></svg><div class="lab-zlegend"><span>≤−3</span><i></i><span>0</span><i></i><span>≥+3</span></div><p id="anomalyRead" aria-live="polite"></p></article>
+      <article class="panel"><h2>En büyük sapmalar</h2><div id="anomalyRanks"></div><p class="note">Renkler sabit −3…+3 aralığında doygunlaşır; gerçek z değerleri listede gösterilir.</p></article>
+    </div>
+    <article class="panel report"><h2>Seçili ilin referansı</h2><div id="anomalyDetail"></div><p class="note">Z-skorları kısa tarihsel döneme göre betimsel göstergedir; normale dağılım, bağımsızlık veya istatistiksel anlamlılık varsayılmaz. İki yıldan az veri veya sıfır standart sapma varsa z hesaplanmaz.</p></article>
+  </div>
+  <div id="labFlows" hidden>
+    <div class="lab-kpis" id="flowKpis" aria-live="polite"></div>
+    <article class="panel"><h2>Akış payı en çok değişen iller</h2><p class="sub">Dönemlerdeki toplam bağlantı sayısı / merkez ilin tüm yönlü göçü (%).</p><div id="labFlowChart"></div><p class="note">Bir ilin payı yükselirken kişi sayısı düşebilir. Pay, gidilen ya da gelinen illerin toplam içindeki dağılımını gösterir.</p></article>
+    <article class="panel report"><div class="row"><h2>80 il ile bağlantılar</h2></div><div class="scroll"><table class="lab-table"><thead><tr><th>İl</th><th>Referans kişi/yıl</th><th>Dönem kişi/yıl</th><th>Referans payı</th><th>Dönem payı</th><th>Fark (%p)</th></tr></thead><tbody id="labFlowRows"></tbody></table></div></article>
+  </div>
+</section>
