@@ -12,6 +12,7 @@ from xml.etree import ElementTree as ET
 
 from .build_hazard import CODES, DATA, PROCESSED, load_pga, read_csv
 from .build_flows import YEARS, load_flows
+from .lab_models import build_lab
 from .migration_maps import geometry
 
 ROOT = DATA.parent
@@ -143,12 +144,12 @@ def payload():
     if len(grid) != 8600:
         raise ValueError("Beklenen PGA hücre sayısı 8.600.")
     return dict(years=YEARS, provinces=provinces, grid=grid, models=models, flows=load_flows(annual),
-                detail=map_detail(cells, provinces))
+                detail=map_detail(cells, provinces), lab=build_lab(provinces, groups))
 
 
 def render():
     assets = vendor_assets(WEB / "vendor")
-    style = "\n".join((WEB / name).read_text(encoding="utf-8") for name in ("style.css", "atlas.css", "detail.css"))
+    style = "\n".join((WEB / name).read_text(encoding="utf-8") for name in ("style.css", "atlas.css", "detail.css", "lab.css"))
     for subset in ("latin", "latin-ext"):
         font = f"inter-{subset}-wght-normal.woff2"
         style = style.replace(f"@{subset}@", base64.b64encode(assets[font]).decode())
@@ -164,11 +165,13 @@ def render():
                        ("RESEARCH", (WEB / "research.js").read_text(encoding="utf-8")),
                        ("EXPLORE", (WEB / "explore.js").read_text(encoding="utf-8")),
                        ("DETAIL", (WEB / "detail.js").read_text(encoding="utf-8")),
+                       ("LAB_SECTION", (WEB / "lab.html").read_text(encoding="utf-8")),
+                       ("LAB", (WEB / "lab.js").read_text(encoding="utf-8")),
                        ("APP", (WEB / "app.js").read_text(encoding="utf-8"))):
         marker = f"<!--{key}-->"
         if html.count(marker) != 1:
             raise ValueError(f"Şablonda {marker} eksik ya da yineleniyor.")
-        if key in {"D3", "APP", "DETAIL", "EXPLORE", "RESEARCH"}:
+        if key in {"D3", "APP", "DETAIL", "EXPLORE", "RESEARCH", "LAB"}:
             digest = base64.b64encode(hashlib.sha256(value.encode()).digest()).decode()
             script_hashes.append(f"'sha256-{digest}'")
         html = html.replace(marker, value)
@@ -187,3 +190,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "dist" / "index.html")
     build(parser.parse_args().output)
+
