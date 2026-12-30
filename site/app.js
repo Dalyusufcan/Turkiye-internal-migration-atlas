@@ -2,7 +2,7 @@
   "use strict";
   const $ = (selector) => document.querySelector(selector);
   const all = (selector) => [...document.querySelectorAll(selector)];
-  const { years, provinces, grid, models, flows, detail } = JSON.parse($("#payload").textContent);
+  const { years, provinces, grid, models, flows, detail, lab } = JSON.parse($("#payload").textContent);
   const icons = (name) => '<svg aria-hidden="true"><use href="#' + name + '"/></svg>';
   const fmt = (value, digits = 0) =>
     Number(value)
@@ -1320,6 +1320,7 @@
     download,
   });
   const research = createResearch({ ...shared, models, showRoutes: explorer.showRoutes });
+  const laboratory = createLab({ ...shared, lab, flows, download });
   function route() {
     const pgaLink = location.hash === "#pga";
     const hash = pgaLink ? "harita" : location.hash.slice(1);
@@ -1330,12 +1331,13 @@
     } else if (hash === "harita" && state.metric === "pga" && state.page === "harita")
       state.metric = "netRate";
     const pages = all("#tabs a").map((a) => a.hash.slice(1));
-    const article = !pages.includes(hash);
+    const labPage = hash === "laboratuvar";
+    const article = !pages.includes(hash) && !labPage;
     state.page = article ? "arastirma" : hash;
     all("main>section").forEach((s) => (s.hidden = !(s.id === state.page || (article && s.id === "deprem"))));
-    $("#tabs").hidden = article;
+    $("#tabs").hidden = article || labPage;
     all("nav a").forEach((a) => {
-      const key = a.closest("#mainNav") && !article ? (pgaLink ? "pga" : "harita") : state.page;
+      const key = a.closest("#mainNav") && !article && !labPage ? (pgaLink ? "pga" : "harita") : state.page;
       if (a.hash === "#" + key) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
@@ -1350,6 +1352,7 @@
       renderMap();
     }
     if (state.page === "veri") renderTable();
+    if (labPage) laboratory.render();
     if (article) {
       research.drawStory();
       renderAnalysis();
@@ -1388,3 +1391,4 @@
   document.fonts.ready.then(drawLabels);
   route();
 })();
+
