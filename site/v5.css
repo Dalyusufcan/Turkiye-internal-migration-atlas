@@ -1,3 +1,24 @@
+/* Compact, explicit light/dark choice in the header. */
+#themePicker {
+  display:inline-flex;align-items:center;flex:none;gap:2px;padding:3px;
+  border:1px solid var(--line);border-radius:10px;background:var(--soft);
+}
+#themePicker button {
+  width:33px;height:30px;padding:0;border:1px solid transparent;
+  border-radius:7px;color:var(--muted);
+}
+#themePicker button svg {width:17px;height:17px;stroke-width:1.8}
+#themePicker button:hover {color:var(--ink)}
+#themePicker button[aria-pressed="true"] {
+  background:var(--surface);color:var(--green);border-color:var(--line);
+  box-shadow:0 1px 3px #192b3918;
+}
+@media(max-width:650px){
+  #themePicker {padding:2px;gap:1px;border-radius:8px}
+  #themePicker button {width:28px;height:28px;border-radius:6px}
+  #themePicker button svg {width:15px;height:15px}
+}
+
 /* Distinct PGA navigation, dual flow channels, and primary evidence. */
 #pgaTabs {
   gap: clamp(14px,2.7vw,48px); width:100%; height:54px; margin:5px 0 24px;

@@ -202,6 +202,16 @@ const prior=arrowNodes.map(n=>n.attrs.transform);
 assert.equal(frames.size,1,"Only one frame loop for the entire map");
 runFrame(1000);runFrame(1060);
 assert.ok(arrowNodes.every((n,i)=>n.attrs.transform!==prior[i]),"Every arrow moves along its path");
+// The actual displacement after 60 ms follows the new 55-unit/s paced speed.
+for(const r of drawnRoutes){
+ const train=arrowNodes.filter(a=>a.route===r.d), reference=referenceCurve(r.d);
+ const phase=.06/Math.max(1.2,reference.length/55);
+ for(let j=0;j<train.length;j++){
+  const [x,y]=train[j].attrs.transform.match(/-?[\d.]+/g).map(Number);
+  const ref=reference.at(((j+.5)/train.length+phase)%1);
+  assert.ok(Math.hypot(x-ref.x,y-ref.y)<.1,"Motion runs at the slower 55-unit/s speed");
+ }
+}
 assert.equal(frames.size,1);
 assert.ok(arrowFills.includes("var(--flow-chevron-in)")&&arrowFills.includes("var(--flow-chevron-out)"));
 assert.equal(element("#flowLegendBoth").hidden,false);
@@ -245,6 +255,29 @@ console.log("Flow province membership, direction arrows, even spacing on every r
 
 // Exercise the actual route function in isolation, with the existing map rendering stubbed.
 const app=fs.readFileSync(path.join(__dirname,"../site/app.js"),"utf8");
+// Theme choices are explicit, mutually exclusive, persisted, and accessible.
+const themeSource=app.slice(app.indexOf("  function setTheme(theme) {"),app.indexOf("  const cityOptions"));
+assert.match(raw,/id="themePicker"[^>]*role="group"[^>]*aria-label="Renk teması"/);
+for(const mode of ["light","dark"]){
+ const icon=mode==="light"?"sun":"moon";
+ assert.match(raw,new RegExp('data-theme-option="'+mode+'"[^>]*aria-pressed="(?:true|false)"[^>]*><svg[^>]*><use href="#'+icon+'"'));
+}
+for(const saved of [null,"light","dark"]){
+ const themeButtons=["light","dark"].map(mode=>({dataset:{themeOption:mode},attrs:{},setAttribute(k,v){this.attrs[k]=v}}));
+ const root={dataset:{}},meta={content:""};let stored=saved;
+ const themeCtx={document:{documentElement:root},localStorage:{getItem:k=>stored,setItem:(k,v)=>{stored=v}},all:()=>themeButtons,$:()=>meta};
+ vm.runInNewContext(themeSource,themeCtx);
+ const verify=mode=>{
+  assert.equal(root.dataset.theme,mode);
+  assert.deepEqual(themeButtons.map(b=>b.attrs["aria-pressed"]),[String(mode==="light"),String(mode==="dark")]);
+  assert.equal(meta.content,mode==="dark"?"#141b24":"#faf9f5");
+ };
+ verify(saved==="dark"?"dark":"light");
+ themeButtons[1].onclick();verify("dark");assert.equal(stored,"dark");
+ themeButtons[0].onclick();verify("light");assert.equal(stored,"light");
+}
+console.log("Explicit day/night choices, pressed state, saved theme and theme-color PASS (DOM stub)");
+
 const routeSrc=app.slice(app.indexOf("  function route() {"),app.indexOf('  window.addEventListener("hashchange", route);'));
 const keys=["harita","akis","karsilastir","matris","siralama","veri"];
 const nav=[...keys,"pga","pga-siralama","pga-veri","arastirma","laboratuvar"].map(k=>({hash:"#"+k,setAttribute(){},removeAttribute(){},closest(){return false}}));

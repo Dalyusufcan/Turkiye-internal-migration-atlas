@@ -52,7 +52,10 @@
   <a href="#laboratuvar">Laboratuvar</a>
  </nav>
  <div class="top-actions">
-  <button id="theme" aria-label="Koyu temaya geç" title="Koyu temaya geç"><svg><use href="#moon"/></svg></button>
+  <div id="themePicker" class="theme-picker" role="group" aria-label="Renk teması">
+   <button type="button" data-theme-option="light" aria-label="Gündüz modu" title="Gündüz modu" aria-pressed="true"><svg aria-hidden="true"><use href="#sun"/></svg></button>
+   <button type="button" data-theme-option="dark" aria-label="Gece modu" title="Gece modu" aria-pressed="false"><svg aria-hidden="true"><use href="#moon"/></svg></button>
+ </div>
   <button id="method" aria-label="Yöntem ve kaynaklar" title="Yöntem ve kaynaklar"><svg><use href="#book"/></svg><span>Yöntem</span></button>
   <button id="export" aria-label="Veri indir" class="primary" title="Veri indir"><svg><use href="#download"/></svg><span>Veri indir</span></button>
  </div>
