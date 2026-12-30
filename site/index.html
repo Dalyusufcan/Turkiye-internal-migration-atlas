@@ -59,14 +59,25 @@
 <main class="wrap">
  <noscript>Harita ve grafikler için tarayıcınızda JavaScript’i etkinleştirin.</noscript>
  <section id="arastirma" aria-label="Araştırma">
-  <div class="lead">
+  <div class="lead primary-lead">
    <div>
     <div class="eyebrow">6 Şubat depremleri ve iç göç <span>2018–2025</span></div>
-    <h1>İki yönde de <em>aynı dört il</em></h1>
-    <p>2023’te göç verme hızı en çok artan dört il, 2024–2025’te göç alma hızındaki artışta da Türkiye’de ilk dört sırayı aldı.</p>
+    <h1>Deprem tehlikesi yüksek illerde göç değişti mi?</h1>
+    <p>2023 depremlerinin ardından Türkiye genelinde, uzun dönemli sismik tehlikenin yüksek olduğu illere ve bu illerden göç hızındaki değişimler istatistiksel olarak farklı mıydı?</p>
    </div>
-   <figure class="locator"><svg viewBox="40 120 1360 650" role="img" aria-label="Türkiye içinde deprem bölgesi"></svg><figcaption>Deprem bölgesi · 11 il</figcaption></figure>
   </div>
+  <article class="panel primary-research">
+   <div class="primary-intro">
+    <div><h2 id="primaryConclusion"></h2><p class="sub">2018–2022 ortalamasına göre 2023 değişimi; il başına eşit ağırlık.</p><p>Birincil karşılaştırma: ortalama PGA değeri en yüksek 21 il ile diğer 60 il. PGA, 2023 sarsıntısı veya gerçekleşen hasar değil, uzun dönemli sismik tehlikedir.</p></div>
+    <figure class="locator"><svg viewBox="40 120 1360 650" role="img" aria-label="PGA değeri en yüksek 21 il"></svg><figcaption id="highHazardCaption"></figcaption></figure>
+   </div>
+   <div class="switcher primary-period" role="group" aria-label="PGA analizinin dönemi"><button data-hazard-period="2023" aria-pressed="true">2023</button><button data-hazard-period="2024_2025" aria-pressed="false">2024–2025</button></div>
+   <div id="hazardComparisons" class="hazard-comparisons"></div>
+   <div class="primary-continuous"><h3>PGA sürekli değişken olarak</h3><p class="sub">0,10 g daha yüksek PGA başına göç hızı değişimi (binde puan).</p><div id="hazardSlopes"></div></div>
+   <p class="note">Grup eşiği göç sonuçlarından bağımsız olarak belirlenen üst çeyrektir (21/81), resmî tehlike sınıfı değildir. Grup farkı için 26 İBBS-2 bölgesinde CR2 standart hatası ve Satterthwaite t yaklaşımı; eğimler için mevcut kümelenmiş doğrusal model kullanıldı. Her analiz ailesinde dört test için Holm düzeltmesi uygulandı. %95 güven aralıkları noktasaldır. Anlamlı ilişki bulunmaması, etkinin kesinlikle olmadığı anlamına gelmez; karşılaştırmalar nedensellik kurmaz.</p>
+   <a href="#pga" class="link">PGA haritasını incele <svg><use href="#right"/></svg></a>
+  </article>
+  <div class="story-title secondary-research"><div class="eyebrow">İkinci araştırma sorusu</div><h2>Doğrudan etkilenen 11 ilde ne değişti?</h2><p>2023’te göç verme hızı en çok artan dört il, 2024–2025’te göç alma hızındaki artışta da Türkiye’de ilk dört sırayı aldı. Bu dört il, deprem bölgesindeki 11 il arasında yer alıyor.</p></div>
   <div class="plates">
    <figure class="plate away">
     <div class="plate-title"><span><svg><use href="#out"/></svg></span><h2>Göç verme hızı</h2><b>2023</b></div>
@@ -109,17 +120,23 @@
   <a href="#siralama"><svg><use href="#bars"/></svg>Sıralama</a>
   <a href="#veri"><svg><use href="#table"/></svg>Veri tablosu</a>
  </nav>
+ <nav id="pgaTabs" hidden aria-label="PGA görünümleri">
+  <a href="#pga"><svg><use href="#map"/></svg>PGA haritası</a>
+  <a href="#pga-siralama"><svg><use href="#bars"/></svg>PGA sıralaması</a>
+  <a href="#pga-veri"><svg><use href="#table"/></svg>PGA veri tablosu</a>
+ </nav>
  <section id="akis" hidden>
-  <div class="page-head"><div><h1>İller arası göç akışları</h1><p>Haritada bir il seç. En büyük sekiz akışı ve iki yönün yıllık sayılarını incele.</p></div>
+  <div class="page-head"><div><h1>İller arası göç akışları</h1><p>Haritada bir il seç. En büyük üç gelen ve üç giden akışı birlikte incele; tek yönü seçerek ilk sekizi gör.</p></div>
    <div class="filters"><select id="flowCity" aria-label="Akışların merkez ili"></select><select id="flowYear" aria-label="Akış yılı"></select>
-   <div class="switcher"><button data-way="out">Gidenler</button><button data-way="in">Gelenler</button></div></div>
+   <div class="switcher" role="group" aria-label="Göç akışı yönü"><button data-way="both" aria-pressed="true">Çift yönlü</button><button data-way="out" aria-pressed="false">Gidenler</button><button data-way="in" aria-pressed="false">Gelenler</button></div></div>
   </div>
   <div class="panel flowlayout">
    <div class="flowmain">
     <div class="row"><h2 id="flowHeading"></h2><span id="flowTotal"></span></div>
-    <svg id="flowMap" viewBox="40 80 1360 685" role="group" aria-label="Seçilen ilin en büyük sekiz göç akışı"></svg>
+    <svg id="flowMap" viewBox="40 80 1360 685" role="group" aria-label="Seçilen ilin en büyük üç gelen ve üç giden göç akışı"></svg>
     <div id="flowCaption" aria-live="polite"></div>
-    <p class="note">Kalın çizgiler daha fazla kişiyi gösterir. Bir bağlantıyı seçerek iki il arasındaki akışı incele. Çizgiler izlenen seyahat rotasını göstermez.</p>
+    <div class="flow-legend"><span style="color:var(--green)">● Gelen</span><span style="color:var(--red)">● Giden</span><label class="toggle"><input type="checkbox" id="flowMotion" checked><span></span><b>Hareket</b></label></div>
+    <p class="note">Oklar akış yönünü, kalınlık kişi sayısını gösterir. Bir bağlantıyı seçerek iki il arasındaki akışı incele. Çizgiler seyahat rotası değildir.</p>
    </div>
    <div class="flowaside"><h3 id="flowListTitle"></h3><div id="flowList"></div><p id="flowShare" class="note"></p><button id="saveRoutes" class="link"><svg><use href="#download"/></svg>80 bağlantıyı indir</button></div>
   </div>
@@ -159,7 +176,7 @@
       <button data-metric="netRate">Net göç hızı</button>
       <button data-metric="inRate">Alınan göç</button>
       <button data-metric="outRate">Verilen göç</button>
-      <button data-metric="pga"><svg><use href="#activity"/></svg>PGA</button>
+      <button data-metric="pga" hidden><svg><use href="#activity"/></svg>PGA · Deprem tehlikesi</button>
      </div>
      <div class="tools">
       <label class="toggle"><input type="checkbox" id="labels" checked><span></span><b id="labelCaption">İl adları</b></label>
@@ -264,6 +281,14 @@
    <div class="scroll"><table><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div>
   </div>
  </section>
+ <section id="pga-siralama" hidden>
+  <div class="page-head"><div><h1>İllerin PGA sıralaması</h1><p>İl ortalamasına göre 81 ilin uzun dönemli deprem tehlikesi. ESHM20 · 475 yıl · referans kaya.</p></div><select id="pgaOrder" aria-label="PGA sıralama yönü"><option value="desc">En yüksek</option><option value="asc">En düşük</option></select></div>
+  <div class="panel"><div class="row"><h2>Ortalama PGA (g)</h2><button class="link" id="pgaRankCsv"><svg><use href="#download"/></svg>CSV indir</button></div><p class="note">Bir ili seçerek PGA haritasına dön. Çubukların ölçeği 0–0,8 g aralığında sabittir.</p><div id="pgaRankRows"></div></div>
+ </section>
+ <section id="pga-veri" hidden>
+  <div class="page-head"><div><h1>PGA veri tablosu</h1><p>İl içindeki model noktalarından hesaplanan istatistikler; zamandan bağımsız ESHM20 değerleri.</p></div><label class="find"><svg><use href="#search"/></svg><input id="pgaQuery" type="search" aria-label="PGA tablosunda il ara" placeholder="İl ara"></label></div>
+  <div class="panel table-panel"><div class="row"><h2 id="pgaTableCount"></h2><button class="link" id="pgaTableCsv"><svg><use href="#download"/></svg>Tabloyu indir</button></div><div class="scroll"><table><thead id="pgaTableHead"></thead><tbody id="pgaTableBody"></tbody></table></div><p class="note">PGA değerleri g cinsindendir; standart sapma model noktalarının dağılımını gösterir, tahmin hatasını değil.</p></div>
+ </section>
 <!--LAB_SECTION-->
 </main>
 <footer class="wrap"><span>TÜİK İç Göç İstatistikleri · 2018–2025</span><span>ESHM20 · Danciu vd. (2021) · © 2020 ETH Zurich · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span><button id="sources">Yöntem ve kaynaklar</button></footer>
@@ -273,7 +298,7 @@
  <p>Her yıl başka bir ilden gelenleri (A), başka bir ile gidenleri (V) ve yıl sonu nüfusunu (P) kullanıyoruz. Net göç, gelenlerden gidenlerin çıkarılmasıyla bulunur. Pozitif değer ilin göçle nüfus kazandığını gösterir.</p>
  <p>Ortak payda P − (A − V) / 2’dir. Göç sayılarını bu paydaya bölüp 1.000 ile çarparak binde (‰) hızları hesapladık. Net göç hızı TÜİK tablosundaki değerdir. Ülke toplamı, her hareketi bir kez sayar.</p>
  <h3>İller arası akışlar</h3>
- <p>TÜİK tablosunda her yönü yalnızca bir kez sayıyoruz. Çizgiler iki il arasındaki yıllık kişi sayılarını temsil ediyor. Çizgi kalınlığı, o haritadaki en büyük akışa göre kişi sayısının kareköküyle ölçeklenir. İl içi taşınmalar kapsam dışıdır. Bu veriden aynı kişilerin izlediği yol ya da geri dönüş oranı çıkartılamaz.</p>
+ <p>TÜİK tablosunda her yönü yalnızca bir kez sayıyoruz. Çizgiler iki il arasındaki yıllık kişi sayılarını temsil ediyor. Çizgi kalınlığı, seçilen görünümdeki en büyük akışa göre kişi sayısının kareköküyle ölçeklenir; çift yön görünümünde iki yön aynı kalınlık ölçeğini kullanır. Renk tonu, her yönün en büyük akışına göre değişir. İl içi taşınmalar kapsam dışıdır. Bu veriden aynı kişilerin izlediği yol ya da geri dönüş oranı çıkartılamaz.</p>
  <h3>Deprem tehlikesi</h3>
  <p>PGA, en büyük yer ivmesidir. ESHM20, referans kayada 50 yılda %10 aşılma olasılığı olan değeri g birimiyle verir. İl ortalaması, il içinde kalan model noktalarının basit ortalamasıdır. Izgara görünümü 0,1° aralıklı özgün model değerlerini gösterir.</p>
  <p>Bu gösterge uzun dönemli tehlikeyi anlatır. 6 Şubat’taki sarsıntıyı, hasarı veya bina güvenliğini ölçmez.</p>

@@ -1,0 +1,74 @@
+/* Distinct PGA navigation, dual flow channels, and primary evidence. */
+#pgaTabs {
+  gap: clamp(14px,2.7vw,48px); width:100%; height:54px; margin:5px 0 24px;
+  overflow-x:auto; white-space:nowrap; border-bottom:1px solid var(--line);
+}
+#pgaTabs a {font-size:14px;position:relative}
+#pgaTabs a[aria-current]::after {bottom:0;height:2px}
+#pgaRankRows {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px}
+#pgaRankRows .rankrow {width:100%}
+#pgaRankRows .pga-selected, #pgaTableBody .pga-selected {background:var(--mint);border-radius:5px}
+#pgaTableBody button {padding:6px}
+#pgaRankRows .rankrow .bar {min-width:45px}
+#flowTotal {display:flex;gap:14px;flex-wrap:wrap;white-space:normal;font-size:14px}
+#flowTotal span {display:inline-flex;align-items:center;gap:5px}
+#flowTotal .incoming, .flow-group-head .incoming {color:var(--green)}
+#flowTotal .outgoing, .flow-group-head .outgoing {color:var(--red)}
+.flow-group+.flow-group {border-top:1px solid var(--line);padding-top:15px;margin-top:13px}
+.flow-group-head {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;margin:7px 0}
+.flow-group-head span {font-size:11px;color:var(--muted);white-space:nowrap}
+#flowList em small {display:block;font-size:10.5px;color:var(--muted);font-weight:500}
+#flowList button {align-items:center}
+#flowList .flow-group button {padding-block:7px}
+#flowList .flow-group button em {flex-basis:94px}
+.flow-motion {stroke-dasharray:5 21;stroke-linecap:round;opacity:.8;pointer-events:none;animation:flow-forward 1.7s linear infinite}
+@keyframes flow-forward {to {stroke-dashoffset:-26}}
+@media(prefers-reduced-motion:reduce){.flow-motion{animation:none;display:none}}
+.primary-lead h1 {font-size:clamp(36px,5vw,67px);max-width:1080px}
+.primary-research {display:grid;gap:17px}
+.primary-intro {display:flex;align-items:center;justify-content:space-between;gap:20px}
+.primary-intro h2 {font-size:clamp(20px,2.3vw,30px);line-height:1.25;letter-spacing:-.035em}
+.primary-intro p {margin-top:8px;max-width:730px;color:var(--muted)}
+.primary-intro .locator {width:clamp(145px,24vw,300px)}
+.primary-period {justify-self:start}
+.hazard-comparisons {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.hazard-result {border:1px solid var(--line);border-radius:9px;padding:15px;min-width:0}
+.hazard-result h3 {font-size:16px;margin-bottom:10px}
+.hazard-values {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:15px}
+.hazard-values div {background:var(--soft);border-radius:6px;padding:10px;display:grid;gap:4px}
+.hazard-values span,.hazard-foot,.hazard-result>.row>span {font-size:12px;color:var(--muted)}
+.hazard-values strong {font-size:25px;font-weight:720;letter-spacing:-.03em}
+.hazard-interval {display:block;width:100%;height:56px;margin:4px 0}
+.hazard-foot {display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px}
+.primary-continuous {border-top:1px solid var(--line);padding-top:15px}
+.primary-continuous h3 {margin-bottom:4px}
+.hazard-slope {display:grid;grid-template-columns:minmax(110px,1fr) minmax(135px,1.3fr) minmax(130px,1fr);align-items:center;gap:14px;margin:8px 0}
+.hazard-slope>div {display:grid;gap:3px}
+.hazard-slope span {font-size:12px;color:var(--muted)}
+.secondary-research {margin-top:40px}
+.primary-research>.note {margin-top:0}
+@media(max-width:800px){
+  #pgaTabs{height:auto;margin:8px 0 18px;gap:6px;justify-content:space-between;border:0}
+  #pgaTabs a{font-size:12px;padding:8px 6px;flex:1;justify-content:center;border-radius:6px;gap:4px}
+  #pgaTabs a svg{width:15px;height:15px}
+  #pgaTabs a[aria-current]{background:var(--mint)}
+  #pgaTabs a[aria-current]::after{display:none}
+  #pgaRankRows{grid-template-columns:minmax(0,1fr)}
+  .primary-intro{align-items:start}
+  .primary-intro .locator{width:145px}
+  .hazard-comparisons{grid-template-columns:minmax(0,1fr)}
+  .hazard-slope{gap:8px;grid-template-columns:1fr 1fr}
+  .hazard-slope>div:last-child{grid-column:1/-1;display:flex;justify-content:space-between}
+}
+@media(max-width:480px){
+  .primary-intro{display:block}
+  .primary-intro .locator{width:200px;margin:14px auto 0}
+  #flowTotal{gap:5px}
+  #flowTotal span{font-size:11px}
+  #pgaTabs a svg{display:none}
+}
+
+.paused-flow .flow-motion{animation-play-state:paused;display:none}
+.flow-legend{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:12px;font-size:12px;font-weight:600}
+.flow-legend .toggle{margin-left:auto}
+@media(prefers-reduced-motion:reduce){.flow-legend .toggle{display:none}}

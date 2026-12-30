@@ -99,3 +99,11 @@ dört Holm-düzeltilmiş sınaması değişmez. Sonuçlar nedensel değildir.
 `node tests/test_lab.cjs dist/index.html` çalıştırılabilir. JS testi bir
 DOM taklidi ile hesap/etkileşim çıktıları ve CSV'leri doğrular; gerçek
 tarayıcı görsel kabul testi yerine geçmez.
+
+## V5 önizleme: araştırma ve gezinme
+
+- Birincil soru, 2023 sonrası il göç hızındaki değişimle uzun dönemli il ortalaması PGA ilişkisidir. Mevcut sürekli-PGA regresyonları korunur. Ek keşifsel karşılaştırmada göç verisine bakmadan ortalama PGA'ya göre ilk 21 il (81 ilin üst çeyreği, yukarı yuvarlanmış) seçilir; diğer 60 il referans grubudur. Eşik eşitliğinde il kodu kullanılır. Bu analitik grup resmî risk sınıfı değildir.
+- 2018–2022 ortalamasına göre 2023 ve 2024–2025 değişimleri; il başına eşit ağırlık, 26 İBBS-2 bölgesinde CR2/Satterthwaite, dört test için Holm düzeltmesi. Noktasal %95 GA. Nedensellik varsayılmaz. Üretim: `scripts/hazard_models.py`.
+- `#pga`, `#pga-siralama`, `#pga-veri` bağımsız PGA alanıdır; seçili il ve model katmanı korunur. Göç keşfi ayrı metrik ve il bağlamına sahiptir.
+- Göç akışında ilk üç gelen ve ilk üç giden varsayılan görünüm; tek yönde ilk sekiz. Oklar yönü, ortak karekök kalınlık ölçeği kişi sayısını, yön içindeki ton ise göreli akış büyüklüğünü gösterir. Çift yön CSV'de 160 kayıt, tek yönde 80 kayıt. Hareket kapatılabilir ve azaltılmış hareket tercihi gözetilir.
+- V5 etkileşim mantığı testi: `node tests/test_v5.cjs dist/index.html`.

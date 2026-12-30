@@ -13,6 +13,7 @@ from xml.etree import ElementTree as ET
 from .build_hazard import CODES, DATA, PROCESSED, load_pga, read_csv
 from .build_flows import YEARS, load_flows
 from .lab_models import build_lab
+from .hazard_models import build_hazard_models
 from .migration_maps import geometry
 
 ROOT = DATA.parent
@@ -144,12 +145,13 @@ def payload():
     if len(grid) != 8600:
         raise ValueError("Beklenen PGA hücre sayısı 8.600.")
     return dict(years=YEARS, provinces=provinces, grid=grid, models=models, flows=load_flows(annual),
-                detail=map_detail(cells, provinces), lab=build_lab(provinces, groups))
+                detail=map_detail(cells, provinces), lab=build_lab(provinces, groups),
+                hazard=build_hazard_models(provinces, groups))
 
 
 def render():
     assets = vendor_assets(WEB / "vendor")
-    style = "\n".join((WEB / name).read_text(encoding="utf-8") for name in ("style.css", "atlas.css", "detail.css", "lab.css"))
+    style = "\n".join((WEB / name).read_text(encoding="utf-8") for name in ("style.css", "atlas.css", "detail.css", "lab.css", "v5.css"))
     for subset in ("latin", "latin-ext"):
         font = f"inter-{subset}-wght-normal.woff2"
         style = style.replace(f"@{subset}@", base64.b64encode(assets[font]).decode())

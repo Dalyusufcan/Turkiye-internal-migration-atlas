@@ -2,7 +2,7 @@
   "use strict";
   const $ = (selector) => document.querySelector(selector);
   const all = (selector) => [...document.querySelectorAll(selector)];
-  const { years, provinces, grid, models, flows, detail, lab } = JSON.parse($("#payload").textContent);
+  const { years, provinces, grid, models, flows, detail, lab, hazard } = JSON.parse($("#payload").textContent);
   const icons = (name) => '<svg aria-hidden="true"><use href="#' + name + '"/></svg>';
   const fmt = (value, digits = 0) =>
     Number(value)
@@ -42,6 +42,7 @@
     sort: "netRate",
     asc: false,
   };
+  let migrationMetric = "netRate", migrationCity = state.city, pgaCity = findCity("06"), pgaMode = false, pgaView = "mean";
   let playTimer,
     tableRows = [];
   const value = (p) => (state.metric === "pga" ? p.pga : p.years[state.year][state.metric]);
@@ -402,7 +403,11 @@
   }
   function renderMap() {
     const pga = state.metric === "pga";
-    all("[data-metric]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.metric === state.metric));
+    all("[data-metric]").forEach((b) => {
+      b.hidden = pga !== (b.dataset.metric === "pga");
+      b.setAttribute("aria-pressed", b.dataset.metric === state.metric);
+    });
+    $("#harita").setAttribute("aria-label", pga ? "PGA haritası" : "Göç haritası");
     $("#timeline").hidden = pga;
     $("#hazard").hidden = !pga;
     $("#gridMap").setAttribute("aria-pressed", state.grid);
@@ -439,7 +444,7 @@
     hideTip();
     if (state.page !== "harita") {
       state.grid = false;
-      location.hash = "harita";
+      location.hash = pgaMode ? "pga" : "harita";
       return;
     }
     if (state.focus) {
@@ -493,14 +498,8 @@
     (b) =>
       (b.onclick = () => {
         stop();
-        if (state.metric !== b.dataset.metric) {
-          if (state.metric === "pga" || b.dataset.metric === "pga") terrain.clear();
-          state.metric = b.dataset.metric;
-          if (state.metric === "pga" && !state.cityChosen) state.city = findCity("06");
-          if (location.hash === "#pga" && state.metric !== "pga") {
-            location.hash = "harita";
-            return;
-          }
+        if (!pgaMode && b.dataset.metric !== "pga") {
+          state.metric = migrationMetric = b.dataset.metric;
         }
         renderMap();
       }),
@@ -1127,6 +1126,7 @@
     renderTable();
   };
   $("#seeAll").onclick = () => {
+    if (pgaMode) { location.hash = "pga-siralama"; return; }
     state.sort = state.metric;
     state.asc = false;
     $("#query").value = "";
@@ -1319,46 +1319,78 @@
     linePlot,
     download,
   });
-  const research = createResearch({ ...shared, models, showRoutes: explorer.showRoutes });
+  const research = createResearch({ ...shared, models, hazard, showRoutes: explorer.showRoutes });
   const laboratory = createLab({ ...shared, lab, flows, download });
+  const pgaPages = ["pga", "pga-siralama", "pga-veri"];
+  const pgaColumns = [["name","İl"],["pga","Ortalama (g)"],["low","En düşük (g)"],["high","En yüksek (g)"],["sd","Std. sapma (g)"],["sites","Model noktası"]];
+  let pgaSort = "pga", pgaAsc = false, pgaRows = [];
+  function pgaRecord(p) { return {...p, sd:detail.byCode[p.id].sd}; }
+  function pgaTable() {
+    const q = normalized($("#pgaQuery").value);
+    pgaRows = provinces.filter(p=>normalized(p.name).includes(q)).map(pgaRecord).sort((a,b)=>(pgaAsc?1:-1)*(pgaSort==="name"?a.name.localeCompare(b.name,"tr"):a[pgaSort]-b[pgaSort]));
+    $("#pgaTableCount").textContent = pgaRows.length+" il";
+    $("#pgaTableCsv").disabled = !pgaRows.length;
+    $("#pgaTableHead").innerHTML = "<tr>"+pgaColumns.map(([k,label])=>`<th scope="col" ${pgaSort===k?'aria-sort="'+(pgaAsc?"ascending":"descending")+'"':""}><button data-pga-sort="${k}">${label} ${pgaSort===k?(pgaAsc?"↑":"↓"):"↕"}</button></th>`).join("")+"</tr>";
+    $("#pgaTableBody").innerHTML = pgaRows.map(p=>"<tr>"+pgaColumns.map(([k])=>k==="name"?`<td><button data-id="${p.id}" ${state.city.id===p.id?'class="pga-selected"':""}>${p.name}</button></td>`:`<td>${fmt(p[k],k==="sites"?0:3)}</td>`).join("")+"</tr>").join("")||'<tr><td colspan="6">Eşleşen il bulunamadı.</td></tr>';
+  }
+  function pgaRanking() {
+    const direction = $("#pgaOrder").value==="desc"?-1:1;
+    const ordered=provinces.slice().sort((a,b)=>direction*(a.pga-b.pga));
+    $("#pgaRankRows").innerHTML=ordered.map((p,i)=>rankRow(p,p.pga,.8,scales.pga(p.pga),fmt(p.pga,3)+" g",i)).join("");
+    all("#pgaRankRows button").forEach(b=>b.classList.toggle("pga-selected",b.dataset.id===state.city.id));
+  }
+  function pgaCsv(rows, name) {
+    const fields=[["id","İl kodu"],...pgaColumns];
+    download([fields.map(([,label])=>label),...rows.map(p=>fields.map(([k])=>String(p[k]).replace(".",",")))].map(r=>r.join(";")).join("\r\n"),name);
+  }
+  $("#pgaOrder").onchange=pgaRanking;
+  $("#pgaQuery").oninput=pgaTable;
+  $("#pgaTableHead").onclick=e=>{
+    const b=e.target.closest("[data-pga-sort]"); if(!b)return;
+    const k=b.dataset.pgaSort; pgaAsc=pgaSort===k?!pgaAsc:k==="name"; pgaSort=k; pgaTable();
+    $("#pgaTableHead [aria-sort] button").focus({preventScroll:true});
+  };
+  $("#pgaTableCsv").onclick=()=>pgaCsv(pgaRows,"pga-il-istatistikleri");
+  $("#pgaRankCsv").onclick=()=>pgaCsv(provinces.map(pgaRecord).sort((a,b)=>($("#pgaOrder").value==="desc"?-1:1)*(a.pga-b.pga)),"pga-il-siralamasi");
   function route() {
-    const pgaLink = location.hash === "#pga";
-    const hash = pgaLink ? "harita" : location.hash.slice(1);
+    const raw = location.hash.slice(1), nextPga = pgaPages.includes(raw);
+    const hash = raw === "pga" ? "harita" : raw;
+    if (pgaMode && state.page === "harita") pgaView = state.smooth ? "smooth" : state.grid ? "grid" : "mean";
     if (state.focus || state.smooth || state.grid) terrain.clear();
-    if (pgaLink) {
-      state.metric = "pga";
-      if (!state.cityChosen) state.city = findCity("06");
-    } else if (hash === "harita" && state.metric === "pga" && state.page === "harita")
-      state.metric = "netRate";
-    const pages = all("#tabs a").map((a) => a.hash.slice(1));
-    const labPage = hash === "laboratuvar";
-    const article = !pages.includes(hash) && !labPage;
-    state.page = article ? "arastirma" : hash;
-    all("main>section").forEach((s) => (s.hidden = !(s.id === state.page || (article && s.id === "deprem"))));
-    $("#tabs").hidden = article || labPage;
-    all("nav a").forEach((a) => {
-      const key = a.closest("#mainNav") && !article && !labPage ? (pgaLink ? "pga" : "harita") : state.page;
-      if (a.hash === "#" + key) a.setAttribute("aria-current", "page");
-      else a.removeAttribute("aria-current");
+    if (nextPga !== pgaMode) {
+      if (nextPga) {
+        migrationCity=state.city; migrationMetric=state.metric;
+        state.city=pgaCity; state.metric="pga";
+      } else {
+        pgaCity=state.city; state.city=migrationCity; state.metric=migrationMetric;
+      }
+      pgaMode=nextPga;
+    }
+    const pages=all("#tabs a").map(a=>a.hash.slice(1));
+    const labPage=hash==="laboratuvar", article=!nextPga&&!pages.includes(hash)&&!labPage;
+    state.page=article?"arastirma":hash;
+    all("main>section").forEach(s=>s.hidden=!(s.id===state.page||(article&&s.id==="deprem")));
+    $("#tabs").hidden=article||labPage||nextPga;
+    $("#pgaTabs").hidden=!nextPga;
+    all("nav a").forEach(a=>{
+      const key=a.closest("#mainNav")?(nextPga?"pga":article?"arastirma":labPage?"laboratuvar":"harita"):nextPga?raw:state.page;
+      if(a.hash==="#"+key)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
     });
     explorer.stopRace();
-    explorer.render(state.page);
-    if ($("#atlas").classList.contains("expanded")) expand();
-    stop();
-    tip.hidden = true;
-    $("#filterYear").value = state.year;
-    if (state.page === "harita") {
+    if(!nextPga)explorer.render(state.page);
+    if($("#atlas").classList.contains("expanded"))expand();
+    stop();tip.hidden=true;
+    $("#filterYear").value=state.year;
+    if(state.page==="harita"){
       resizeMap(true);
-      renderMap();
+      if(nextPga && pgaView !== "mean") terrain.change(pgaView); else renderMap();
     }
-    if (state.page === "veri") renderTable();
-    if (labPage) laboratory.render();
-    if (article) {
-      research.drawStory();
-      renderAnalysis();
-    }
-    if (hash === "deprem") $("#deprem").scrollIntoView();
-    else window.scrollTo(0, 0);
+    if(state.page==="veri")renderTable();
+    if(state.page==="pga-siralama")pgaRanking();
+    if(state.page==="pga-veri")pgaTable();
+    if(labPage)laboratory.render();
+    if(article){research.drawStory();renderAnalysis();}
+    if(hash==="deprem")$("#deprem").scrollIntoView();else window.scrollTo(0,0);
   }
   window.addEventListener("hashchange", route);
   // A click on the current tab must also return to the top of the page.

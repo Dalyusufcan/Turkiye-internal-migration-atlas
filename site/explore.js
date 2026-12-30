@@ -32,8 +32,8 @@ function createExplore({
   const city = options("#flowCity", cityList, "31"),
     fy = options("#flowYear", yearOptions, 5);
   const other = $("#otherCity");
-  let way = "out",
-    routes = [];
+  let way = "both",
+    routes = [], selectedWay = "out", active = false;
   const anchor = (p) => p.anchor || [p.x, p.y];
   const count = (i, a, b) => flows[i][Number(a.id) - 1][Number(b.id) - 1];
   function national(el) {
@@ -69,104 +69,87 @@ function createExplore({
       .join("");
     linePlot("#routeChart", series, false, +fy.value);
   }
-  function highlightRoute(p) {
-    other.value = p.id;
-    const { from, to, n } = routes.find((r) => r.p === p);
+  function highlightRoute(r, emphasize = true) {
+    if (!r) return;
+    other.value = r.p.id;
+    selectedWay = r.dir;
+    active = emphasize;
     const i = +fy.value;
     $("#flowCaption").innerHTML =
-      `<strong>${from.name} → ${to.name}</strong><b>${fmt(n)} kişi</b><span>Ters yönde ${fmt(count(i, to, from))} kişi</span>`;
-    all("#flowList button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.to === p.id));
+      `<strong>${r.from.name} → ${r.to.name}</strong><b>${fmt(r.n)} kişi</b><span>Ters yönde ${fmt(count(i, r.to, r.from))} kişi</span>`;
+    all("#flowList button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.to === r.p.id && b.dataset.dir === r.dir));
     d3.selectAll("#flowMap .route")
-      .classed("highlight", (r) => r.p === p)
-      .classed("muted", (r) => r.p !== p)
-      .filter((r) => r.p === p)
-      .raise();
+      .classed("highlight", (d) => emphasize && d.p === r.p && d.dir === r.dir)
+      .classed("muted", (d) => emphasize && d.p !== r.p);
     drawRouteChart();
   }
   function drawFlows(keep = false) {
-    const p = findCity(city.value),
-      out = way === "out",
-      i = +fy.value;
-    const previous = other.value;
+    const p = findCity(city.value), i = +fy.value, previous = other.value;
+    const dirs = way === "both" ? ["in", "out"] : [way];
+    if (!keep) active = false;
     all("[data-way]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.way === way));
-    routes = provinces
-      .filter((q) => q !== p)
-      .map((q) => {
-        const [from, to] = out ? [p, q] : [q, p];
-        return { p: q, from, to, n: count(i, from, to) };
-      })
-      .sort((a, b) => b.n - a.n);
-    const total = d3.sum(routes, (d) => d.n),
-      best = routes.slice(0, 8),
-      share = (d3.sum(best, (d) => d.n) / total) * 100;
-    const selected = (keep && previous !== p.id && findCity(previous)) || best[0].p;
-    other.innerHTML = cityOptions(provinces.filter((q) => q !== p));
-    $("#flowHeading").textContent = p.name + " · " + years[i] + (out ? " · Verilen göç" : " · Alınan göç");
-    $("#flowTotal").textContent = fmt(total) + " kişi";
-    $("#flowListTitle").textContent = out ? "En çok göç verilen 8 il" : "En çok göç alınan 8 il";
-    $("#flowShare").textContent =
-      `İlk sekiz ilin toplam akıştaki payı %${fmt(share, 1)}. Kalınlık ölçeği seçime göre değişir.`;
-    const paint = out ? "var(--coral)" : "var(--teal)";
-    const host = $("#flowMap");
-    const shapes = national(host)
-      .attr("fill", (q) => (q === p ? paint : "var(--land)"))
-      .on("click", (_, q) => {
-        if (q !== p) {
-          city.value = q.id;
-          drawFlows();
-        }
+    const groups = dirs.map((dir) => {
+      const ranked = provinces.filter((q) => q !== p).map((q) => {
+        const [from, to] = dir === "out" ? [p, q] : [q, p];
+        return {p:q, from, to, n:count(i, from, to), dir};
+      }).sort((a,b) => b.n-a.n || a.p.id.localeCompare(b.p.id));
+      const total = d3.sum(ranked, (r) => r.n);
+      ranked.forEach((r,j) => {
+        r.rank = j+1;
+        r.share = total ? r.n/total : 0;
+        // Within-direction share, normalized to the leading connection.
+        const ratio = ranked[0].n ? r.n/ranked[0].n : 0;
+        r.paint = d3.interpolateRgb(dir === "out" ? "#e8a084" : "#81b9d4",
+          dir === "out" ? "#bc401c" : "#145b92")(Math.sqrt(ratio));
       });
+      return {dir, ranked, total, best:ranked.slice(0, way === "both" ? 3 : 8)};
+    });
+    routes = groups.flatMap((g) => g.ranked);
+    const best = groups.flatMap((g) => g.best);
+    const selected = (keep && routes.find((r) => r.p.id === previous && r.dir === selectedWay))
+      || (keep && routes.find((r) => r.p.id === previous)) || best[0];
+    other.innerHTML = cityOptions(provinces.filter((q) => q !== p));
+    $("#flowHeading").textContent = p.name+" · "+years[i]+(way === "both" ? " · İki yön" : way === "out" ? " · Verilen göç" : " · Alınan göç");
+    $("#flowTotal").innerHTML = groups.map((g) => `<span class="${g.dir === "in" ? "incoming" : "outgoing"}">${g.dir === "in" ? "Gelen" : "Giden"} <b>${fmt(g.total)}</b></span>`).join("");
+    $("#flowListTitle").textContent = way === "both" ? "En büyük akışlar" : way === "out" ? "En çok göç verilen 8 il" : "En çok göç alınan 8 il";
+    $("#flowShare").textContent = "Pay, ilgili yöndeki toplam göçe göre hesaplanır. Kalınlık iki yön arasında ortak; ton, yönün en büyük akışına göre değişir.";
+    $("#saveRoutes").innerHTML = icons("download") + (way === "both" ? "160 bağlantıyı indir" : "80 bağlantıyı indir");
+    const host = $("#flowMap");
+    host.setAttribute("aria-label", way === "both" ? "En çok alınan ve verilen üç göç akışı" : "En büyük sekiz göç akışı");
+    const shapes = national(host).attr("fill", (q) => q === p ? "var(--ink)" : "var(--land)").on("click", (_,q) => {
+      if (q !== p) { city.value=q.id; drawFlows(); }
+    });
     shapes.append("title").text((q) => q.name);
-    const map = d3.select(host).attr("viewBox", "40 44 1360 720");
-    const large = host.clientWidth < 590;
-    const size = large ? 22 : 15;
-    const lineWidth = d3.scaleSqrt([0, best[0].n], [1, large ? 14 : 10]);
-    const extra = routes.find((r) => r.p === selected);
-    const drawn = best.includes(extra) ? best : [...best, extra];
-    const routeData = drawn.map((r) => {
-      const [x, y] = anchor(r.from),
-        [a, b] = anchor(r.to);
-      const lift = Math.min(240, Math.hypot(a - x, b - y) * 0.36);
-      const cx = (a + x) / 2 + (b - y) * 0.08,
-        cy = Math.max(22, (y + b) / 2 - lift);
-      return { ...r, d: `M${x} ${y} Q${cx} ${cy} ${a} ${b}` };
+    const map = d3.select(host).attr("viewBox","40 44 1360 720");
+    const large = host.clientWidth < 590, size = large ? 22 : 15;
+    const lineWidth = d3.scaleSqrt([0, d3.max(best,(r)=>r.n)||1],[1.5, large?13:10]);
+    const drawn = !best.includes(selected) && (way !== "both" || active) ? [...best, selected] : best;
+    const routeData = drawn.map((r)=>{
+      const [x,y]=anchor(r.from), [a,b]=anchor(r.to);
+      const length=Math.hypot(a-x,b-y)||1, lift=Math.min(195,length*.29);
+      // Reversing direction reverses the normal, so reciprocal flows stay separate.
+      const cx=Math.max(52,Math.min(1388,(a+x)/2-(b-y)/length*lift)),
+        cy=Math.max(56,Math.min(752,(b+y)/2+(a-x)/length*lift));
+      return {...r,d:`M${x} ${y} Q${cx} ${cy} ${a} ${b}`};
     });
-    const arcs = map
-      .append("g")
-      .selectAll("g.route")
-      .data(routeData)
-      .join("g")
-      .attr("class", "route")
-      .on("click", (_, r) => highlightRoute(r.p));
-    arcs
-      .append("path")
-      .attr("d", (r) => r.d)
-      .attr("fill", "none")
-      .attr("stroke", "transparent")
-      .attr("stroke-width", large ? 24 : 16);
-    arcs
-      .append("path")
-      .attr("d", (r) => r.d)
-      .attr("fill", "none")
-      .attr("stroke", paint)
-      .attr("stroke-width", (r) => lineWidth(r.n));
-    arcs.each(function (r) {
-      const path = this.querySelector("path"),
-        at = path.getTotalLength() * 0.57;
-      const a = path.getPointAtLength(at),
-        b = path.getPointAtLength(at + 1),
-        angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
-      d3.select(this)
-        .append("path")
-        .attr("d", "M-10 -10 L3 0 L-10 10")
-        .attr("transform", `translate(${a.x} ${a.y})rotate(${angle})scale(${large ? 1.6 : 1})`)
-        .attr("fill", "none")
-        .attr("stroke", paint)
-        .attr("stroke-width", 5)
-        .attr("stroke-linejoin", "round");
+    const arcs=map.append("g").selectAll("g.route").data(routeData).join("g")
+      .attr("class","route").on("click",(_,r)=>highlightRoute(r));
+    arcs.append("path").attr("d",r=>r.d).attr("fill","none").attr("stroke","transparent")
+      .attr("stroke-width",large?30:20);
+    arcs.append("path").attr("d",r=>r.d).attr("fill","none").attr("stroke",r=>r.paint)
+      .attr("stroke-linecap","round").attr("stroke-width",r=>lineWidth(r.n));
+    arcs.append("path").attr("class","flow-motion").attr("d",r=>r.d).attr("fill","none")
+      .attr("stroke","white").attr("stroke-width",r=>Math.max(1.4,lineWidth(r.n)*.36));
+    arcs.each(function(r){
+      const path=this.querySelector("path"), at=path.getTotalLength()*.58;
+      const a=path.getPointAtLength(at), b=path.getPointAtLength(at+1);
+      const angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+      d3.select(this).append("path").attr("d","M-10 -7 L3 0 L-10 7")
+        .attr("transform",`translate(${a.x} ${a.y})rotate(${angle})scale(${large?1.6:1})`)
+        .attr("fill","none").attr("stroke",r.paint).attr("stroke-width",4).attr("stroke-linejoin","round");
     });
-    arcs.append("title").text((r) => r.from.name + " → " + r.to.name + " · " + fmt(r.n) + " kişi");
-    const [x, y] = anchor(p);
+    arcs.append("title").text(r=>`${r.from.name} → ${r.to.name} · ${fmt(r.n)} kişi · %${fmt(r.share*100,1)}`);
+    const [x,y]=anchor(p);
     // Place the origin first. Reserve space for all endpoint markers before naming other provinces.
     const taken = [];
     function badge(q, label, center) {
@@ -210,7 +193,7 @@ function createExplore({
         .append("g")
         .attr("class", "map-tag")
         .on("click", () => {
-          if (!center) highlightRoute(q);
+          if (!center) highlightRoute(drawn.find((r) => r.p === q));
         });
       g.append("path")
         .attr("d", `M${a} ${b}L${box.x + w / 2} ${box.y + h / 2}`)
@@ -236,58 +219,38 @@ function createExplore({
         .attr("paint-order", "stroke")
         .text(label);
     }
-    badge(p, p.name, true);
-    drawn.forEach((r, j) => {
-      if (!large || j < 3 || r.p === selected) badge(r.p, r.p.name, false);
+
+    badge(p,p.name,true);
+    const endpoints = [...new Set(drawn.map((r)=>r.p))];
+    endpoints.forEach(q=>badge(q,q.name,false));
+    const markers=map.selectAll("g.endpoint").data(endpoints).join("g").attr("class","endpoint")
+      .attr("transform",q=>"translate("+anchor(q)+")");
+    markers.each(function(q){
+      const group=drawn.filter(r=>r.p===q), root=d3.select(this);
+      group.forEach((r,j)=>{
+        const dx=group.length===2?(j===0?-size*.78:size*.78):0;
+        const g=root.append("g").attr("transform",`translate(${dx},0)`).on("click",()=>highlightRoute(r));
+        g.append("circle").attr("r",group.length===2?size*.77:size).attr("fill","var(--surface)")
+          .attr("stroke",r.paint).attr("stroke-width",3);
+        g.append("text").attr("text-anchor","middle").attr("y",size*.36).attr("font-size",size*(group.length===2?.85:1.12))
+          .attr("font-weight",700).attr("fill","var(--ink)").text(r.rank<= (way==="both"?3:8)?r.rank:"·");
+      });
     });
-    const markers = map
-      .selectAll("g.endpoint")
-      .data(drawn)
-      .join("g")
-      .attr("class", "endpoint")
-      .attr("transform", (d) => "translate(" + anchor(d.p) + ")")
-      .on("click", (_, r) => highlightRoute(r.p));
-    markers
-      .append("circle")
-      .attr("r", size)
-      .attr("fill", "var(--surface)")
-      .attr("stroke", paint)
-      .attr("stroke-width", 3);
-    markers
-      .append("text")
-      .attr("text-anchor", "middle")
-      .attr("y", size * 0.4)
-      .attr("font-size", size * 1.12)
-      .attr("font-weight", 700)
-      .attr("fill", "var(--ink)")
-      .text((_, i) => (i < 8 ? i + 1 : "·"));
-    map
-      .append("circle")
-      .attr("cx", x)
-      .attr("cy", y)
-      .attr("r", size * 0.8)
-      .attr("fill", "var(--ink)")
-      .attr("stroke", "var(--surface)")
-      .attr("stroke-width", 4);
-    $("#flowList").innerHTML = best
-      .map(
-        (r, j) =>
-          `<button data-to="${r.p.id}"><i>${j + 1}</i><em>${r.p.name}</em><span><u style="background:${paint};width:${(r.n / best[0].n) * 100}%"></u></span><b>${fmt(r.n)}</b></button>`,
-      )
-      .join("");
-    all("[data-to]").forEach(
-      (b) =>
-        (b.onclick = () => {
-          other.value = b.dataset.to;
-          drawFlows(true);
-          $("#flowList [aria-pressed=true]").focus({ preventScroll: true });
-        }),
-    );
-    highlightRoute(selected);
+    map.append("circle").attr("cx",x).attr("cy",y).attr("r",size*.8).attr("fill","var(--ink)")
+      .attr("stroke","var(--surface)").attr("stroke-width",4);
+    $("#flowList").innerHTML=groups.map(g=>{
+      const share=d3.sum(g.best,r=>r.share)*100;
+      return `<div class="flow-group"><div class="flow-group-head"><strong class="${g.dir==="in"?"incoming":"outgoing"}">${g.dir==="in"?"Alınan göç":"Verilen göç"}</strong><span>Toplam pay %${fmt(share,1)}</span></div>`
+        +g.best.map(r=>`<button data-to="${r.p.id}" data-dir="${r.dir}"><i>${r.rank}</i><em>${r.p.name}<small>%${fmt(r.share*100,1)}</small></em><span><u style="background:${r.paint};width:${r.n/(g.best[0].n||1)*100}%"></u></span><b>${fmt(r.n)}</b></button>`).join("")+"</div>";
+    }).join("");
+    all("#flowList [data-to]").forEach(b=>b.onclick=()=>{
+      highlightRoute(routes.find(r=>r.p.id===b.dataset.to&&r.dir===b.dataset.dir));
+    });
+    highlightRoute(selected, active);
   }
   city.onchange = () => drawFlows();
   fy.onchange = () => drawFlows(true);
-  other.onchange = () => drawFlows(true);
+  other.onchange = () => { active = true; drawFlows(true); };
   all("[data-way]").forEach(
     (b) =>
       (b.onclick = () => {
@@ -312,6 +275,7 @@ function createExplore({
     );
   }
   $("#saveRoutes").onclick = () => flowCsv(false);
+  $("#flowMotion").onchange = (e) => $("#flowMap").classList.toggle("paused-flow",!e.target.checked);
   let currentWidth = 0;
   new ResizeObserver(() => {
     const w = $("#flowMap").clientWidth;
@@ -596,7 +560,7 @@ function createExplore({
     showRoutes(id) {
       city.value = id;
       fy.value = 5;
-      way = "out";
+      way = "both";
       other.value = "";
     },
     render(page) {
