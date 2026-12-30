@@ -1,8 +1,11 @@
-# Etkileşimli atlas
+# Etkileşimli atlas: kullanım ve üretim
 
-Depo kökünde Python 3.11 veya daha yeni bir sürümle çalıştırın. Site üretimi standart kütüphaneyi kullanır.
+[Canlı atlas](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/) · [Proje özeti ve araştırma bulguları](../README.md)
+
+Depo kökünde Python 3.11 veya daha yeni bir sürümle çalıştırın. Derleme, istatistiksel modeller için NumPy ve SciPy dahil sabitlenmiş Python bağımlılıklarını gerektirir.
 
 ```bash
+python -m pip install -r requirements.txt
 python -m unittest discover -s tests -p test_site.py
 python -m scripts.build_site
 ```
@@ -11,15 +14,28 @@ python -m scripts.build_site
 
 ## Araştırma
 
-Açılıştaki iki haritada aynı ili seçerek 2023’te göç verme ve 2024–2025’te göç alma hızının 2018–2022 il ortalamasına göre ne kadar değiştiğini görebilirsiniz. Sıralama 81 ilin her biri için hesaplanır. Haritalar 11 ili gösterir. 2024–2025 değerleri iki yılın hızlarının aritmetik ortalamasıdır. Farklar binde puandır.
+Açılış sayfasındaki birincil soru, 2023 depremlerinden sonra uzun dönemli PGA değeri yüksek illerin göç hızlarındaki değişimin diğer illerden farklılaşıp farklılaşmadığıdır. Alınan ve verilen göç için 2023 veya 2024–2025 dönemini seçin. Değişimler her ilin 2018–2022 hız ortalamasına göre hesaplanır; birim binde puandır. Haritada seçili PGA grubunun kapsamı, grup karşılaştırmalarında fark, noktasal %95 güven aralığı ve Holm-düzeltilmiş p değerleri gösterilir.
 
-Kaydırarak veya dönem düğmelerini kullanarak yıllık eğilimleri inceleyin. İstatistiksel analizde yön ve dönem seçimleri, il haritası, kutu grafiği ve saçılım grafiğine birlikte uygulanır. İlleri harita, liste, açılır menü veya grafik noktaları üzerinden seçebilirsiniz. Grafiklerdeki regresyon çizgileri ve güven aralıkları [analiz sonuçlarından](../data/analysis/) gelir.
+### Alternatif PGA grupları
+
+- Ortalama PGA ≥ 0,20 g: 50 il / 31 il (birincil gösterim).
+- PGA sıralamasının üst üçte biri: 27 il / 54 il.
+- PGA sıralamasının üst çeyreği: 21 il / 60 il.
+
+Duyarlılık kartlarında üç grup tanımı ortak ölçekte karşılaştırılır; sıralama eşitliğinde il kodu kullanılır. İller eşit ağırlıklıdır. Grup modellerinde 26 İBBS-2 bölgesinde CR2/Satterthwaite kullanılır, her grup için dört ve tüm gruplar için toplam 12 test ayrı Holm aileleri olarak raporlanır. Sürekli PGA regresyonunun dört testlik düzeltmesi ayrı tutulur. Eşikler keşifseldir, resmî deprem risk sınıfları veya ön-kayıtlı sınamalar değildir. Sonuçlar nedensel değildir. Üretim: [hazard_models.py](../scripts/hazard_models.py).
+
+### İstanbul vaka analizi
+
+İstanbul'un il ortalaması PGA değeri, 81 il içindeki PGA sırası ve 2018–2025 yıllık göç hızları diğer 80 ilin eşit ağırlıklı ortalamasıyla karşılaştırılır. 2018–2022, 2023 ve 2024–2025 dönemlerinin yıllık ortalama hız ve sayıları ayrı tutulur. Gelen ve giden akışların karşı ilinin PGA ≥ 0,20 g olma payı dönem toplamlarından, en büyük üç bağlantı kişi/yıl olarak hesaplanır. Tek il üzerinden anlamlılık veya nedensellik iddiası kurulmaz. Üretim: [istanbul_case.py](../scripts/istanbul_case.py).
+
+### Doğrudan etkilenen 11 il
+
+İkinci araştırma sorusunun iki haritasında 2023'te verilen göç ve 2024–2025'te alınan göç hızlarının 2018–2022 il ortalamasına göre değişimi gösterilir. Sıralama 81 ilin her biri için hesaplanır; iki haritada 11 il vurgulanır. Kaydırarak veya dönem düğmelerini kullanarak yıllık eğilimleri inceleyin. İstatistiksel analizde yön ve dönem seçimleri, il haritası, kutu grafiği ve saçılım grafiğine birlikte uygulanır. İlleri harita, liste, açılır menü veya grafik noktaları üzerinden seçebilirsiniz. Regresyonlar ve güven aralıkları [analiz sonuçlarından](../data/analysis/) gelir.
 
 ## Keşfet
 
 - **Harita.** Yıl ve il seçimi, yılları sırayla oynatma, göç hızları, il sıralamaları ve kişi sayıları. Sabit renk ölçekleri yıllar arası karşılaştırmayı kolaylaştırır. Haritaya dokunarak veya il adını arayarak seçim yapılır. Dar ekranlarda etiketler çakıştığında daha az il gösterilir. Yakınlaştırmak için harita düğmeleri kullanılabilir.
-- **PGA haritası** üzerinden il ortalaması, model ızgarası ve sürekli yüzey görünümleri arasında geçiş yapılabilir.
-- **Göç akışları.** Seçilen il ve yıl için en büyük sekiz il bağlantısı ve toplam içindeki payları gösterilir. Listede veya grafiğin üstündeki menüde karşı ili seçerek iki yönün yıllık sayılarını inceleyin. İlk sekizden farklı bir il seçilirse o bağlantı da çizilir. Her haritada çizgi kalınlıkları seçili akışların en büyük değerine göre karekök ölçeğinde hesaplanır. Çizgi, kentler arası yol güzergâhını belirtmez. Seçili yönün 80 bağlantısı veya tüm 51.840 yönlü kayıt CSV olarak indirilebilir.
+- **Göç akışları.** Seçilen il ve yıl için varsayılan çift yönlü görünümde en büyük üç gelen ve üç giden akış gösterilir; Gelenler/Gidenler seçenekleri ilgili yöndeki ilk sekizi açar. **Tüm iller** seçeneği seçili yöndeki bütün pozitif bağlantıları (en çok 80; çift yönlü en çok 160) çizer. Sıralama, il renkleri ve uç nokta etiketleri yalnızca öne çıkan bağlantıları vurgular. Aynı il iki sıralamadaysa çift renkli desen kullanılır; bu desen bir oran değildir. Oklar yönü, ortak karekök kalınlık ölçeği kişi sayısını ve yön içindeki ton göreli büyüklüğü gösterir. Her bağlantıda eşit aralıklı hareketli oklar bulunur; yoğun görünümde aralıklar daha geniştir. Hareket kapatılabilir ve cihazın azaltılmış hareket tercihi gözetilir. Haritadan bir bağlantıyı seçerek iki yönün yıllık sayılarını inceleyin; karşı il menüsü haritadaki sıralamayı değiştirmeden bütün 80 ili karşılaştırır. Yıl değiştiğinde görünüm dışı kalan eski bağlantı çizilmez. Çizgiler seyahat güzergâhı değildir. CSV dışa aktarımı sıfırları da korur: tek yön 80, çift yön 160 veya üst menüde tüm 51.840 yönlü kayıt.
 - **Karşılaştır.** İki yıl aynı renk ölçeğinde haritalanır. İki ilin sekiz yıllık serisi ve seçili yıllar arasındaki değişimi birlikte gösterilir.
 - **Isı haritası.** 81 il ve sekiz yıl tek tabloda gösterilir. Yıl başlıklarıyla sıralama yapabilirsiniz. Küçük ekranlarda tüm yılları görebilmeniz için hücre değerleri başlangıçta gizlenir. Hücreye dokunun veya “Değerleri yaz” seçeneğini açın.
 - **Sıralama.** Hız, sıralama yönü ve yıl seçilebilir. Animasyon kullanıcı başlattığında oynar. Çubuk ölçeği oynatma boyunca sabittir.
@@ -27,7 +43,7 @@ Kaydırarak veya dönem düğmelerini kullanarak yıllık eğilimleri inceleyin.
 
 ## PGA haritası
 
-Üst menüden **PGA haritası** seçeneğini açın. Doğrudan erişim için dosya adresinin sonuna `#pga` ekleyebilirsiniz. Önceden seçtiğiniz il yoksa Ankara ile başlarsınız. Harita beyazdan koyu kırmızıya aynı 0–0,8 g ölçeğini kullanır. Yıl, nüfus ve yerleşim katmanı renkleri belirlemez.
+Üst menüden **PGA haritası** seçeneğini açın. Doğrudan erişim için dosya adresinin sonuna `#pga` ekleyebilirsiniz. PGA alanı kendi il ve harita katmanı seçimini korur. PGA sıralaması ve veri tablosu ayrı alt sekmelerdir (`#pga-siralama`, `#pga-veri`). Sıralamadan il seçildiğinde PGA haritasına dönülür; göç göstergelerine geçilmez. Harita beyazdan koyu kırmızıya aynı 0–0,8 g ölçeğini kullanır. Yıl, nüfus ve yerleşim katmanı renkleri belirlemez.
 
 - **İl ortalaması** görünümünde il içindeki özgün model noktaları eşit ağırlık taşır. İl özetinde en düşük ve en yüksek değer, nokta sayısı ve N paydalı standart sapma yer alır. Dağılım grafiğinde her çubuk 0,02 g genişliğinde bir aralığa düşen nokta sayısını gösterir. En yüksek çubuk grafiğin yüksekliğini belirler. Kesikli çizgi ortalamayı, koyu işaret seçilen konumu gösterir.
 - **Model ızgarası** görünümünde hücreye dokunarak merkezinin özgün değerini ve koordinatını okuyun. Kıyıda veya il sınırında bu merkez seçtiğiniz ilin dışında kalabilir.
@@ -49,12 +65,13 @@ python -m scripts.build_detail --download --check
 
 Varsayılan önbellek `.cache/detail` dizinidir. Kaynaklar indirildikten sonra `--download` seçeneğini kaldırarak çevrimdışı doğrulayabilirsiniz. `--check` seçeneğini kaldırmak, `data/interim` altındaki iki dosyayı yeniden yazar. Kaynak veya geometri değişikliği planlandıysa farkları inceleyip `scripts/build_site.py` içindeki açılmış JSON özetlerini güncelleyin. Sıkıştırma farkları doğrulamayı etkilemez.
 
-
 ## Üretim ve yayın ayrımı
 
 [Üretim betiği](../scripts/build_site.py) yalnızca gerekli il alanlarını, yayınlanacak istatistikleri, çizim geometrisini ve model hücrelerini pakete alır. Harita koordinatları önceden projekte edilmiş TÜİK il altlığından gelir. Değişikliklerden sonra [analizleri](../README.md#veriyi-yeniden-üretme) yeniden üretip siteyi tekrar oluşturun.
 
-[GitHub Pages örneği](../docs/pages.yml.example) etkin bir iş akışı değildir. Yayın kararı alındığında [Pages ayarlarında](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) GitHub Actions seçilip örnek `.github/workflows/pages.yml` konumuna alınabilir. Bu işlemden sonra `main` güncellemeleri otomatik yayınlanır. Örnek yalnızca temiz bir dizinde üretilen HTML’yi paketler. Kaynak depo özel kalsa bile yayınlanan dosyanın içindeki veriler ziyaretçilere açıktır.
+Etkin [GitHub Actions iş akışı](../.github/workflows/pages.yml), `main` güncellendiğinde veya elle çalıştırıldığında Python 3.12 ile `test_site.py`, `test_pga.cjs` ve `test_lab.cjs` kontrollerini yapar. Temiz bir çıktı dizinine tek HTML dosyasını üretip GitHub Pages'e yükler. Derleme ve dağıtım için ayrı iş izinleri kullanılır. Kaynak dosyaları yayın paketi olarak doğrudan sunulmaz; yayınlanan HTML içine gömülen veriler ziyaretçiler tarafından erişilebilir.
+
+[Canlı yayın](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/) · [İş akışı çalışmaları](https://github.com/Dalyusufcan/Turkiye-internal-migration-atlas/actions/workflows/pages.yml)
 
 ## Yerel bağımlılıklar
 
@@ -62,18 +79,15 @@ Varsayılan önbellek `.cache/detail` dizinidir. Kaynaklar indirildikten sonra `
 - [Inter Variable 5.3.2 paketi](https://www.npmjs.com/package/@fontsource-variable/inter/v/5.3.2), Latin ve Latin Extended WOFF2, [SIL OFL 1.1](vendor/inter.LICENSE)
 - [Source Serif 4 Variable 5.3.2 paketi](https://www.npmjs.com/package/@fontsource-variable/source-serif-4/v/5.3.2), Latin ve Latin Extended WOFF2, normal ve italik, [SIL OFL 1.1](vendor/source-serif.LICENSE)
 
-[Bileşen listesi](vendor/manifest.json) sürümleri, lisansları ve paketlenen dosyaların SHA-256 özetlerini içerir. Source Serif lisans dosyasında pakete ek olarak Adobe telif satırı bulunur. Üretim sırasında doğrulanan baytlar HTML içine gömülür. İçerik Güvenliği Politikası (CSP) yalnızca üretilen beş betiğin özetlerine izin verir. Derleme sırasında paket yöneticisi, CDN veya harita sunucusu kullanılmaz.
+[Bileşen listesi](vendor/manifest.json) sürümleri, lisansları ve paketlenen dosyaların SHA-256 özetlerini içerir. Source Serif lisans dosyasında pakete ek olarak Adobe telif satırı bulunur. Üretim sırasında doğrulanan baytlar HTML içine gömülür. İçerik Güvenliği Politikası (CSP) yalnızca üretilen altı betiğin özetlerine izin verir. Bağımlılıklar kurulduktan sonra derleme ve kullanım sırasında CDN, harita sunucusu veya harici API gerekmez. Favicon, başlıktaki SVG logo ile aynı geometriyi kullanan gömülü bir veri URI’sidir.
 
-Analiz ve coğrafya kurulum dosyalarında doğrudan ve dolaylı Python bağımlılıkları sürüm ve wheel özetleriyle sabitlenmiştir. Uyumlu bir wheel olmayan platformlarda kurulum durur. Pasif Pages örneğindeki dört eylem tam Git commit kimlikleriyle belirtilmiştir. Güncellerken sürümü ve özeti birlikte inceleyin. Bu kontrollerin güven dayanağı, depodaki kaynak ve özetlerin denetlenmesidir.
+Analiz ve coğrafya kurulum dosyalarında doğrudan ve dolaylı Python bağımlılıkları sürüm ve wheel özetleriyle sabitlenmiştir. Uyumlu bir wheel olmayan platformlarda kurulum durur. Etkin Pages iş akışındaki eylemler tam Git commit kimlikleriyle belirtilmiştir. Güncellerken sürümü ve özeti birlikte inceleyin. Bu kontrollerin güven dayanağı, depodaki kaynak ve özetlerin denetlenmesidir.
 
 Tüm lisanslar üretilen dosyanın yöntem bölümünde bulunur. [Veri kaynakları ve atıflar](../data/sources.md)
 
+## İstatistik laboratuvarı
 
-
-## İstatistik laboratuvarı (v4 önizleme)
-
-Üst menüden **Laboratuvar** sayfasını açın. Mevcut araştırma sonuçları, akış
-paneli, PGA ızgarası ve coğrafi katmanlar korunur.
+Üst menüden **Laboratuvar** sayfasını açın.
 
 - Dayanıklılık: 3 gösterge × 4 referans × 4 dönem × 3 örneklem × 2 ağırlık
   = 288 yapılandırma. Eşit ağırlıklı tahminlerde önceki analizle aynı CR2
@@ -91,43 +105,18 @@ paneli, PGA ızgarası ve coğrafi katmanlar korunur.
   karşılaştırılmaz.
 
 Her görünümde seçili analiz CSV olarak indirilebilir. Alternatifler
-keşifseldir; çoklu karşılaştırma düzeltmesi uygulanmaz. Ana araştırmanın
-dört Holm-düzeltilmiş sınaması değişmez. Sonuçlar nedensel değildir.
+keşifseldir; çoklu karşılaştırma düzeltmesi uygulanmaz. Laboratuvarın alternatif hesapları ana araştırmadaki Holm-düzeltilmiş sınamalardan ayrı tutulur. Sonuçlar nedensel değildir.
 
-`python -m scripts.build_site` ile veriler ve modeller tekrar üretilir.
-`python -m unittest discover -s tests -v` ve
-`node tests/test_lab.cjs dist/index.html` çalıştırılabilir. JS testi bir
-DOM taklidi ile hesap/etkileşim çıktıları ve CSV'leri doğrular; gerçek
-tarayıcı görsel kabul testi yerine geçmez.
+## Testler
 
-## V5 önizleme: araştırma ve gezinme
+Depo kökünde, siteyi ürettikten sonra:
 
-- Birincil soru, 2023 sonrası il göç hızındaki değişimle uzun dönemli il ortalaması PGA ilişkisidir. Mevcut sürekli-PGA regresyonları korunur. Ek keşifsel karşılaştırmada göç verisine bakmadan ortalama PGA'ya göre ilk 21 il (81 ilin üst çeyreği, yukarı yuvarlanmış) seçilir; diğer 60 il referans grubudur. Eşik eşitliğinde il kodu kullanılır. Bu analitik grup resmî risk sınıfı değildir.
-- 2018–2022 ortalamasına göre 2023 ve 2024–2025 değişimleri; il başına eşit ağırlık, 26 İBBS-2 bölgesinde CR2/Satterthwaite, dört test için Holm düzeltmesi. Noktasal %95 GA. Nedensellik varsayılmaz. Üretim: `scripts/hazard_models.py`.
-- `#pga`, `#pga-siralama`, `#pga-veri` bağımsız PGA alanıdır; seçili il ve model katmanı korunur. Göç keşfi ayrı metrik ve il bağlamına sahiptir.
-- Göç akışında ilk üç gelen ve ilk üç giden varsayılan görünüm; tek yönde ilk sekiz. Oklar yönü, ortak karekök kalınlık ölçeği kişi sayısını, yön içindeki ton ise göreli akış büyüklüğünü gösterir. Çift yön CSV'de 160 kayıt, tek yönde 80 kayıt. Hareket kapatılabilir ve azaltılmış hareket tercihi gözetilir.
-- V5 etkileşim mantığı testi: `node tests/test_v5.cjs dist/index.html`.
+```bash
+python -m unittest discover -s tests -v
+node tests/test_pga.cjs dist/index.html
+node tests/test_lab.cjs dist/index.html
+node tests/test_research.cjs dist/index.html
+node tests/test_v5.cjs dist/index.html
+```
 
-
-## Alternatif PGA grupları
-
-Birincil gösterim: il ortalaması PGA ≥ 0,20 g (50 il / 31 il).
-Duyarlılık: PGA sıralamasının üst üçte biri (27/54) ve önceki üst çeyreği
-(21/60). Sıralama eşitliğinde il kodu kullanılır; sabit eşikte gerçek
-PGA ≥ 0,20 g kuralı uygulanır. Bu eşikler resmî risk sınıfları değildir.
-Eşikler önceki keşifsel sonuçlar görüldükten sonra kararlaştırılmıştır,
-bu nedenle ön-kayıtlı bir doğrulama sınaması değildir. Üç tanımın her
-birinde dört model ve tüm 12 grup karşılaştırması için ayrı Holm
-düzeltmeleri raporlanır. Sürekli PGA modelinin dört testlik ailesi
-ayrı tutulur. Sonuçlar nedensellik göstermez.
-
-
-## İstanbul vaka analizi
-
-İstanbul'un il ortalaması PGA değeri, 81 il içindeki PGA sırası, 2018–2025
-yıllık göç hızları ve diğer 80 ilin nüfus ağırlıksız ortalaması karşılaştırılır.
-2018–2022, 2023 ve 2024–2025 dönemlerinin yıllık ortalama hız ve sayıları
-ayrı tutulur. Gelen ve giden akışların karşı ilinin PGA ≥ 0,20 g olma
-payı dönem toplamlarından, en büyük üç bağlantı kişi/yıl olarak
-hesaplanır. Tek il üzerinden nedensellik veya istatistiksel anlamlılık
-iddiası kurulmaz. Hesaplar `scripts/istanbul_case.py` modülünden üretilir.
+Son iki JavaScript testi araştırma seçimlerini, İstanbul vaka analizini, PGA gezinmesini, sıralama düzenini, göç akışı kapsamını, yıl değişiminde seçili bağlantının geçerliliğini ve ok animasyonunun tanımlarını kontrol eder. Bunlar yerelde çalıştırılabilir; etkin Pages iş akışı şu anda yukarıda belirtilen site/PGA/laboratuvar kontrollerini çalıştırır. DOM taklitleri canlı tarayıcıdaki görsel ve performans testinin yerine geçmez.

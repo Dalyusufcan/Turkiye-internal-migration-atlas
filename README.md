@@ -1,75 +1,136 @@
 # Türkiye İç Göç Atlası
 
-Türkiye’nin 81 ilinde 2018–2025 yıllarındaki iç göçü inceleyen İstatistiksel Veri Analizi dönem projesi.
+Türkiye’nin 81 ilinde 2018–2025 yıllarındaki iç göç hareketlerini ve 6 Şubat 2023 depremleri sonrasında göç örüntülerindeki değişimi inceleyen, yeniden üretilebilir bir **İstatistiksel Veri Analizi dönem projesi**.
 
-[Analiz tablosu](data/processed/analysis_dataset.csv) · [İllere göre PGA](data/processed/pga_475_provinces.csv) · [TÜİK göç verisi](data/processed/internal_migration_2018_2025.csv) · [Veri sözlüğü](data/processed/README.md) · [Kaynaklar](data/sources.md)
+**[Etkileşimli atlası aç ↗](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/)**
 
-## Etkileşimli atlası önizleme
+[Kullanım rehberi](site/README.md) · [Analiz verisi](data/processed/analysis_dataset.csv) · [Veri sözlüğü](data/processed/README.md) · [Kaynaklar ve atıflar](data/sources.md)
 
-Depo kökünde `python -m scripts.build_site` komutunu çalıştırıp oluşan `dist/index.html` dosyasını tarayıcıda açın. Tüm görünümler çevrimdışı çalışır. [Kullanım ve üretim notları](site/README.md) · [Siteyi doğrulayan testler](tests/test_site.py)
+| İl | Yıl | İl-yıl gözlemi | Yönlü iller arası göç kaydı |
+|---:|---:|---:|---:|
+| 81 | 2018–2025 (8 yıl) | 648 | 51.840 |
 
-**Araştırma** bölümünde 2023’ün göç verme hızı ve 2024–2025’in göç alma hızı, her ilin 2018–2022 ortalamasıyla karşılaştırılıyor. Artışta ilk dört sıradaki iller iki dönemde de Malatya, Hatay, Kahramanmaraş ve Adıyaman. İlk iki ilin sırası değişiyor. Veriler geri dönen kişileri belirlemeye elvermiyor.
+## Araştırma soruları ve bulgular
 
-**Keşfet** bölümünde il ve yıl karşılaştırması, [51.840 yönlü il çifti kaydı](data/processed/migration_flows_2018_2025.csv), ısı haritası, oynatılabilir sıralama, göç haritası, ESHM20 PGA ve filtrelenebilir tablo bulunuyor.
+### 1. 2023 depremlerinden sonra uzun dönemli deprem tehlikesi yüksek illerde göç hızları farklılaştı mı?
 
-[**PGA haritası**](site/README.md#pga-haritası) il ortalamalarını, özgün model ızgarasını ve sürekli yüzeyi aynı 0–0,8 g ölçeğinde gösterir. Bir il seçip tekerleği ileri çevirin veya iki kez dokunun. İlçeler ve 2019 yerleşim alanları görünür. Bir konumu seçerek PGA değerinin kaynağını ve ilin dağılımındaki yerini inceleyebilirsiniz. Bu katman referans kayadaki deprem tehlikesini gösterir. Bina güvenliğini değerlendirmez.
+Ana soru, Türkiye genelinde deprem tehlikesi yüksek illerin **aldığı ve verdiği göç hızlarındaki değişimin** diğer illerden istatistiksel olarak farklı olup olmadığıdır.
 
-## Araştırma soruları
+Her ilin 2018–2022 yıllık hız ortalamasını referans alarak 2023 ve 2024–2025 değişimlerini hesaplıyoruz. İller eşit ağırlıklı. Tehlike göstergesi, ESHM20 referans kaya modelinin il sınırları içindeki PGA noktalarının aritmetik ortalamasıdır.
 
-İllerin aldığı ve verdiği göç hızları 2018–2022 ortalamasına göre 2023’te ve 2024–2025 döneminde nasıl değişti? Şubat 2023 depremlerinden etkilenen 11 ildeki değişim diğer 70 ilden nasıl ayrıştı? Ayrıca illerin uzun dönemli deprem tehlikesi ile göç hızındaki değişim arasında bir ilişki var mı?
+| Yüksek PGA grubunun tanımı | Grup | Diğer iller |
+|---|---:|---:|
+| Ortalama PGA ≥ 0,20 g (birincil gösterim) | 50 | 31 |
+| PGA sıralamasının üst üçte biri | 27 | 54 |
+| PGA sıralamasının üst çeyreği | 21 | 60 |
 
-## 6 Şubat depremleri ve göç
+**Birincil eşikteki sonuçlar** — yüksek PGA grubunun ortalama değişimi eksi diğer illerin ortalama değişimi:
 
-2023’te ortalama göç verme hızı 11 ilde 26,84, diğer 70 ilde 2,31 binde puan arttı. Artışlar arasındaki **24,53 puanlık farkın** %95 güven aralığı sıfırı içeriyor. 2024–2025’te göç alma hızındaki göreli değişim +8,87 puan oldu. Önceki eğilimlerin sürdüğünü varsaydığımızda bu fark +1,61’e iniyor. İl toplamları bireysel geri dönüşleri izlemeye veya depremin nedensel etkisini tek başına ayırmaya yetmiyor.
+| Dönem | Göç | Fark (binde puan) | %95 güven aralığı | Holm p (12 test) |
+|---|---|---:|---:|---:|
+| 2023 | Alınan | −2,25 | [−8,41; +3,92] | 1,000 |
+| 2023 | Verilen | +6,38 | [−0,29; +13,05] | 0,717 |
+| 2024–2025 | Alınan | +1,33 | [−3,62; +6,29] | 1,000 |
+| 2024–2025 | Verilen | +1,05 | [−0,94; +3,04] | 1,000 |
 
-[![11 il ile diğer 70 ilde yıllık göç alma ve verme hızları](docs/group_trends.svg)](docs/earthquake_migration.md)
+Üç grup tanımının toplam 12 karşılaştırmasında %5 düzeyinde anlamlı bir fark saptanmadı. PGA sürekli değişken olarak ele alındığında da dört doğrusal regresyon sınamasının hiçbiri %5 düzeyinde anlamlı değildi. 2023'te yüksek PGA grubunda göç verme hızındaki artış daha büyük görünse de belirsizlik yüksektir.
 
-[Karşılaştırma raporu](docs/earthquake_migration.md) · [Güven aralıkları](docs/did_intervals.svg) · [2023 haritası](docs/migration_2023.svg) · [2024–2025 haritası](docs/migration_2024_2025.svg) · [Farkların farkı](data/analysis/did_results.csv) · [Ön dönem kontrolleri](data/analysis/pretrends.csv)
+Grup karşılaştırmalarında 26 İBBS-2 bölgesine göre kümelenmiş CR2 ve Satterthwaite yaklaşımı, sürekli PGA regresyonunda bölgeye göre kümelenmiş CR1 kullanılır. Grup tanımları için hem grup başına dört hem toplam 12 teste Holm düzeltmesi uygulanır. Aralıklar noktasal %95 güven aralıklarıdır. Sürekli PGA modelleri ayrı bir dört testlik aile oluşturur.
 
-## Göç ve uzun dönemli deprem tehlikesi
+Eşikler ilk keşifsel sonuçlar incelendikten sonra belirlendi; resmî risk sınıfları veya ön-kayıtlı doğrulama grupları değildir. **Anlamlılık bulunmaması, etkisizliğin kanıtı değildir.** Yıllık gözlemsel veriler depremin nedensel etkisini tek başına belirleyemez.
 
-2023’te alınan göç hızı 81 ilin tamamında, verilen göç hızı 68 ilde önceki beş yılın il ortalamasını aştı. 2024–2025 ortalamasında bu sayılar 9 ve 18’e düştü. Dört karşılaştırmada da göç hızındaki değişim ile il ortalaması PGA arasında %5 düzeyinde istatistiksel olarak anlamlı bir doğrusal ilişki saptamadık.
+[Atlas: birincil araştırma ve duyarlılık](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/#arastirma) · [Sürekli PGA analizi](docs/migration_analysis.md) · [Model sonuçları](data/analysis/pga_tests.csv) · [İl bazında dağılımlar](docs/migration_scatter.svg) · [Grup modeli kodu](scripts/hazard_models.py)
 
-[![Göç hızlarındaki ortalama değişimler ve PGA eğimleri](docs/migration_results.svg)](docs/migration_analysis.md)
+### 2. Depremlerden doğrudan etkilenen 11 ilde göç nasıl değişti?
 
-[Analiz raporu](docs/migration_analysis.md) · [İl bazında dağılımlar](docs/migration_scatter.svg) · [81 ilin sonuçları](data/analysis/province_changes.csv) · [Sınamalar ve duyarlılık](data/analysis/pga_tests.csv) · [Sonuçların veri sözlüğü](data/analysis/README.md)
+Strateji ve Bütçe Başkanlığının 11 ilini kalan 70 ille karşılaştırıyoruz. Bu grup, PGA sıralamasından bağımsızdır.
 
-## Deprem tehlikesi
+- 2023’te göç verme hızındaki artış 11 ilde 26,84, diğer 70 ilde 2,31 binde puandır. Aradaki **+24,53 puanlık** farkın %95 güven aralığı sıfırı içerir.
+- 2024–2025'te göç alma hızındaki göreli fark **+8,87 binde puandır** (Holm p = 0,019). Deprem öncesi doğrusal eğilimlerin sürdüğü varsayıldığında fark +1,61 puana iner ve güven aralığı sıfırı içerir.
+- Malatya, Hatay, Kahramanmaraş ve Adıyaman, 2023'te göç verme hızındaki artışta ve 2024–2025'te göç alma hızındaki artışta ilk dört ili oluşturur. Bu, aynı kişilerin geri döndüğünü göstermez.
 
-Bu analizde **sarsıntı tehlikesini** seçtik. Deprem riskini değerlendirmek için ayrıca maruziyet ve kırılganlık bilgisi gerekir. ESHM20, belirli bir yerde gelecekte aşılabilecek yer ivmesini modeller. Haritadaki değerler 6 Şubat 2023’te kaydedilen sarsıntıyı, bina hasarını veya ekonomik kaybı ölçmez.
+[Karşılaştırma raporu](docs/earthquake_migration.md) · [Yıllık eğilimler](docs/group_trends.svg) · [Güven aralıkları](docs/did_intervals.svg) · [2023 haritası](docs/migration_2023.svg) · [2024–2025 haritası](docs/migration_2024_2025.svg) · [Farkların farkı](data/analysis/did_results.csv) · [Ön dönem kontrolleri](data/analysis/pretrends.csv)
 
-[![Türkiye’de ESHM20 model noktalarına göre en büyük yer ivmesi](docs/pga_475.svg)](docs/pga_475.svg)
+### İstanbul: ayrı vaka analizi
 
-Her hücre, merkezindeki ESHM20 model noktasının en büyük yer ivmesini (PGA) gösterir. Referans kayada bu değerin 50 yılda aşılma olasılığı %10’dur. Renkleri doğrudan model değerlerinden ürettik. Nüfus ağırlığı veya yumuşatma kullanmadık.
+İstanbul’un ortalama PGA değeri 0,243 g (81 il arasında 38. sıra). 2023'te 412.707 kişi İstanbul'a göç ederken 581.330 kişi diğer illere göç etti; net göç −168.623 kişiydi. Atlas, 2018–2025 hızlarını, diğer 80 ilin eşit ağırlıklı ortalamasını ve karşı illerin PGA ≥ 0,20 g olma durumuna göre akış paylarını karşılaştırır. Tek il vaka analizi betimseldir; ayrı bir anlamlılık veya nedensellik iddiası kurulmaz.
 
-[İl karşılaştırması](docs/pga_475_provinces.svg), her ildeki model noktalarına eşit ağırlık verir. [İl tablosunda](data/processed/pga_475_provinces.csv) nokta sayısı, ortalama, en düşük ve en yüksek PGA bulunur. Göç panelindeki [nüfus ağırlıklı göstergeyi](data/processed/earthquake_hazard.csv) ayrı tuttuk.
+[İstanbul vaka analizi kodu](scripts/istanbul_case.py) · [Araştırma sayfası](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/#arastirma)
 
-Modelin kaynağı [Danciu vd. (2021)](https://doi.org/10.12686/a15), © 2020 ETH Zurich, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Yöntem ve sınırlılıklar](docs/earthquake_hazard.md) · [Eşleştirme kontrolleri](data/quality/grid_matching_2022.csv)
+## Atlası keşfet
 
-## Veri kapsamı
+| Bölüm | İçerik |
+|---|---|
+| [Araştırma](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/#arastirma) | Ana ve ikinci soru, güven aralıkları, PGA grup duyarlılığı, İstanbul vaka analizi |
+| [Keşfet](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/#harita) | Göç haritaları, il/yıl karşılaştırmaları, ısı haritası, sıralamalar ve veri tabloları |
+| [Göç akışları](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/#akis) | İlk üç gelen ve ilk üç giden bağlantı; tek yönde ilk sekiz veya tüm iller; yönlü hareketli oklar ve yıllık iki yönlü grafik |
+| [PGA haritası](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/#pga) | İl ortalaması, özgün model ızgarası, enterpolasyonla sürekli yüzey, ilçe ve yerleşim katmanları, PGA sıralaması ve veri tablosu |
+| [Laboratuvar](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/#laboratuvar) | 288 dayanıklılık yapılandırması, normalleşme, z-skoru ve göç akış payları |
 
-Her il ve yıl için bir satır var. [İki TÜİK tablosundan](data/raw/tuik/migration/) üretilen göç paneli korunuyor. Birleşik tabloda her ilin sekiz yılına aynı tehlike göstergeleri bağlanıyor. 11 ilin karşılaştırmasında [SBB kapsamını](data/analysis/earthquake_groups.csv) il koduyla eşleştirdik. Tehlike analizinde ana açıklayıcı değişken `mean_pga_g`, ildeki ESHM20 noktalarının basit ortalamasıdır. Nüfus ağırlıklı PGA göstergeleri karşılaştırma amacıyla saklanıyor.
+Atlas, Python ile üretilen verileri ve D3 tabanlı görselleştirmeleri tek bir HTML dosyasında birleştirir. Açık/koyu tema, CSV dışa aktarımı ve hareketi kapatma seçenekleri içerir. Çalışırken harici API, CDN veya arka uç sunucusu gerekmez.
 
-| Dönem | Yıllar | İl-yıl sayısı |
-|---|---|---:|
-| Deprem öncesi | 2018–2022 | 405 |
-| Depremlerin gerçekleştiği takvim yılı | 2023 | 81 |
-| İzleyen iki yıl | 2024–2025 | 162 |
-| **Toplam** | **2018–2025** | **648** |
+## Veri ve yöntem
 
-Yıllık kayıtlar 6 Şubat gününü kesin bir sınır olarak ayırmaya veya kişilerin göç kararlarının nedenini belirlemeye elverişli değildir. Her modelde 81 il gözlemi kullanıldı. Belirsizlik hesabında aynı İBBS Düzey 2 bölgesindeki illerin birlikte hareket edebileceğini dikkate aldık.
+| Kaynak | Kullanım |
+|---|---|
+| TÜİK İç Göç İstatistikleri ve ADNKS | [İl-yıl göç paneli](data/processed/internal_migration_2018_2025.csv), [51.840 yönlü akış](data/processed/migration_flows_2018_2025.csv) |
+| ESHM20 – European Seismic Hazard Model 2020 | [İllere göre PGA](data/processed/pga_475_provinces.csv), [nüfus ağırlıklı ek göstergeler](data/processed/earthquake_hazard.csv) |
+| TÜİK coğrafi istatistikleri ve DLR WSF 2019 | İl/ilçe geometrileri, nüfus ağırlıkları ve yerleşim görünümü |
+| Strateji ve Bütçe Başkanlığı | [Şubat 2023 depremleri için 11 il grubu](data/analysis/earthquake_groups.csv) |
 
-## Veriyi yeniden üretme
+İl-yıl paneli 2018–2022 için 405, 2023 için 81 ve 2024–2025 için 162 gözlem içerir. Hızlar binde (‰), hız farkları binde puandır; 2024–2025 değeri iki yıllık hızların aritmetik ortalamasıdır. Akış matrislerinin satır ve sütun toplamları bağımsız il-yıl tablosuyla doğrulanır. [Hız formülleri ve veri sözlüğü](data/processed/README.md) · [Analiz veri sözlüğü](data/analysis/README.md) · [Kaynak ve bütünlük kontrolleri](data/sources.md)
 
-Depo kökünde Python 3.11 veya üzeriyle çalıştırın. Python 3.12 ile test edildi. Bağımlılıklar kurulduktan sonra bu adımlar internet gerektirmez.
+### Deprem tehlikesi haritası
+
+[![İllere göre ortalama PGA – ESHM20](docs/pga_475_provinces.svg)](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/#pga)
+
+PGA (Peak Ground Acceleration), en büyük yer ivmesidir. ESHM20 haritasında referans kayadaki ivmenin 50 yılda aşılma olasılığı %10'dur (yaklaşık 475 yıllık dönüş periyodu). Ana analizde il içindeki özgün model noktalarının eşit ağırlıklı ortalaması kullanılır. Nüfus ağırlıklı PGA ayrı bir duyarlılık göstergesi olarak saklanır. Sürekli yüzey, komşu model noktalarından enterpolasyonla üretilir; yeni gözlem değildir.
+
+PGA **deprem tehlikesidir**, tek başına deprem riski veya bina güvenliği ölçüsü değildir. 6 Şubat 2023'te gerçekleşen sarsıntıyı, hasarı ya da ekonomik kaybı ölçmez. Deprem riski için ayrıca maruziyet ve kırılganlık gerekir.
+
+[Model noktaları haritası](docs/pga_475.svg) · [Mekânsal yöntem](docs/earthquake_hazard.md) · [Eşleştirme kontrolleri](data/quality/grid_matching_2022.csv)
+
+ESHM20: [Danciu vd. (2021)](https://doi.org/10.12686/a15), © 2020 ETH Zurich, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Diğer kaynakların atıfları ve lisansları [kaynak notlarında](data/sources.md) bulunur.
+
+## Yerel kullanım
+
+Python 3.11 veya üzeri (GitHub Actions: Python 3.12). Bağımlılıkları kurup tek dosyalık atlası üretin:
 
 ```bash
 python -m pip install -r requirements.txt
+python -m scripts.build_site
+```
+
+Oluşan `dist/index.html` dosyasını doğrudan tarayıcıda açın. Bağımlılıklar kurulduktan sonra depodaki kaynaklardan çevrimdışı üretim yapılabilir.
+
+### Veriyi yeniden üretme
+
+```bash
 python scripts/build_migration.py
 python scripts/build_hazard.py
 python -m scripts.analyze_migration
 python -m scripts.analyze_did
 python -m unittest discover -s tests -v
+python -m scripts.build_site
+
+# Node.js ile kullanıcı etkileşimi ve geometri testleri (ek npm paketi gerekmez)
+node tests/test_pga.cjs dist/index.html
+node tests/test_lab.cjs dist/index.html
+node tests/test_research.cjs dist/index.html
+node tests/test_v5.cjs dist/index.html
 ```
 
-Dört üretim komutuna `--check` ekleyerek dosyaları değiştirmeden hesaplamaları doğrulayabilirsiniz. [Mekânsal işleme adımları](docs/earthquake_hazard.md#yeniden-üretim) isteğe bağlıdır. Analiz için gerekli il özeti, bölge kodları ve nüfus ağırlıkları depoda bulunur.
+İlk dört üretim komutuna `--check` eklenerek dosyalar değiştirilmeden doğrulanabilir. Depoda bulunan akış matrisinin doğrulanması site üretiminin parçasıdır; ham akış sorgusunu yeniden almak için [kaynak notlarını](data/sources.md#iller-arası-göç-akışları) takip edin. Yeni grup, İstanbul ve laboratuvar hesapları site üretimi sırasında gerçekleştirilir. JavaScript testleri gerçek tarayıcıda görsel kabul testi yerine geçmez.
+
+## Depo yapısı
+
+| Dizin | İçerik |
+|---|---|
+| [data/](data/) | Ham kaynaklar, işlenmiş paneller, analiz sonuçları ve kalite kontrolleri |
+| [scripts/](scripts/) | Veri üretimi, istatistiksel modeller, mekânsal işleme ve HTML derleme |
+| [site/](site/) | HTML şablonu, CSS, JavaScript ve yerel web bağımlılıkları |
+| [docs/](docs/) | Yöntem raporları, bulgular ve statik görselleştirmeler |
+| [tests/](tests/) | Veri, model, paket ve etkileşim doğrulamaları |
+| [.github/workflows/pages.yml](.github/workflows/pages.yml) | GitHub Pages için doğrulama ve yayın iş akışı |
+
+`dist/` sürüm kontrolü dışında üretilir. GitHub Actions, `main` dalındaki siteyi doğrulayıp tek HTML paketini GitHub Pages'e yayımlar. [Yayın durumu](https://github.com/Dalyusufcan/Turkiye-internal-migration-atlas/actions/workflows/pages.yml)
