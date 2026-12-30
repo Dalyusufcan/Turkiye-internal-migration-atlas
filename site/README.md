@@ -67,3 +67,35 @@ Varsayılan önbellek `.cache/detail` dizinidir. Kaynaklar indirildikten sonra `
 Analiz ve coğrafya kurulum dosyalarında doğrudan ve dolaylı Python bağımlılıkları sürüm ve wheel özetleriyle sabitlenmiştir. Uyumlu bir wheel olmayan platformlarda kurulum durur. Pasif Pages örneğindeki dört eylem tam Git commit kimlikleriyle belirtilmiştir. Güncellerken sürümü ve özeti birlikte inceleyin. Bu kontrollerin güven dayanağı, depodaki kaynak ve özetlerin denetlenmesidir.
 
 Tüm lisanslar üretilen dosyanın yöntem bölümünde bulunur. [Veri kaynakları ve atıflar](../data/sources.md)
+
+
+
+## İstatistik laboratuvarı (v4 önizleme)
+
+Üst menüden **Laboratuvar** sayfasını açın. Mevcut araştırma sonuçları, akış
+paneli, PGA ızgarası ve coğrafi katmanlar korunur.
+
+- Dayanıklılık: 3 gösterge × 4 referans × 4 dönem × 3 örneklem × 2 ağırlık
+  = 288 yapılandırma. Eşit ağırlıklı tahminlerde önceki analizle aynı CR2
+  ve Satterthwaite yaklaşımıyla %90, %95 ve %99 güven aralığı; nüfus
+  ağırlıklı sonuçlarda yalnızca betimsel tahmin (2022 sabit ağırlıkları).
+  Tek İBBS-2 bölgesini çıkarma aralığı bir güven aralığı değildir.
+- Normalleşme: il bazında referansa göre yıllık göç hızı farkı, 2023 ve
+  2025 mutlak sapmalarının karşılaştırması; bireysel geri dönüş ölçülmez.
+- Anomali: referans yıllarının örneklem standart sapmasına göre z-skoru;
+  ±3 sabit renk ölçeği, gerçek değerler ayrıca görünür. Tek yıl veya
+  sıfır standart sapması için z-skoru üretilmez.
+- Akış payları: yönlü göç sayılarının dönem içi toplamlarından paylar,
+  yıllıklaştırılmış kişi sayısı ve yüzde puan değişimi, 80 bağlantı.
+  Dönem büyüklükleri farklı olduğundan ham dönem toplamı doğrudan
+  karşılaştırılmaz.
+
+Her görünümde seçili analiz CSV olarak indirilebilir. Alternatifler
+keşifseldir; çoklu karşılaştırma düzeltmesi uygulanmaz. Ana araştırmanın
+dört Holm-düzeltilmiş sınaması değişmez. Sonuçlar nedensel değildir.
+
+`python -m scripts.build_site` ile veriler ve modeller tekrar üretilir.
+`python -m unittest discover -s tests -v` ve
+`node tests/test_lab.cjs dist/index.html` çalıştırılabilir. JS testi bir
+DOM taklidi ile hesap/etkileşim çıktıları ve CSV'leri doğrular; gerçek
+tarayıcı görsel kabul testi yerine geçmez.
