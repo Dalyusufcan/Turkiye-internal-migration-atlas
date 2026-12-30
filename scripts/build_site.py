@@ -14,6 +14,7 @@ from .build_hazard import CODES, DATA, PROCESSED, load_pga, read_csv
 from .build_flows import YEARS, load_flows
 from .lab_models import build_lab
 from .hazard_models import build_hazard_models
+from .istanbul_case import build_istanbul_case
 from .migration_maps import geometry
 
 ROOT = DATA.parent
@@ -144,9 +145,11 @@ def payload():
     grid = [[p.get("d"), p.get("fill"), p.find("{*}title").text] for p in cells]
     if len(grid) != 8600:
         raise ValueError("Beklenen PGA hücre sayısı 8.600.")
-    return dict(years=YEARS, provinces=provinces, grid=grid, models=models, flows=load_flows(annual),
+    flows = load_flows(annual)
+    return dict(years=YEARS, provinces=provinces, grid=grid, models=models, flows=flows,
                 detail=map_detail(cells, provinces), lab=build_lab(provinces, groups),
-                hazard=build_hazard_models(provinces, groups))
+                hazard=build_hazard_models(provinces, groups),
+                istanbul=build_istanbul_case(provinces, flows))
 
 
 def render():

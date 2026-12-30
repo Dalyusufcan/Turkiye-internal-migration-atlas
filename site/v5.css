@@ -89,3 +89,48 @@
 .hazard-alt-estimates .hazard-interval {height:46px;margin:3px 0}
 @media(max-width:900px){.hazard-sensitivity-grid{grid-template-columns:1fr}}
 @media(max-width:500px){.hazard-controls .switcher button{font-size:11px}}
+
+/* Istanbul descriptive case study, matching the existing atlas palette. */
+.istanbul-study {margin-top:24px;display:grid;gap:17px}
+.istanbul-head {display:flex;justify-content:space-between;gap:20px;align-items:center}
+.istanbul-head h2 {font-family:var(--serif);font-size:clamp(27px,3.2vw,42px);font-weight:570;letter-spacing:-.045em;line-height:1.15;margin:8px 0}
+.istanbul-pga {border-left:1px solid var(--line);padding-left:18px;display:grid;gap:3px;min-width:190px}
+.istanbul-pga strong {font-size:28px;line-height:1.15;color:var(--red)}
+.istanbul-pga span,.istanbul-pga small {font-size:11px;color:var(--muted)}
+.istanbul-summary {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.istanbul-summary>div {display:grid;gap:3px;border:1px solid var(--line);border-radius:7px;padding:13px}
+.istanbul-summary span,.istanbul-summary small {font-size:12px;color:var(--muted)}
+.istanbul-summary strong {font-size:clamp(19px,3vw,33px);letter-spacing:-.035em}
+.istanbul-summary .incoming {color:var(--green)}
+.istanbul-summary .outgoing {color:var(--red)}
+.istanbul-chart-head {display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.istanbul-series {display:flex;flex-wrap:wrap;gap:13px;color:var(--muted);font-size:12px}
+.istanbul-series span {display:flex;align-items:center;gap:5px}
+.istanbul-series i {background:var(--coral);width:14px;height:3px;border-radius:2px}
+.istanbul-series span+span i {background:var(--teal)}
+#istanbulRateChart {margin-top:0;height:clamp(200px,24vw,310px)}
+#istanbulPeriods {width:100%}
+#istanbulPeriods th {text-align:left;white-space:normal}
+#istanbulPeriods td {text-align:right}
+.istanbul-flows {border-top:1px solid var(--line);padding-top:16px}
+.istanbul-flows>.row {flex-wrap:wrap}
+#istanbulFlowGroups {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-block:12px}
+.istanbul-flow-result {border:1px solid var(--line);border-radius:7px;padding:14px}
+.istanbul-flow-result .row strong {font-size:20px;color:var(--red)}
+.istanbul-flow-result h4 {margin:0;font-size:14px}
+.istanbul-flow-result .sub {margin:5px 0;font-size:12px}
+.istanbul-share-bar {height:12px;border-radius:4px;background:var(--land);overflow:hidden;margin:8px 0}
+.istanbul-share-bar span {display:block;height:100%;background:var(--coral)}
+.istanbul-share-legend {font-size:11px;color:var(--muted);margin-bottom:15px}
+.istanbul-flow-list>div {display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.istanbul-flow-list>div:last-child {border-bottom:0}
+.istanbul-flow-list small {display:block;color:var(--muted);font-size:11px}
+@media(max-width:680px){
+ .istanbul-head {flex-direction:column;align-items:start}
+ .istanbul-pga {border-left:0;border-top:1px solid var(--line);padding:10px 0 0;width:100%}
+ .istanbul-summary>div {padding:9px 6px}
+ .istanbul-summary span,.istanbul-summary small {font-size:10px}
+ .istanbul-summary strong {font-size:clamp(15px,4.8vw,23px)}
+ #istanbulFlowGroups {grid-template-columns:1fr}
+ #istanbulPeriods {min-width:570px}
+}

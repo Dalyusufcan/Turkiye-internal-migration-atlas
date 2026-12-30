@@ -10,6 +10,8 @@ function createResearch({
   signed,
   models,
   hazard,
+  istanbul,
+  linePlot,
   state,
   cityOptions,
   showRoutes,
@@ -83,6 +85,44 @@ function createResearch({
   all("[data-hazard-period]").forEach(b=>b.onclick=()=>{hazardPeriod=b.dataset.hazardPeriod;drawHazard();});
   all("[data-hazard-group]").forEach(b=>b.onclick=()=>{hazardGroup=b.dataset.hazardGroup;drawHazard();});
   drawHazard();
+  // A single-province case study, kept descriptive rather than inferring causality.
+  const istCity=findCity(istanbul.id), istBefore=istanbul.periods.baseline, ist2023=istanbul.periods["2023"];
+  const istLabels={inRate:"Alınan göç hızı",outRate:"Verilen göç hızı",netRate:"Net göç hızı"};
+  let istMetric="outRate", istPeriod="2023";
+  $("#istanbulPga").innerHTML=`<span>İl ortalaması PGA</span><strong>${fmt(istCity.pga,3)} g</strong><small>81 ilde ${istanbul.rank}. sıra · ≥ 0,20 g grubunda</small><small>Model noktaları: ${fmt(istCity.low,3)}–${fmt(istCity.high,3)} g</small><small>${hazard.groups.top_third.ids.includes(istCity.id)?"Üst üçte bir grubunda":"Üst üçte bir grubunun dışında"}</small>`;
+  $("#istanbulSummary").innerHTML=[
+    ["Alınan",ist2023.mean.arrivals],["Verilen",ist2023.mean.departures],["Net göç",ist2023.mean.net]
+  ].map(([label,value],i)=>`<div><span>2023 · ${label}</span><strong class="${i===1||value<0?"outgoing":"incoming"}">${i===2?signed(value,0):fmt(value)}</strong><small>kişi</small></div>`).join("");
+  function drawIstanbulChart(){
+    const baseline=istBefore.mean[istMetric], a=ist2023.mean[istMetric], b=istanbul.periods["2024_2025"].mean[istMetric];
+    const series=[{name:"İstanbul",color:"var(--coral)",values:istCity.years.map(r=>r[istMetric])},{name:"Diğer 80 il",color:"var(--teal)",values:istanbul.other_annual[istMetric]}];
+    $("#istanbulChartTitle").textContent=istLabels[istMetric]+" (‰)";
+    linePlot("#istanbulRateChart",series,true,5);
+    all("[data-ist-metric]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.istMetric===istMetric));
+    const labels={baseline:"2018–2022 ort.", "2023":"2023", "2024_2025":"2024–2025 ort."};
+    $("#istanbulPeriods").innerHTML="<thead><tr><th>Dönem</th><th>İstanbul (‰)</th><th>Diğer 80 il (‰)</th><th>İstanbul değişimi (binde puan)</th><th>Diğer illerin değişimi (binde puan)</th></tr></thead><tbody>"+["baseline","2023","2024_2025"].map(key=>[key,istanbul.periods[key]]).map(([key,r])=>`<tr><th scope="row">${labels[key]}</th><td>${istMetric==="netRate"?signed(r.mean[istMetric]):fmt(r.mean[istMetric],2)}</td><td>${istMetric==="netRate"?signed(r.other[istMetric]):fmt(r.other[istMetric],2)}</td><td>${key==="baseline"?"—":signed(r.mean[istMetric]-baseline)}</td><td>${key==="baseline"?"—":signed(r.other[istMetric]-istBefore.other[istMetric])}</td></tr>`).join("")+"</tbody>";
+    const otherDelta=ist2023.other[istMetric]-istBefore.other[istMetric];
+    const relative=(a-baseline)-otherDelta;
+    const peak=istCity.years[0].outRate>ist2023.mean.outRate?" İstanbul’un 2018 göç verme hızı 2023’ten daha yüksekti.":"";
+    $("#istanbulComparison").textContent=`2023'te İstanbul’un ${istLabels[istMetric].toLocaleLowerCase("tr-TR")} önceki ortalamaya göre ${signed(a-baseline)} binde puan değişti; diğer 80 ilin ortalama değişiminden ${signed(relative)} puan farklıydı. 2024–2025 ortalamasında değişim ${signed(b-baseline)} puan oldu.`+(istMetric==="outRate"?peak:"");
+  }
+  function drawIstanbulFlows(){
+    all("[data-ist-period]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.istPeriod===istPeriod));
+    const period=istanbul.periods[istPeriod];
+    $("#istanbulFlowGroups").innerHTML=["out","in"].map(dir=>{
+      const row=period.flows[dir], base=istBefore.flows[dir], name=dir==="in"?"İstanbul'a gelen":"İstanbul'dan giden";
+      return `<div class="istanbul-flow-result"><div class="row"><h4>${name}</h4><strong>${fmt(row.high_share*100,1)}%</strong></div><p class="sub">Karşı il ≥ 0,20 g · 2018–2022 payı %${fmt(base.high_share*100,1)} (${signed((row.high_share-base.high_share)*100,1)} yüzde puan)</p><div class="istanbul-share-bar" role="img" aria-label="Yüksek PGA payı yüzde ${fmt(row.high_share*100,1)}"><span style="width:${row.high_share*100}%"></span></div><div class="row istanbul-share-legend"><span>≥ 0,20 g</span><span>0,20 g altı · %${fmt((1-row.high_share)*100,1)}</span></div><h4>En büyük üç bağlantı</h4><div class="istanbul-flow-list">`+row.top.map(r=>{
+        const city=findCity(r.id);
+        return `<div><span>${city.name}<small>${fmt(city.pga,3)} g</small></span><b>${fmt(r.annual,istPeriod==="2023"?0:1)} kişi/yıl</b></div>`;
+      }).join("")+"</div></div>";
+    }).join("");
+  }
+  all("[data-ist-metric]").forEach(b=>b.onclick=()=>{istMetric=b.dataset.istMetric;drawIstanbulChart();});
+  all("[data-ist-period]").forEach(b=>b.onclick=()=>{istPeriod=b.dataset.istPeriod;drawIstanbulFlows();});
+  $("#istanbulRouteLink").onclick=()=>showRoutes("34");
+  new ResizeObserver(drawIstanbulChart).observe($("#istanbulRateChart"));
+  drawIstanbulChart();
+  drawIstanbulFlows();
   $("#leaderCity").innerHTML = cityOptions(region);
   // Coordinates: marker centre, end of leader, and label baseline in the source SVG projection.
   const layouts = {

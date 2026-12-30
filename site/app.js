@@ -2,7 +2,7 @@
   "use strict";
   const $ = (selector) => document.querySelector(selector);
   const all = (selector) => [...document.querySelectorAll(selector)];
-  const { years, provinces, grid, models, flows, detail, lab, hazard } = JSON.parse($("#payload").textContent);
+  const { years, provinces, grid, models, flows, detail, lab, hazard, istanbul } = JSON.parse($("#payload").textContent);
   const icons = (name) => '<svg aria-hidden="true"><use href="#' + name + '"/></svg>';
   const fmt = (value, digits = 0) =>
     Number(value)
@@ -655,7 +655,7 @@
     });
     const visible = w >= 390 ? [0, 1, 2, 3, 4, 5, 6, 7] : w >= 248 ? [0, 2, 5, 7] : [0, 3, 7];
     visible.forEach((i) => txt(x(i), b + 20, years[i]));
-    if (rate && container !== "#compareChart")
+    if (rate && container !== "#compareChart" && container !== "#istanbulRateChart")
       chart
         .append("rect")
         .attr("x", x(state.period === "2023" ? 4.62 : 5.62))
@@ -1319,7 +1319,7 @@
     linePlot,
     download,
   });
-  const research = createResearch({ ...shared, models, hazard, showRoutes: explorer.showRoutes });
+  const research = createResearch({ ...shared, models, hazard, istanbul, linePlot, showRoutes: explorer.showRoutes });
   const laboratory = createLab({ ...shared, lab, flows, download });
   const pgaPages = ["pga", "pga-siralama", "pga-veri"];
   const pgaColumns = [["name","İl"],["pga","Ortalama (g)"],["low","En düşük (g)"],["high","En yüksek (g)"],["sd","Std. sapma (g)"],["sites","Model noktası"]];

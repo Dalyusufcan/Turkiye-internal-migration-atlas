@@ -88,6 +88,22 @@ class SiteTests(unittest.TestCase):
             self.assertAlmostEqual(r["p_holm_all"], running)
             self.assertGreaterEqual(r["p_holm_all"], r["p_holm"])
 
+    def test_istanbul_case_and_flow_margins(self):
+        case = self.data["istanbul"]
+        city = self.rows[33]
+        self.assertEqual((city["id"], case["id"], case["rank"]), ("34", "34", 38))
+        for period, indices in [("baseline", range(5)), ("2023", [5]), ("2024_2025", [6, 7])]:
+            result = case["periods"][period]
+            for direction, field in [("out", "departures"), ("in", "arrivals")]:
+                connections = [(p, sum(self.data["flows"][i][33][j] if direction == "out" else
+                                       self.data["flows"][i][j][33] for i in indices))
+                               for j, p in enumerate(self.rows) if j != 33]
+                total = sum(v for p, v in connections)
+                self.assertEqual(total, sum(city["years"][i][field] for i in indices))
+                self.assertEqual(result["flows"][direction]["total"], total)
+                self.assertAlmostEqual(result["flows"][direction]["high_share"],
+                                       sum(v for p, v in connections if p["pga"] >= .2)/total)
+
     def test_direction_and_annual_margins(self):
         flows = self.data["flows"]
         self.assertEqual(len(flows), 8)

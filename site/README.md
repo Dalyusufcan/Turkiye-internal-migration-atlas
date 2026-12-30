@@ -120,3 +120,14 @@ bu nedenle ön-kayıtlı bir doğrulama sınaması değildir. Üç tanımın her
 birinde dört model ve tüm 12 grup karşılaştırması için ayrı Holm
 düzeltmeleri raporlanır. Sürekli PGA modelinin dört testlik ailesi
 ayrı tutulur. Sonuçlar nedensellik göstermez.
+
+
+## İstanbul vaka analizi
+
+İstanbul'un il ortalaması PGA değeri, 81 il içindeki PGA sırası, 2018–2025
+yıllık göç hızları ve diğer 80 ilin nüfus ağırlıksız ortalaması karşılaştırılır.
+2018–2022, 2023 ve 2024–2025 dönemlerinin yıllık ortalama hız ve sayıları
+ayrı tutulur. Gelen ve giden akışların karşı ilinin PGA ≥ 0,20 g olma
+payı dönem toplamlarından, en büyük üç bağlantı kişi/yıl olarak
+hesaplanır. Tek il üzerinden nedensellik veya istatistiksel anlamlılık
+iddiası kurulmaz. Hesaplar `scripts/istanbul_case.py` modülünden üretilir.
