@@ -25,7 +25,7 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(path.read_text(encoding="utf8"), self.html)
             self.assertEqual(list(path.parent.iterdir()), [path])
         self.assertNotRegex(self.html, r'<(?:script|img|link)[^>]+(?:src|href)="https?://')
-        self.assertNotRegex(self.html, r'<!--(APP|DATA|D3|STYLE|LICENSES|RESEARCH|EXPLORE|DETAIL)-->|@latin(-ext)?@')
+        self.assertNotRegex(self.html, r'<!--(APP|DATA|D3|STYLE|LICENSES|RESEARCH|EXPLORE|DETAIL|LAB|LAB_SECTION)-->|@latin(-ext)?@')
         self.assertNotIn("@serif-", self.html)
         self.assertEqual(self.html.count("data:font/woff2;base64,"), 6)
         self.assertIn("SIL OPEN FONT LICENSE", self.html)
@@ -156,6 +156,29 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(info["06"]["sd"], .03760847)
         self.assertEqual(info["06"]["bins"][6], 86)
 
+    def test_laboratory_matches_primary_and_weight_limits(self):
+        lab = self.data["lab"]
+        self.assertEqual(len(lab["models"]), 288)
+        self.assertEqual(len(set(lab["regions"].values())), 26)
+        for period in ("2023", "2024_2025"):
+            for flow in ("in", "out"):
+                old = self.data["models"]["did"][period + "_" + flow]
+                row = lab["models"][f"{flow}Rate|full|{period}|all|equal"]
+                self.assertAlmostEqual(row["estimate"], old["estimate"])
+                self.assertAlmostEqual(row["intervals"]["95"][0], old["ci_low"])
+                self.assertAlmostEqual(row["intervals"]["95"][1], old["ci_high"])
+        for key, row in lab["models"].items():
+            self.assertAlmostEqual(row["affectedChange"] - row["otherChange"], row["estimate"])
+            self.assertEqual(len(row["annual"]), 8)
+            if key.endswith("pop2022"):
+                self.assertIsNone(row["intervals"])
+            else:
+                for level in ("90", "95", "99"):
+                    low, high = row["intervals"][level]
+                    self.assertLess(low, row["estimate"])
+                    self.assertGreater(high, row["estimate"])
+                self.assertGreater(row["intervals"]["99"][1], row["intervals"]["95"][1])
+
     def test_asset_integrity_and_script_allowlist(self):
         from base64 import b64encode
         from hashlib import sha256
@@ -172,7 +195,7 @@ class SiteTests(unittest.TestCase):
             build_site.verified_geometry("districts", "0" * 64)
         self.assertIn("default-src 'none'", self.html)
         scripts = re.findall(r"<script>(.*?)</script>", self.html, re.DOTALL)
-        self.assertEqual(len(scripts), 5)
+        self.assertEqual(len(scripts), 6)
         expected = {b64encode(sha256(src.encode()).digest()).decode() for src in scripts}
         self.assertEqual(set(re.findall(r"'sha256-([^']+)'", self.html)), expected)
         self.assertNotIn("@script-hashes@", self.html)
@@ -195,3 +218,4 @@ class SiteTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
