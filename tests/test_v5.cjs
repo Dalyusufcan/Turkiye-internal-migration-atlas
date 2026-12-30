@@ -4,7 +4,17 @@ const raw=fs.readFileSync(process.argv[2]||path.join(__dirname,"../dist/index.ht
 const data=JSON.parse(raw.split('id="payload">')[1].split("</script>")[0]);
 const scripts=[...raw.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 const ctx={console};vm.createContext(ctx);vm.runInContext(scripts[0],ctx);
-let drawnRoutes=[], routeClick=null, compareSeries=null, membership={}, fillById={}, motionPaths=[], motionRotate=[], arrowFills=[];
+let drawnRoutes=[], routeClick=null, compareSeries=null, membership={}, fillById={}, motionPaths=[], motionRotate=[], arrowFills=[], animations=[];
+function curveLength(d){
+ if(!d)return 100;
+ const [x,y,cx,cy,a,b]=d.match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi).map(Number);
+ let total=0,px=x,py=y;
+ for(let j=1;j<=100;j++){
+  const t=j/100,u=1-t,qx=u*u*x+2*u*t*cx+t*t*a,qy=u*u*y+2*u*t*cy+t*t*b;
+  total+=Math.hypot(qx-px,qy-py);px=qx;py=qy;
+ }
+ return total;
+}
 class Selection {
   constructor(items=[],selector="",tag=""){this.items=items;this.selector=selector;this.tag=tag}
   html(){return this}
@@ -12,7 +22,11 @@ class Selection {
   attr(key,value){
    if(key==="data-flow-membership"){membership=Object.fromEntries(this.items.map(p=>[p.id,value(p)]));}
    if(this.selector==="path"&&key==="fill"&&typeof value==="function"){fillById=Object.fromEntries(this.items.map(p=>[p.id,value(p)]));}
-   if(this.tag==="animateMotion"&&key==="path")motionPaths.push(value);
+   if(this.tag==="animateMotion"){
+    if(!this.animation){this.animation={};animations.push(this.animation)}
+    this.animation[key]=value;
+    if(key==="path")motionPaths.push(value);
+   }
    if(this.tag==="animateMotion"&&key==="rotate")motionRotate.push(value);
    if(key==="fill"&&typeof value==="string"&&value.startsWith("var(--flow-chevron-"))arrowFills.push(value);
    return this
@@ -20,7 +34,7 @@ class Selection {
   style(){return this}
   selectAll(selector){return new Selection([],selector)} data(items){this.items=items;if(this.selector==="g.route")drawnRoutes=items;return this} join(){return this}
   text(){return this} on(event,cb){if(this.selector==="g.route"&&event==="click")routeClick=cb;return this} classed(){return this}
-  each(cb){this.items.forEach(d=>cb.call({querySelector:()=>({getTotalLength:()=>100,getPointAtLength:x=>({x,y:0})})},d));return this}
+  each(cb){this.items.forEach(d=>cb.call({querySelector:()=>({getTotalLength:()=>curveLength(d.d),getPointAtLength:x=>({x,y:0})})},d));return this}
 }
 const d3={...ctx.d3,select:()=>new Selection(),selectAll:()=>new Selection()};
 const nodes=new Map();
@@ -142,7 +156,7 @@ console.log("Optional all-province mode, exact positive flows, zero-record CSV, 
 // Visual membership derives only from the displayed ranked directions.
 element("#flowMotion").checked=true;
 element("#flowCity").value="03";element("#flowYear").value="5";
-motionPaths=[];motionRotate=[];arrowFills=[];
+motionPaths=[];motionRotate=[];arrowFills=[];animations=[];
 element("#flowCity").onchange();
 assert.equal(drawnRoutes.length,6);
 assert.equal(membership["03"],"center");
@@ -154,7 +168,20 @@ assert.equal(membership["27"],"none","Unranked provinces are not colored");
 assert.equal(fillById["34"],"url(#flow-both-province)");
 assert.equal(fillById["20"],"var(--flow-province-in)");
 assert.equal(fillById["06"],"var(--flow-province-out)");
-assert.ok(drawnRoutes.every(r=>motionPaths.includes(r.d)),"Every ranked route animates on its own directed curve");
+function checkArrowTrains(){
+ for(const r of drawnRoutes){
+  const train=animations.filter(a=>a.path===r.d);
+  const duration=parseFloat(train[0]?.dur);
+  const length=curveLength(r.d);
+  const expected=Math.max(2,Math.ceil(length/(r.ranked?58:110)));
+  assert.equal(train.length,expected,"Every displayed curve gets a regularly spaced train");
+  assert.ok(train.every(a=>a.rotate==="auto"&&a.repeatCount==="indefinite"&&a.calcMode==="paced"&&parseFloat(a.dur)===duration));
+  for(let j=0;j<train.length;j++){
+   assert.ok(Math.abs(parseFloat(train[j].begin)+duration*(j+.5)/train.length)<1e-9,"Equal phase spacing");
+  }
+ }
+}
+checkArrowTrains();
 assert.ok(motionRotate.length>=6&&motionRotate.every(r=>r==="auto"));
 assert.ok(arrowFills.includes("var(--flow-chevron-in)")&&arrowFills.includes("var(--flow-chevron-out)"));
 assert.equal(element("#flowLegendBoth").hidden,false);
@@ -166,7 +193,15 @@ buttons.find(b=>b.dataset.way==="out").onclick();
 assert.equal(element("#flowLegendBoth").hidden,true);
 assert.equal(membership["34"],"out");
 assert.ok(Object.values(membership).every(m=>m!=="both"&&m!=="in"));
-console.log("Flow province membership, two-color overlap, direction arrows, and motion toggle PASS (DOM stub)");
+// In dense mode every positive connection in both directions has multiple moving arrows.
+buttons.find(b=>b.dataset.way==="both").onclick();
+animations=[];motionPaths=[];motionRotate=[];
+element("#flowAll").checked=true;element("#flowAll").onchange();
+assert.equal(drawnRoutes.length,160);
+assert.equal(membership["27"],"none","All-province view still highlights only ranked provinces");
+checkArrowTrains();
+assert.ok(animations.length>=320);
+console.log("Flow province membership, direction arrows, even spacing on every ranked/all route, and motion toggle PASS (DOM stub)");
 
 // Exercise the actual route function in isolation, with the existing map rendering stubbed.
 const app=fs.readFileSync(path.join(__dirname,"../site/app.js"),"utf8");

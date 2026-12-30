@@ -189,15 +189,20 @@ function createExplore({
       layer.append("path").attr("class","flow-arrow-static").attr("d",arrow)
         .attr("transform",`translate(${a.x} ${a.y})rotate(${angle})scale(${staticScale})`)
         .attr("fill",arrowColor(r)).attr("pointer-events","none");
-      // Native SVG motion follows each actual curve from origin to destination.
-      const arrows=Math.max(1,Math.min(4,Math.floor(length/(large?120:105))));
-      const duration=Math.max(1.5,length/115);
+      // A paced train of arrows covers every curve. Equal phase offsets give
+      // equal arc-length spacing, with fewer (but still multiple) arrows on
+      // the less prominent routes of the dense all-province view.
+      const spacing=r.ranked?(large?80:58):(large?145:110);
+      const arrows=Math.max(2,Math.ceil(length/spacing));
+      const duration=Math.max(.6,length/110);
+      // Prevent glyph overlap even on very short connections.
+      const arrowScale=Math.min(r.ranked?(large?1.7:1.15):(large?1.35:.85),length/arrows/18);
       for(let j=0;j<arrows;j++){
         const motion=layer.append("g").attr("class","flow-motion").attr("pointer-events","none");
-        motion.append("path").attr("d",arrow).attr("transform",`scale(${large?1.4:1})`)
+        motion.append("path").attr("d",arrow).attr("transform",`scale(${arrowScale})`)
           .attr("fill",arrowColor(r));
         motion.append("animateMotion").attr("path",r.d).attr("rotate","auto")
-          .attr("dur",duration+"s").attr("begin",(-duration*(j+.25)/arrows)+"s")
+          .attr("dur",duration+"s").attr("begin",(-duration*(j+.5)/arrows)+"s")
           .attr("repeatCount","indefinite").attr("calcMode","paced");
       }
     });

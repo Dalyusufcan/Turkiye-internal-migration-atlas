@@ -36,7 +36,9 @@
   --flow-chevron-in:#b3e0ff; --flow-chevron-out:#ffc1a9;
 }
 .flow-motion,.flow-arrow-static {pointer-events:none}
-@media(prefers-reduced-motion:reduce){.flow-motion{display:none}}
+.flow-arrow-static{display:none}
+.paused-flow .flow-arrow-static{display:inline}
+@media(prefers-reduced-motion:reduce){.flow-motion{display:none}.flow-arrow-static{display:inline}}
 .primary-lead h1 {font-size:clamp(36px,5vw,67px);max-width:1080px}
 .primary-research {display:grid;gap:17px}
 .primary-intro {display:flex;align-items:center;justify-content:space-between;gap:20px}
