@@ -73,6 +73,21 @@ class SiteTests(unittest.TestCase):
             tss = sum((change(p) - expected) ** 2 for p in self.rows)
             self.assertAlmostEqual(model["r_squared"], 1 - rss / tss)
 
+    def test_hazard_group_definitions_and_joint_holm(self):
+        groups = self.data["hazard"]["groups"]
+        ranked = sorted(self.rows, key=lambda p: (-p["pga"], p["id"]))
+        self.assertEqual(self.data["hazard"]["primary"], "fixed_020")
+        self.assertEqual(set(groups["fixed_020"]["ids"]), {p["id"] for p in ranked if p["pga"] >= .2})
+        self.assertEqual(set(groups["top_third"]["ids"]), {p["id"] for p in ranked[:27]})
+        self.assertEqual(set(groups["top_quartile"]["ids"]), {p["id"] for p in ranked[:21]})
+        tests = sorted((r for g in groups.values() for r in g["models"].values()), key=lambda r: r["p_raw"])
+        self.assertEqual(len(tests), 12)
+        running = 0
+        for i, r in enumerate(tests):
+            running = max(running, min(1, (12-i)*r["p_raw"]))
+            self.assertAlmostEqual(r["p_holm_all"], running)
+            self.assertGreaterEqual(r["p_holm_all"], r["p_holm"])
+
     def test_direction_and_annual_margins(self):
         flows = self.data["flows"]
         self.assertEqual(len(flows), 8)

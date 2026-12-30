@@ -72,3 +72,20 @@
 .flow-legend{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:12px;font-size:12px;font-weight:600}
 .flow-legend .toggle{margin-left:auto}
 @media(prefers-reduced-motion:reduce){.flow-legend .toggle{display:none}}
+
+/* PGA group sensitivity: every threshold remains visible on a common CI scale. */
+.hazard-controls {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.hazard-controls .switcher {max-width:100%;flex-wrap:wrap}
+.hazard-controls .switcher button {white-space:nowrap}
+.hazard-sensitivity {padding-top:14px;border-top:1px solid var(--line)}
+.hazard-sensitivity-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.hazard-alt {border:1px solid var(--line);border-radius:8px;padding:11px;min-width:0}
+.hazard-alt.hazard-active {border-color:var(--green)}
+.hazard-alt>button {width:100%;justify-content:space-between;flex-wrap:wrap;text-align:left;gap:6px;padding:3px 0 9px}
+.hazard-alt>button span,.hazard-alt-estimates span {color:var(--muted);font-size:11px}
+.hazard-alt-estimates {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.hazard-alt-estimates>div {display:grid;gap:3px;align-content:start;min-width:0}
+.hazard-alt-estimates strong {font-size:20px;letter-spacing:-.035em}
+.hazard-alt-estimates .hazard-interval {height:46px;margin:3px 0}
+@media(max-width:900px){.hazard-sensitivity-grid{grid-template-columns:1fr}}
+@media(max-width:500px){.hazard-controls .switcher button{font-size:11px}}

@@ -107,3 +107,16 @@ tarayıcı görsel kabul testi yerine geçmez.
 - `#pga`, `#pga-siralama`, `#pga-veri` bağımsız PGA alanıdır; seçili il ve model katmanı korunur. Göç keşfi ayrı metrik ve il bağlamına sahiptir.
 - Göç akışında ilk üç gelen ve ilk üç giden varsayılan görünüm; tek yönde ilk sekiz. Oklar yönü, ortak karekök kalınlık ölçeği kişi sayısını, yön içindeki ton ise göreli akış büyüklüğünü gösterir. Çift yön CSV'de 160 kayıt, tek yönde 80 kayıt. Hareket kapatılabilir ve azaltılmış hareket tercihi gözetilir.
 - V5 etkileşim mantığı testi: `node tests/test_v5.cjs dist/index.html`.
+
+
+## Alternatif PGA grupları
+
+Birincil gösterim: il ortalaması PGA ≥ 0,20 g (50 il / 31 il).
+Duyarlılık: PGA sıralamasının üst üçte biri (27/54) ve önceki üst çeyreği
+(21/60). Sıralama eşitliğinde il kodu kullanılır; sabit eşikte gerçek
+PGA ≥ 0,20 g kuralı uygulanır. Bu eşikler resmî risk sınıfları değildir.
+Eşikler önceki keşifsel sonuçlar görüldükten sonra kararlaştırılmıştır,
+bu nedenle ön-kayıtlı bir doğrulama sınaması değildir. Üç tanımın her
+birinde dört model ve tüm 12 grup karşılaştırması için ayrı Holm
+düzeltmeleri raporlanır. Sürekli PGA modelinin dört testlik ailesi
+ayrı tutulur. Sonuçlar nedensellik göstermez.
