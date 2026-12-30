@@ -98,6 +98,47 @@ console.log("Mersin/Gaziantep year-change regression and independent comparison 
 explorer.showRoutes("38");explorer.render("akis");assert.equal(list().length,6);
 console.log("Dual/single flow ranking, direction, 80/160 CSV records and research link PASS (DOM stub)");
 
+// Optional all-province view: exactly the positive directed records, but ranking stays concise.
+function checkAllRoutes(city,year,mode){
+ const dirs=mode==="both"?["in","out"]:[mode], n=mode==="both"?3:8;
+ const expected=dirs.flatMap(dir=>data.provinces.filter(p=>p.id!==city).map(p=>({
+  id:p.id,dir,n:dir==="in"?data.flows[year][+p.id-1][+city-1]:data.flows[year][+city-1][+p.id-1]
+ })).filter(r=>r.n>0));
+ assert.equal(drawnRoutes.length,expected.length);
+ const key=r=>[r.id,r.dir,r.n].join(":");
+ assert.deepEqual(Array.from(drawnRoutes,r=>key({id:r.p.id,dir:r.dir,n:r.n})).sort(),expected.map(key).sort());
+ assert.equal(list().length,dirs.length*n);
+ assert.equal(drawnRoutes.filter(r=>r.ranked).length,dirs.length*n);
+ assert.match(element("#flowShare").textContent,new RegExp(expected.length+" yönlü"));
+ assert.equal(element("#flowAll").checked,true);
+}
+for(const [city,year] of [["03",5],["33",4],["79",1],["79",3]]){
+ element("#flowCity").value=city;element("#flowYear").value=year;element("#flowCity").onchange();
+ element("#flowAll").checked=true;element("#flowAll").onchange();
+ for(const mode of ["both","in","out"]){
+  buttons.find(b=>b.dataset.way===mode).onclick();
+  checkAllRoutes(city,year,mode);
+  element("#saveRoutes").onclick();
+  assert.equal(download.body.split("\r\n").length,(mode==="both"?160:80)+1,"Zero records remain in CSV");
+ }
+}
+element("#flowCity").value="33";element("#flowYear").value="4";element("#flowCity").onchange();
+buttons.find(b=>b.dataset.way==="out").onclick();
+const nonRanked=drawnRoutes.find(r=>r.p.id==="27");
+assert.equal(nonRanked.rank,9);assert.equal(nonRanked.ranked,false);
+routeClick(null,nonRanked);
+assert.match(element("#flowCaption").innerHTML,/Gaziantep/);
+assert.equal(element("#otherCity").value,"27");
+element("#flowAll").checked=false;element("#flowAll").onchange();
+assert.equal(drawnRoutes.length,8);
+assert.equal(drawnRoutes.some(r=>r.p.id==="27"),false);
+assert.match(element("#flowCaption").innerHTML,/İstanbul/);
+element("#flowAll").checked=true;element("#flowAll").onchange();
+explorer.showRoutes("03");explorer.render("akis");
+assert.equal(element("#flowAll").checked,false);
+assert.equal(drawnRoutes.length,6);
+console.log("Optional all-province mode, exact positive flows, zero-record CSV, ranked reset and research link PASS (DOM stub)");
+
 // Visual membership derives only from the displayed ranked directions.
 element("#flowMotion").checked=true;
 element("#flowCity").value="03";element("#flowYear").value="5";

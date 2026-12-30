@@ -11,6 +11,11 @@
 #pgaRankRows .pga-selected, #pgaTableBody .pga-selected {background:var(--mint);border-radius:5px}
 #pgaTableBody button {padding:6px}
 #pgaRankRows .rankrow .bar {min-width:45px}
+#akis .filters {flex-wrap:wrap}
+#akis .filters .toggle {white-space:nowrap;flex-shrink:0}
+#flowMap .route.background-flow {opacity:.48}
+#flowMap .route.background-flow.muted {opacity:.20}
+#flowMap .route.background-flow.highlight,#flowMap .route.background-flow:hover {opacity:1}
 #flowTotal {display:flex;gap:14px;flex-wrap:wrap;white-space:normal;font-size:14px}
 #flowTotal span {display:inline-flex;align-items:center;gap:5px}
 #flowTotal .incoming, .flow-group-head .incoming {color:var(--green)}

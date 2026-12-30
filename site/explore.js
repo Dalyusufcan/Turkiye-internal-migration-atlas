@@ -32,7 +32,7 @@ function createExplore({
   const city = options("#flowCity", cityList, "31"),
     fy = options("#flowYear", yearOptions, 5);
   const other = $("#otherCity");
-  let way = "both",
+  let way = "both", allConnections = false,
     routes = [], selectedId = null, selectedWay = "out", active = false, chartManual = false;
   const motionPreference = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   function syncFlowMotion() {
@@ -115,8 +115,12 @@ function createExplore({
     });
     routes = groups.flatMap((g) => g.ranked);
     const best = groups.flatMap((g) => g.best);
-    // The map is a ranked view, never a superset created by a stale selection.
-    const retained = keep && best.find((r) => r.p.id === selectedId && r.dir === selectedWay);
+    // In the default view, selection never adds a route outside the visible ranking.
+    const rankedSet = new Set(best);
+    const drawn = allConnections
+      ? [...routes.filter(r => r.n > 0 && !rankedSet.has(r)), ...best.filter(r => r.n > 0)]
+      : best;
+    const retained = keep && drawn.find((r) => r.p.id === selectedId && r.dir === selectedWay);
     const selected = retained || best[0];
     if (!retained) active = false;
     other.innerHTML = cityOptions(provinces.filter((q) => q !== p));
@@ -125,10 +129,13 @@ function createExplore({
     $("#flowHeading").textContent = p.name+" · "+years[i]+(way === "both" ? " · İki yön" : way === "out" ? " · Verilen göç" : " · Alınan göç");
     $("#flowTotal").innerHTML = groups.map((g) => `<span class="${g.dir === "in" ? "incoming" : "outgoing"}">${g.dir === "in" ? "Gelen" : "Giden"} <b>${fmt(g.total)}</b></span>`).join("");
     $("#flowListTitle").textContent = way === "both" ? "En büyük akışlar" : way === "out" ? "En çok göç verilen 8 il" : "En çok göç alınan 8 il";
-    $("#flowShare").textContent = "Pay, ilgili yöndeki toplam göçe göre hesaplanır. Kalınlık iki yön arasında ortak; ton, yönün en büyük akışına göre değişir.";
+    $("#flowAll").checked = allConnections;
+    $("#flowShare").textContent = (allConnections
+      ? "Haritada " + fmt(drawn.length) + " yönlü akış var; sıralama ve renkli iller en büyük bağlantılara ait. Sıfır kişilik akış çizilmez. "
+      : "") + "Pay, ilgili yöndeki toplam göçe göre hesaplanır. Kalınlık iki yön arasında ortak; ton, yönün en büyük akışına göre değişir.";
     $("#saveRoutes").innerHTML = icons("download") + (way === "both" ? "160 bağlantıyı indir" : "80 bağlantıyı indir");
     const host = $("#flowMap");
-    host.setAttribute("aria-label", way === "both" ? "En çok alınan ve verilen üç göç akışı" : "En büyük sekiz göç akışı");
+    host.setAttribute("aria-label", allConnections ? "Seçilen ilin "+fmt(drawn.length)+" yönlü göç akışı" : way === "both" ? "En çok alınan ve verilen üç göç akışı" : "En büyük sekiz göç akışı");
     // Province fill encodes membership in the displayed ranking, not net migration.
     const incoming = new Set(best.filter(r=>r.dir==="in").map(r=>r.p.id));
     const outgoing = new Set(best.filter(r=>r.dir==="out").map(r=>r.p.id));
@@ -156,19 +163,18 @@ function createExplore({
     $("#flowLegendBoth").hidden = way !== "both";
     const large = host.clientWidth < 590, size = large ? 22 : 15;
     const lineWidth = d3.scaleSqrt([0, d3.max(best,(r)=>r.n)||1],[1.5, large?13:10]);
-    const drawn = best;
     const routeData = drawn.map((r)=>{
       const [x,y]=anchor(r.from), [a,b]=anchor(r.to);
       const length=Math.hypot(a-x,b-y)||1, lift=Math.min(195,length*.29);
       // Reversing direction reverses the normal, so reciprocal flows stay separate.
       const cx=Math.max(52,Math.min(1388,(a+x)/2-(b-y)/length*lift)),
         cy=Math.max(56,Math.min(752,(b+y)/2+(a-x)/length*lift));
-      return {...r,d:`M${x} ${y} Q${cx} ${cy} ${a} ${b}`};
+      return {...r,ranked:rankedSet.has(r),d:`M${x} ${y} Q${cx} ${cy} ${a} ${b}`};
     });
     const arcs=map.append("g").selectAll("g.route").data(routeData).join("g")
-      .attr("class","route").on("click",(_,r)=>highlightRoute(r));
+      .attr("class",r=>r.ranked?"route":"route background-flow").on("click",(_,r)=>highlightRoute(r));
     arcs.append("path").attr("d",r=>r.d).attr("fill","none").attr("stroke","transparent")
-      .attr("stroke-width",large?30:20);
+      .attr("stroke-width",r=>r.ranked?(large?30:20):Math.max(5,lineWidth(r.n)+3));
     arcs.append("path").attr("d",r=>r.d).attr("fill","none").attr("stroke",r=>r.paint)
       .attr("stroke-linecap","round").attr("stroke-width",r=>lineWidth(r.n));
     const arrowColor = r => r.dir === "in" ? "var(--flow-chevron-in)" : "var(--flow-chevron-out)";
@@ -198,7 +204,7 @@ function createExplore({
     syncFlowMotion();
     arcs.append("title").text(r=>`${r.from.name} → ${r.to.name} · ${fmt(r.n)} kişi · %${fmt(r.share*100,1)}`);
     const [x,y]=anchor(p);
-    // Place the origin first. Reserve space for all endpoint markers before naming other provinces.
+    // Label only the highest-ranked endpoints even when every route is shown.
     const taken = [];
     function badge(q, label, center) {
       const [a, b] = anchor(q),
@@ -224,7 +230,7 @@ function createExplore({
             )
               continue;
             if (
-              [p, ...drawn.map((r) => r.p)].some((d) => {
+              [p, ...best.map((r) => r.p)].some((d) => {
                 const [m, n] = anchor(d);
                 return left - size < m && m < left + w + size && top - size < n && n < top + h + size;
               })
@@ -241,7 +247,7 @@ function createExplore({
         .append("g")
         .attr("class", "map-tag")
         .on("click", () => {
-          if (!center) highlightRoute(drawn.find((r) => r.p === q));
+          if (!center) highlightRoute(best.find((r) => r.p === q));
         });
       g.append("path")
         .attr("d", `M${a} ${b}L${box.x + w / 2} ${box.y + h / 2}`)
@@ -269,12 +275,12 @@ function createExplore({
     }
 
     badge(p,p.name,true);
-    const endpoints = [...new Set(drawn.map((r)=>r.p))];
+    const endpoints = [...new Set(best.map((r)=>r.p))];
     endpoints.forEach(q=>badge(q,q.name,false));
     const markers=map.selectAll("g.endpoint").data(endpoints).join("g").attr("class","endpoint")
       .attr("transform",q=>"translate("+anchor(q)+")");
     markers.each(function(q){
-      const group=drawn.filter(r=>r.p===q), root=d3.select(this);
+      const group=best.filter(r=>r.p===q), root=d3.select(this);
       group.forEach((r,j)=>{
         const dx=group.length===2?(j===0?-size*.78:size*.78):0;
         const g=root.append("g").attr("transform",`translate(${dx},0)`).on("click",()=>highlightRoute(r));
@@ -298,6 +304,10 @@ function createExplore({
   }
   city.onchange = () => drawFlows();
   fy.onchange = () => drawFlows(true);
+  $("#flowAll").onchange = () => {
+    allConnections = $("#flowAll").checked;
+    drawFlows(true);
+  };
   // The comparison selector supports all 80 peers without changing the ranked map.
   other.onchange = () => { chartManual = true; drawRouteChart(); };
   all("[data-way]").forEach(
@@ -611,6 +621,7 @@ function createExplore({
       city.value = id;
       fy.value = 5;
       way = "both";
+      allConnections = false;
       selectedId = null;
       chartManual = false;
       active = false;
