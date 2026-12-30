@@ -1,10 +1,13 @@
 """Web paketinin veriyle tutarlılığını ve çevrimdışı kullanımını doğrula."""
 
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
 from statistics import fmean
+from urllib.parse import unquote
+from xml.etree import ElementTree as ET
 
 from scripts import build_flows, build_site
 from scripts.build_hazard import PROCESSED, read_csv
@@ -32,6 +35,19 @@ class SiteTests(unittest.TestCase):
         self.assertIn("Copyright 2010-2023 Mike Bostock", self.html)
         self.assertNotIn("data/raw/", self.html)
         self.assertNotIn("/workspace/", self.html)
+
+    def test_favicon_reuses_brand_mark(self):
+        matches = re.findall(r'<link rel="icon" type="image/svg\+xml" sizes="any" href="data:image/svg\+xml,([^"]+)">', self.html)
+        self.assertEqual(len(matches), 1)
+        icon = ET.fromstring(unquote(matches[0]))
+        brand = ET.fromstring(re.search(r'<a[^>]+class="brand"[^>]*>\s*(<svg.*?</svg>)', self.html, re.S)[1])
+        self.assertEqual(icon.get("viewBox"), brand.get("viewBox"))
+        self.assertEqual([p.get("d") for p in icon.findall("{*}path")],
+                         [p.get("d") for p in brand.findall("{*}path")])
+        for p in icon.findall("{*}path"):
+            self.assertNotIn("var(", str(p.attrib))
+        self.assertIn("prefers-color-scheme:dark", icon.find("{*}style").text)
+        self.assertIn("img-src data:", self.html)
 
     def test_annual_counts_rates_and_joins(self):
         source = read_csv(PROCESSED / "analysis_dataset.csv")
