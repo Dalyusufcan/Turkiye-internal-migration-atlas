@@ -41,6 +41,10 @@ Eşikler ilk keşifsel sonuçlar incelendikten sonra belirlendi; resmî risk sı
 
 [Atlas: birincil araştırma ve duyarlılık](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/#arastirma) · [Sürekli PGA analizi](docs/migration_analysis.md) · [Model sonuçları](data/analysis/pga_tests.csv) · [İl bazında dağılımlar](docs/migration_scatter.svg) · [Grup modeli kodu](scripts/hazard_models.py)
 
+**Deprem bölgesi dışında sonuç nasıl değişiyor?** 0,20 g eşiğinde 11 il çıkarıldığında 42 il ile diğer 28 il kalır. 2023 göç verme hızındaki değişim farkı +6,38’den +1,54 binde puana iner (%95 GA −1,06 ile +4,15). Her iki güven aralığı da sıfırı içerir. Bu iki tahmin arasındaki fark ayrıca sınanmadı. Türkiye sıralaması sabit kalır ve 70 ilin hızları, çıkarılan illerle göçü de içerir.
+
+**Akışlar hangi yöne gitti?** 0,20 g ve üzerindeki illerden göç edenler arasında eşiğin altındaki illere gidenlerin payı 2018–2022’de %34,61, 2023’te %38,00 ve 2024–2025’te %34,81 oldu. Bunlar dönem toplamlarından hesaplanan betimsel oranlardır. Taşınma nedenlerini göstermez.
+
 ### 2. Depremlerden doğrudan etkilenen 11 ilde göç nasıl değişti?
 
 Strateji ve Bütçe Başkanlığının 11 ilini kalan 70 ille karşılaştırıyoruz. Bu grup, PGA sıralamasından bağımsızdır.
@@ -63,11 +67,16 @@ Strateji ve Bütçe Başkanlığının 11 ilini kalan 70 ille karşılaştırıy
 |---|---|
 | [Araştırma](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/#arastirma) | Ana ve ikinci soru, güven aralıkları, PGA grup duyarlılığı, İstanbul vaka analizi |
 | [Keşfet](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/#harita) | Göç haritaları, il/yıl karşılaştırmaları, ısı haritası, sıralamalar ve veri tabloları |
+| [İl profili](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/#profil?il=34&yil=2023) | Nüfus, göç, PGA, bağlantılar ve diğer 80 ilin eğilimi |
+| [Dönem farkı](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/#fark?il=44&olcut=outRate&ilk=baseline&son=2023) | 81 ilin iki dönem arasındaki hız farkı, ortak ölçek ve CSV |
+| [PGA akışları](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/#yonler) | Çıkış ve varış gruplarına göre Sankey diyagramı, pay değişimi ve CSV |
 | [Göç akışları](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/#akis) | İlk üç gelen ve ilk üç giden bağlantı; tek yönde ilk sekiz veya tüm iller; yönlü hareketli oklar ve yıllık iki yönlü grafik |
 | [PGA haritası](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/#pga) | İl ortalaması, özgün model ızgarası, enterpolasyonla sürekli yüzey, ilçe ve yerleşim katmanları, PGA sıralaması ve veri tablosu |
 | [Laboratuvar](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/#laboratuvar) | 288 dayanıklılık yapılandırması, normalleşme, z-skoru ve göç akış payları |
 
 Atlas, Python ile üretilen verileri ve D3 tabanlı görselleştirmeleri tek bir HTML dosyasında birleştirir. Açık/koyu tema, CSV dışa aktarımı ve hareketi kapatma seçenekleri içerir. Çalışırken harici API, CDN veya arka uç sunucusu gerekmez.
+
+Üst menüdeki **Paylaş ve sun** simgesiyle görünüm bağlantısını kopyalayabilir, haritaları ve grafikleri SVG veya PNG olarak indirebilir ve sunumu başlatabilirsiniz. Örnek olarak [2022 Mersin çıkışlarını](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/#akis?il=33&yil=2022&yon=out) açın.
 
 ## Veri ve yöntem
 
@@ -118,6 +127,7 @@ node tests/test_pga.cjs dist/index.html
 node tests/test_lab.cjs dist/index.html
 node tests/test_research.cjs dist/index.html
 node tests/test_v5.cjs dist/index.html
+node tests/test_views.cjs dist/index.html
 ```
 
 İlk dört üretim komutuna `--check` eklenerek dosyalar değiştirilmeden doğrulanabilir. Depoda bulunan akış matrisinin doğrulanması site üretiminin parçasıdır; ham akış sorgusunu yeniden almak için [kaynak notlarını](data/sources.md#iller-arası-göç-akışları) takip edin. Yeni grup, İstanbul ve laboratuvar hesapları site üretimi sırasında gerçekleştirilir. JavaScript testleri gerçek tarayıcıda görsel kabul testi yerine geçmez.

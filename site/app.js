@@ -1399,6 +1399,8 @@
       } else {
         control.value = selected(key,control.value,Array.from(control.options, o => o.value));
       }
+      if (restore && page === "karsilastir" && control.dataset.previous !== undefined)
+        control.dataset.previous = control.value;
     }
     if (["harita","profil","fark",...pgaPages].includes(page)) {
       const id = cityId("il",state.city.id);

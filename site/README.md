@@ -24,6 +24,10 @@ Açılış sayfasındaki birincil soru, 2023 depremlerinden sonra uzun dönemli 
 
 Duyarlılık kartlarında üç grup tanımı ortak ölçekte karşılaştırılır; sıralama eşitliğinde il kodu kullanılır. İller eşit ağırlıklıdır. Grup modellerinde 26 İBBS-2 bölgesinde CR2/Satterthwaite kullanılır, her grup için dört ve tüm gruplar için toplam 12 test ayrı Holm aileleri olarak raporlanır. Sürekli PGA regresyonunun dört testlik düzeltmesi ayrı tutulur. Eşikler keşifseldir, resmî deprem risk sınıfları veya ön-kayıtlı sınamalar değildir. Sonuçlar nedensel değildir. Üretim: [hazard_models.py](../scripts/hazard_models.py).
 
+### Deprem bölgesi hariç duyarlılık
+
+Ulusal sıralamayı değiştirmeden SBB grubundaki 11 il gözlemden çıkarılır. Kalan 70 ilde 0,20 g tanımında 42/28, üst üçte birde 23/47 ve üst çeyrekte 18/52 il vardır. Bu illerin hızlarından deprem bölgesiyle akışlar düşülmez. 23 İBBS-2 kümesinde CR2 ve Satterthwaite hesabı tekrarlanır. Holm düzeltmesi bu alt örneklemde ayrı yapılır. Yan yana gösterilen tahminler arasında anlamlılık testi yapılmaz.
+
 ### İstanbul vaka analizi
 
 İstanbul'un il ortalaması PGA değeri, 81 il içindeki PGA sırası ve 2018–2025 yıllık göç hızları diğer 80 ilin eşit ağırlıklı ortalamasıyla karşılaştırılır. 2018–2022, 2023 ve 2024–2025 dönemlerinin yıllık ortalama hız ve sayıları ayrı tutulur. Gelen ve giden akışların karşı ilinin PGA ≥ 0,20 g olma payı dönem toplamlarından, en büyük üç bağlantı kişi/yıl olarak hesaplanır. Tek il üzerinden anlamlılık veya nedensellik iddiası kurulmaz. Üretim: [istanbul_case.py](../scripts/istanbul_case.py).
@@ -35,11 +39,22 @@ Duyarlılık kartlarında üç grup tanımı ortak ölçekte karşılaştırıl�
 ## Keşfet
 
 - **Harita.** Yıl ve il seçimi, yılları sırayla oynatma, göç hızları, il sıralamaları ve kişi sayıları. Sabit renk ölçekleri yıllar arası karşılaştırmayı kolaylaştırır. Haritaya dokunarak veya il adını arayarak seçim yapılır. Dar ekranlarda etiketler çakıştığında daha az il gösterilir. Yakınlaştırmak için harita düğmeleri kullanılabilir.
+- **İl profili** aynı ekranda nüfus, giren ve çıkan kişi sayıları, net göç, il sıralamasındaki PGA, en büyük bağlantılar ve üç hızın dönem farklarını birleştirir. Yıl seçimi grafikten de yapılabilir.
+- **Dönem farkı** haritasında her il için ikinci dönemin ortalama hızından birincininki çıkarılır. Alınan, verilen ve net hızlar için 2018–2022 ve 2024–2025 ortalamaları ile sekiz ayrı yıl seçilebilir. Renkler ±25 binde puanda doygunlaşır. CSV dosyası tam değerleri beş ondalıkla verir.
+- **PGA akışları** her yönlü kaydı çıkış ve varış grubuna bir kez ekler. Şerit kalınlıkları yıllık ortalamayı, renkler çıkış grubunu gösterir. Tablodaki payın paydası o dönemde ilgili çıkış grubundan göç edenlerin toplamıdır. Referans payı da 2018–2022 toplamlarından hesaplanır.
 - **Göç akışları.** Seçilen il ve yıl için varsayılan çift yönlü görünümde en büyük üç gelen ve üç giden akış gösterilir; Gelenler/Gidenler seçenekleri ilgili yöndeki ilk sekizi açar. **Tüm iller** seçeneği seçili yöndeki bütün pozitif bağlantıları (en çok 80; çift yönlü en çok 160) çizer. Sıralama, il renkleri ve uç nokta etiketleri yalnızca öne çıkan bağlantıları vurgular. Aynı il iki sıralamadaysa çift renkli desen kullanılır; bu desen bir oran değildir. Oklar yönü, ortak karekök kalınlık ölçeği kişi sayısını ve yön içindeki ton göreli büyüklüğü gösterir. Her bağlantıda eşit aralıklı hareketli oklar bulunur; yoğun görünümde aralıklar daha geniştir. Hareket kapatılabilir ve cihazın azaltılmış hareket tercihi gözetilir. Haritadan bir bağlantıyı seçerek iki yönün yıllık sayılarını inceleyin; karşı il menüsü haritadaki sıralamayı değiştirmeden bütün 80 ili karşılaştırır. Yıl değiştiğinde görünüm dışı kalan eski bağlantı çizilmez. Çizgiler seyahat güzergâhı değildir. CSV dışa aktarımı sıfırları da korur: tek yön 80, çift yön 160 veya üst menüde tüm 51.840 yönlü kayıt.
 - **Karşılaştır.** İki yıl aynı renk ölçeğinde haritalanır. İki ilin sekiz yıllık serisi ve seçili yıllar arasındaki değişimi birlikte gösterilir.
 - **Isı haritası.** 81 il ve sekiz yıl tek tabloda gösterilir. Yıl başlıklarıyla sıralama yapabilirsiniz. Küçük ekranlarda tüm yılları görebilmeniz için hücre değerleri başlangıçta gizlenir. Hücreye dokunun veya “Değerleri yaz” seçeneğini açın.
 - **Sıralama.** Hız, sıralama yönü ve yıl seçilebilir. Animasyon kullanıcı başlattığında oynar. Çubuk ölçeği oynatma boyunca sabittir.
 - **Veri tablosu.** Yıl, il grubu ve ad filtreleri, sütun sıralama ve CSV indirme. Üst menüden tüm panel veya tek bir yıl indirilebilir. Filtreli dışa aktarım için tablodaki indirme düğmesini kullanın. CSV dosyaları UTF-8 BOM, noktalı virgül alan ayracı ve ondalık virgül kullanır. İl kodlarını metin olarak içe aktarın.
+
+## Paylaşım, görseller ve sunum
+
+Üst çubuktaki **Paylaş ve sun** simgesini kullanın. Kopyalanan bağlantı, açık görünümün il, yıl, yön, dönem ve filtre seçimlerini adresin `#` işaretinden sonraki kısmında taşır. Örneğin `#akis?il=33&yil=2022&yon=out` Mersin’in 2022 çıkışlarını açar. Arama kutusundaki metin de bağlantıya eklenebilir. Çevrimdışı dosyadan oluşturulan bağlantı GitHub Pages adresini kullanır. Tema, kaydırma konumu ve serbest yakınlaştırma paylaşılmaz.
+
+Görsel listesi açık ekrandaki harita ve grafiklere göre değişir. SVG düzenlenebilir vektör katmanlarını korur. Sürekli PGA yüzeyi, üzerinde vektör sınırları bulunan gömülü piksellerden oluşur. PNG dışa aktarımı tarayıcıda yapılır. Kaynaklar ve rapor başlığı görsele eklenir. Tabloları CSV olarak indirebilirsiniz.
+
+**Sunum modunu aç** menüleri gizler. Tam ekran desteklenmese de sade görünüm korunur. Esc tuşu veya **Sunumu bitir** düğmesiyle çıkabilirsiniz.
 
 ## PGA haritası
 
