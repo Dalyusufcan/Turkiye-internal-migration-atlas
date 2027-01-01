@@ -154,7 +154,7 @@ def payload():
 
 def render():
     assets = vendor_assets(WEB / "vendor")
-    style = "\n".join((WEB / name).read_text(encoding="utf-8") for name in ("style.css", "atlas.css", "detail.css", "lab.css", "v5.css"))
+    style = "\n".join((WEB / name).read_text(encoding="utf-8") for name in ("style.css", "atlas.css", "detail.css", "lab.css", "v5.css", "views.css"))
     for subset in ("latin", "latin-ext"):
         font = f"inter-{subset}-wght-normal.woff2"
         style = style.replace(f"@{subset}@", base64.b64encode(assets[font]).decode())
@@ -172,11 +172,12 @@ def render():
                        ("DETAIL", (WEB / "detail.js").read_text(encoding="utf-8")),
                        ("LAB_SECTION", (WEB / "lab.html").read_text(encoding="utf-8")),
                        ("LAB", (WEB / "lab.js").read_text(encoding="utf-8")),
+                       ("VIEWS", (WEB / "views.js").read_text(encoding="utf-8")),
                        ("APP", (WEB / "app.js").read_text(encoding="utf-8"))):
         marker = f"<!--{key}-->"
         if html.count(marker) != 1:
             raise ValueError(f"Şablonda {marker} eksik ya da yineleniyor.")
-        if key in {"D3", "APP", "DETAIL", "EXPLORE", "RESEARCH", "LAB"}:
+        if key in {"D3", "APP", "DETAIL", "EXPLORE", "RESEARCH", "LAB", "VIEWS"}:
             digest = base64.b64encode(hashlib.sha256(value.encode()).digest()).decode()
             script_hashes.append(f"'sha256-{digest}'")
         html = html.replace(marker, value)

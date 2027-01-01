@@ -28,7 +28,7 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(path.read_text(encoding="utf8"), self.html)
             self.assertEqual(list(path.parent.iterdir()), [path])
         self.assertNotRegex(self.html, r'<(?:script|img|link)[^>]+(?:src|href)="https?://')
-        self.assertNotRegex(self.html, r'<!--(APP|DATA|D3|STYLE|LICENSES|RESEARCH|EXPLORE|DETAIL|LAB|LAB_SECTION)-->|@latin(-ext)?@')
+        self.assertNotRegex(self.html, r'<!--(APP|DATA|D3|STYLE|LICENSES|RESEARCH|EXPLORE|DETAIL|LAB|LAB_SECTION|VIEWS)-->|@latin(-ext)?@')
         self.assertNotIn("@serif-", self.html)
         self.assertEqual(self.html.count("data:font/woff2;base64,"), 6)
         self.assertIn("SIL OPEN FONT LICENSE", self.html)
@@ -242,7 +242,7 @@ class SiteTests(unittest.TestCase):
             build_site.verified_geometry("districts", "0" * 64)
         self.assertIn("default-src 'none'", self.html)
         scripts = re.findall(r"<script>(.*?)</script>", self.html, re.DOTALL)
-        self.assertEqual(len(scripts), 6)
+        self.assertEqual(len(scripts), 7)
         expected = {b64encode(sha256(src.encode()).digest()).decode() for src in scripts}
         self.assertEqual(set(re.findall(r"'sha256-([^']+)'", self.html)), expected)
         self.assertNotIn("@script-hashes@", self.html)

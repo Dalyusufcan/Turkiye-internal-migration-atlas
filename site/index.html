@@ -86,6 +86,7 @@
    </div>
    <div class="primary-continuous"><h3>PGA sürekli değişken olarak</h3><p class="sub">0,10 g daha yüksek PGA başına göç hızı değişimi (binde puan).</p><div id="hazardSlopes"></div></div>
    <p class="note">0,20 g analitik bir eşiktir, resmî tehlike sınıfı değildir; üst üçte bir (27/81) ve üst çeyrek (21/81) sıralamaya dayalı alternatiflerdir. Eşikler ilk sonuçlar incelendikten sonra kararlaştırıldığından karşılaştırmalar keşifseldir; en küçük p değerini seçmeyiz. Grup farkında 26 İBBS-2 bölgesinde CR2 ve Satterthwaite t yaklaşımı kullanıldı. Her eşik için 4 test ve üç eşik birlikte 12 test için Holm düzeltmesi ayrı ayrı gösterilir; sürekli PGA modelinin mevcut 4 test düzeltmesi korunur. %95 güven aralıkları noktasaldır. Anlamlı ilişki bulunmaması, etkinin kesinlikle olmadığı anlamına gelmez; karşılaştırmalar nedensellik kurmaz.</p>
+   <a href="#yonler" class="link">PGA grupları arasındaki göçü incele <svg><use href="#right"/></svg></a>
    <a href="#pga" class="link">PGA haritasını incele <svg><use href="#right"/></svg></a>
   </article>
   <article id="istanbulStudy" class="panel istanbul-study">
@@ -137,6 +138,7 @@
  <nav id="tabs" hidden aria-label="Keşfet görünümleri">
   <a href="#harita"><svg><use href="#map"/></svg>Harita</a>
   <a href="#akis"><svg><use href="#arcs"/></svg>Göç akışları</a>
+  <a href="#yonler"><svg><use href="#net"/></svg>PGA akışları</a>
   <a href="#karsilastir"><svg><use href="#compare"/></svg>Karşılaştır</a>
   <a href="#matris"><svg><use href="#matrix"/></svg>Isı haritası</a>
   <a href="#siralama"><svg><use href="#bars"/></svg>Sıralama</a>
@@ -147,6 +149,31 @@
   <a href="#pga-siralama"><svg><use href="#bars"/></svg>PGA sıralaması</a>
   <a href="#pga-veri"><svg><use href="#table"/></svg>PGA veri tablosu</a>
  </nav>
+ <section id="yonler" hidden>
+  <div class="page-head">
+   <div><h1>PGA grupları arasında göç</h1><p>İller arası göçü çıkıştan varışa izle. Şerit kalınlığı yıllık kişi sayısını, renk çıkış grubunu gösterir.</p></div>
+   <div class="filters">
+    <select id="bandGroup" aria-label="Yüksek PGA tanımı"><option value="fixed_020">≥ 0,20 g</option><option value="top_third">Üst üçte bir</option><option value="top_quartile">Üst çeyrek</option></select>
+    <select id="bandPeriod" aria-label="Akış dönemi"></select>
+   </div>
+  </div>
+  <article class="panel">
+   <div class="row"><h2 id="bandHeading"></h2><button class="link" id="bandCsv"><svg><use href="#download"/></svg>CSV indir</button></div>
+   <div class="band-layout">
+    <svg id="bandChart" viewBox="0 0 700 356" role="img" aria-labelledby="bandHeading" aria-describedby="bandNote"></svg>
+    <div id="bandShares" aria-live="polite"></div>
+   </div>
+   <p class="note" id="bandNote">Solda çıkış ili, sağda varış ili yer alır. Her hareket bir kez sayılır. Aynı gruptaki farklı iller arasındaki akışlar da dahildir. Çok yıllı dönemlerde kişi sayısı yıllık ortalamadır. Paylar dönem toplamlarından hesaplanır. Bu veriler kişilerin taşınma nedenini göstermez.</p>
+  </article>
+  <article class="panel report">
+   <h2>Çıkış grubuna göre varış payları</h2>
+   <div class="scroll"><table aria-label="Gruplar arasındaki dört göç yönü">
+    <thead><tr><th>Çıkış → Varış</th><th>Yıllık kişi</th><th>Çıkışta pay</th><th>2018–2022 payı</th><th>Fark (yüzde puan)</th></tr></thead>
+    <tbody id="bandRows"></tbody>
+   </table></div>
+   <p class="note">Yüksek PGA, seçilen analitik tanıma giren illeri ifade eder. Diğer iller de deprem tehlikesi taşıyabilir. Yuvarlama nedeniyle toplamlar küçük farklılıklar gösterebilir.</p>
+  </article>
+ </section>
  <section id="akis" hidden>
   <div class="page-head"><div><h1>İller arası göç akışları</h1><p>Haritada bir il seç. En büyük üç gelen ve üç giden akışı birlikte incele; tek yönü seçerek ilk sekizi gör veya tüm bağlantıları aç.</p></div>
    <div class="filters"><select id="flowCity" aria-label="Akışların merkez ili"></select><select id="flowYear" aria-label="Akış yılı"></select>
@@ -357,6 +384,7 @@
 <script><!--EXPLORE--></script>
 <script><!--DETAIL--></script>
 <script><!--LAB--></script>
+<script><!--VIEWS--></script>
 <script><!--APP--></script>
 </body>
 </html>

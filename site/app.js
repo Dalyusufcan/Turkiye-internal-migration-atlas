@@ -1319,6 +1319,7 @@
   });
   const research = createResearch({ ...shared, models, hazard, istanbul, linePlot, showRoutes: explorer.showRoutes });
   const laboratory = createLab({ ...shared, lab, flows, download });
+  const views = createViews({ ...shared, hazard, flows, download });
   const pgaPages = ["pga", "pga-siralama", "pga-veri"];
   const pgaColumns = [["name","İl"],["pga","Ortalama (g)"],["low","En düşük (g)"],["high","En yüksek (g)"],["sd","Std. sapma (g)"],["sites","Model noktası"]];
   let pgaSort = "pga", pgaAsc = false, pgaRows = [];
@@ -1380,7 +1381,7 @@
       if(a.hash==="#"+key)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
     });
     explorer.stopRace();
-    if(!nextPga)explorer.render(state.page);
+    if(!nextPga) { explorer.render(state.page); views.render(state.page); }
     if($("#atlas").classList.contains("expanded"))expand();
     stop();tip.hidden=true;
     $("#filterYear").value=state.year;

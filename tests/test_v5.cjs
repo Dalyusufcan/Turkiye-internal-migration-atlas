@@ -291,7 +291,7 @@ const rctx={
  terrain:{clear(){rctx.state.grid=rctx.state.smooth=rctx.state.focus=false},change(mode){rctx.state.grid=mode==="grid";rctx.state.smooth=mode==="smooth"}},
  $:k=>({...element(k),classList:{contains:()=>false},scrollIntoView(){}}),
  all:k=>k==="#tabs a"?nav.slice(0,6):k==="main>section"?sections:k==="nav a"?nav:[],
- explorer:{stopRace(){},render(){}},research:{drawStory(){}},laboratory:{render(){}},renderAnalysis(){},stop(){},tip:{},expand(){},resizeMap(){},renderMap(){renders.push(rctx.state.metric)},renderTable(){},pgaRanking(){},pgaTable(){},window:{scrollTo(){}}
+ views:{render(){}},explorer:{stopRace(){},render(){}},research:{drawStory(){}},laboratory:{render(){}},renderAnalysis(){},stop(){},tip:{},expand(){},resizeMap(){},renderMap(){renders.push(rctx.state.metric)},renderTable(){},pgaRanking(){},pgaTable(){},window:{scrollTo(){}}
 };
 vm.createContext(rctx);vm.runInContext(routeSrc,rctx);
 const go=hash=>{rctx.location.hash="#"+hash;rctx.route();};
