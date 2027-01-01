@@ -588,7 +588,7 @@ function createDetailMap({
       [width, height],
     ]);
   }
-  function enter(p = state.city) {
+  function enter(p = state.city, immediate = false) {
     if (!enabled()) return;
     const keep = !state.focus && state.smooth ? point : null;
     if (!state.focus) {
@@ -609,7 +609,7 @@ function createDetailMap({
       showReading();
     }
     $("#district").value = "";
-    fitProvince();
+    fitProvince(immediate);
   }
   function leave(immediate = false) {
     if (!state.focus) return;
@@ -748,6 +748,17 @@ function createDetailMap({
     showDetails,
     chosen,
     step,
+    change,
+    restoreFocus(district, labels) {
+      enter(state.city, true);
+      state.labels = labels;
+      if (district !== null && districts.some((_,i) => String(i) === district)) {
+        selected = districts[+district];
+        $("#district").value = district;
+      }
+      renderMap();
+      fitProvince(true);
+    },
     clear,
     leave,
     fitProvince,

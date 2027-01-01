@@ -523,7 +523,8 @@
   $("#expandMap").onclick = expand;
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || modal.open) return;
-    if ($("#atlas").classList.contains("expanded")) expand();
+    if (document.body.classList.contains("presenting")) leavePresentation();
+    else if ($("#atlas").classList.contains("expanded")) expand();
     else if (state.focus) terrain.leave();
   });
 
@@ -655,7 +656,7 @@
     });
     const visible = w >= 390 ? [0, 1, 2, 3, 4, 5, 6, 7] : w >= 248 ? [0, 2, 5, 7] : [0, 3, 7];
     visible.forEach((i) => txt(x(i), b + 20, years[i]));
-    if (rate && container !== "#compareChart" && container !== "#istanbulRateChart")
+    if (rate && container === "#groupChart")
       chart
         .append("rect")
         .attr("x", x(state.period === "2023" ? 4.62 : 5.62))
@@ -1360,8 +1361,118 @@
   };
   $("#pgaTableCsv").onclick=()=>pgaCsv(pgaRows,"pga-il-istatistikleri");
   $("#pgaRankCsv").onclick=()=>pgaCsv(provinces.map(pgaRecord).sort((a,b)=>($("#pgaOrder").value==="desc"?-1:1)*(a.pga-b.pga)),"pga-il-siralamasi");
+  // Only read known controls and valid options from the fragment. No remote state.
+  const fieldsByPage = {
+    akis: {il:"flowCity", yil:"flowYear", tum:"flowAll", hareket:"flowMotion"},
+    yonler: {grup:"bandGroup", donem:"bandPeriod"},
+    profil: {olcut:"profileRate"},
+    fark: {olcut:"diffRate", ilk:"diffBase", son:"diffPeriod"},
+    karsilastir: {olcut:"compareMetric", a:"leftCity", b:"rightCity", ilk:"leftYear", son:"rightYear"},
+    matris: {olcut:"heatMetric", ara:"heatSearch", deger:"heatValues"},
+    siralama: {olcut:"raceMetric", sira:"raceOrder"},
+    veri: {ara:"query", grup:"filterGroup"},
+    "pga-veri": {ara:"pgaQuery"},
+    "pga-siralama": {sira:"pgaOrder"},
+    pga: {ilceler:"showDistricts", yerlesim:"showUrban", noktalar:"showNodes"},
+    laboratuvar: {olcut:"labMetric", baz:"labBaseline", donem:"labPeriod", ornek:"labSample",
+      agirlik:"labWeight", guven:"labConfidence", il:"labCity", yon:"labWay"},
+  };
+  function viewParams(page, restore) {
+    const params = restore || new URLSearchParams();
+    const selected = (key, current, options) => {
+      if (!restore) params.set(key, current);
+      return options.find(v => String(v) === params.get(key)) ?? current;
+    };
+    const flag = (key, current) => selected(key, current ? 1 : 0, [0,1]) === 1;
+    const cityId = (key, id) => selected(key, id, provinces.map(p => p.id));
+    const year = (key,i) => years.indexOf(selected(key, years[i], years));
+    const filters = Object.hasOwn(fieldsByPage, page) ? fieldsByPage[page] : {};
+    for (const [key, id] of Object.entries(filters)) {
+      const control = $("#" + id);
+      if (control.type === "checkbox") {
+        control.checked = flag(key,control.checked);
+      } else if (control.type === "search") {
+        if (restore && params.has(key)) control.value = params.get(key).slice(0,80);
+        else if (control.value) params.set(key,control.value);
+      } else if (["flowYear","leftYear","rightYear"].includes(id)) {
+        control.value = year(key, +control.value);
+      } else {
+        control.value = selected(key,control.value,Array.from(control.options, o => o.value));
+      }
+    }
+    if (["harita","profil","fark",...pgaPages].includes(page)) {
+      const id = cityId("il",state.city.id);
+      if (restore && params.has("il")) { state.city = findCity(id); state.cityChosen = true; }
+    }
+    if (["harita","profil","veri"].includes(page)) state.year = year("yil", state.year);
+    if (page === "harita") state.metric = selected("olcut",state.metric,["netRate","inRate","outRate"]);
+    if (page === "pga" || page === "harita") state.labels = flag("etiket",state.labels);
+    if (page === "pga") {
+      const layer = restore ? pgaView : state.grid ? "grid" : state.smooth ? "smooth" : "mean";
+      pgaView = selected("katman",layer,["grid","smooth","mean"]);
+      if (!restore && state.focus) {
+        params.set("odak","1");
+        if ($("#district").value) params.set("ilce",$("#district").value);
+      }
+    }
+    if (page === "veri") {
+      state.sort = selected("sutun",state.sort,columns.map(c=>c[0]));
+      state.asc = flag("artan",state.asc);
+    }
+    if (page === "pga-veri") {
+      pgaSort = selected("sutun",pgaSort,pgaColumns.map(c=>c[0]));
+      pgaAsc = flag("artan",pgaAsc);
+    }
+    if (page === "laboratuvar") laboratory.selection(selected);
+    if (page === "arastirma" || page === "deprem") research.selection(selected,!!restore);
+    explorer.selection(page, {selected, flag, cityId, year, restore});
+    return params;
+  }
+  function sharedUrl() {
+    const page = pgaMode && state.page === "harita" ? "pga" :
+      state.page === "arastirma" && $("#deprem").getBoundingClientRect().top < innerHeight/2 ? "deprem" : state.page;
+    const base = location.protocol === "file:" ? "https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/" :
+      location.origin + location.pathname;
+    return base + "#" + page + "?" + viewParams(page);
+  }
+  $("#shareView").onclick = () => {
+    openDialog("Paylaş ve sun", $("#sharing").innerHTML);
+    const url = $("#viewAddress");
+    url.value = sharedUrl();
+    url.onfocus = () => url.select();
+    $("#copyView").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(url.value);
+        $("#shareFeedback").textContent = "Bağlantı kopyalandı.";
+      } catch {
+        url.focus();
+        url.select();
+        $("#shareFeedback").textContent = "Bağlantıyı seçtik. Kopyalama komutunu kullanabilirsin.";
+      }
+    };
+    $("#present").onclick = () => {
+      modal.close();
+      document.body.classList.add("presenting");
+      $("#exitPresentation").focus({preventScroll:true});
+      if (document.fullscreenEnabled && !document.fullscreenElement)
+        document.documentElement.requestFullscreen().catch(() => {});
+    };
+  };
+  function leavePresentation() {
+    if (!document.body.classList.contains("presenting")) return;
+    document.body.classList.remove("presenting");
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    $("#shareView").focus({preventScroll:true});
+  }
+  $("#exitPresentation").onclick = leavePresentation;
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement) leavePresentation();
+  });
+
   function route() {
-    const raw = location.hash.slice(1), nextPga = pgaPages.includes(raw);
+    const [raw, query] = location.hash.slice(1).split("?",2);
+    const nextPga = pgaPages.includes(raw);
+    const params = query ? new URLSearchParams(query) : null;
     const hash = raw === "pga" ? "harita" : raw;
     if (pgaMode && state.page === "harita") pgaView = state.smooth ? "smooth" : state.grid ? "grid" : "mean";
     if (state.focus || state.smooth || state.grid) terrain.clear();
@@ -1385,6 +1496,7 @@
       if(a.hash==="#"+key)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
     });
     explorer.stopRace();
+    if (params) viewParams(raw, params);
     if(!nextPga) { explorer.render(state.page); views.render(state.page); }
     if($("#atlas").classList.contains("expanded"))expand();
     stop();tip.hidden=true;
@@ -1392,6 +1504,7 @@
     if(state.page==="harita"){
       resizeMap(true);
       if(nextPga && pgaView !== "mean") terrain.change(pgaView); else renderMap();
+      if (nextPga && params?.get("odak") === "1") terrain.restoreFocus(params.get("ilce"), state.labels);
     }
     if(state.page==="veri")renderTable();
     if(state.page==="pga-siralama")pgaRanking();

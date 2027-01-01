@@ -197,5 +197,5 @@ function createLab({ $, all, provinces, years, lab, flows, fmt, signed, cityOpti
   };
   const resize=new ResizeObserver(()=>{if(!$("#laboratuvar").hidden&&(view==="sensitivity"||view==="recovery"))render();});
   resize.observe($("#laboratuvar"));
-  return { render };
+  return { render, selection(pick) { view = pick("sekme",view,Object.keys(views)); } };
 }

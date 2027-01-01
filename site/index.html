@@ -39,6 +39,7 @@
  <symbol id="matrix" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
  <symbol id="bars" viewBox="0 0 24 24"><path d="M5 5h15M5 12h10M5 19h5" stroke-width="3"/></symbol>
  <symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 14.2A9.3 9.3 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11.1 11.1Z"/></symbol>
+ <symbol id="share" viewBox="0 0 24 24"><path d="M8 11l8-5M8 13l8 5"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/></symbol>
  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
 </svg>
 <header><div class="wrap top">
@@ -56,6 +57,7 @@
    <svg class="theme-sun" aria-hidden="true"><use href="#sun"/></svg>
    <svg class="theme-moon" aria-hidden="true"><use href="#moon"/></svg>
   </button>
+  <button id="shareView" title="Paylaş ve sun" aria-label="Paylaş ve sun" aria-haspopup="dialog"><svg><use href="#share"/></svg></button>
   <button id="method" aria-label="Yöntem ve kaynaklar" title="Yöntem ve kaynaklar"><svg><use href="#book"/></svg><span>Yöntem</span></button>
   <button id="export" aria-label="Veri indir" class="primary" title="Veri indir"><svg><use href="#download"/></svg><span>Veri indir</span></button>
  </div>
@@ -399,6 +401,14 @@
 </main>
 <footer class="wrap"><span>TÜİK İç Göç İstatistikleri · 2018–2025</span><span>ESHM20 · Danciu vd. (2021) · © 2020 ETH Zurich · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span><button id="sources">Yöntem ve kaynaklar</button></footer>
 <dialog id="modal" aria-labelledby="modalHeading"><div class="row"><h2 id="modalHeading"></h2><button id="closeModal" class="icon" aria-label="Kapat"><svg><use href="#close"/></svg></button></div><div id="modalContent"></div></dialog>
+<button id="exitPresentation" class="primary"><svg><use href="#close"/></svg>Sunumu bitir</button>
+<template id="sharing">
+ <label for="viewAddress">Bu görünümün bağlantısı</label>
+ <div class="share-line"><input type="text" id="viewAddress" readonly><button id="copyView" class="primary">Kopyala</button></div>
+ <p class="note">Seçili görünüm ve filtreler bağlantıda saklanır. Çevrimdışı dosyadan paylaşılan bağlantı çevrimiçi atlası açar.</p>
+ <button class="download-row" id="present"><svg><use href="#expand"/></svg>Sunum modunu aç <small>Çıkmak için Esc</small></button>
+ <p id="shareFeedback" role="status"></p>
+</template>
 <template id="methodInfo">
  <h3>Göç hızı nasıl okunur?</h3>
  <p>Her yıl başka bir ilden gelenleri (A), başka bir ile gidenleri (V) ve yıl sonu nüfusunu (P) kullanıyoruz. Net göç, gelenlerden gidenlerin çıkarılmasıyla bulunur. Pozitif değer ilin göçle nüfus kazandığını gösterir.</p>

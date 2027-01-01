@@ -471,6 +471,24 @@ function createResearch({
   return {
     drawStory,
     mark,
+    selection(pick, restoring) {
+      const windows = ["2023","2024_2025"];
+      hazardGroup = pick("grup", hazardGroup, Object.keys(groupNames));
+      hazardPeriod = pick("donem", hazardPeriod, windows);
+      istMetric = pick("istanbul", istMetric, Object.keys(istLabels));
+      istPeriod = pick("akis", istPeriod, windows);
+      state.flow = pick("yon", state.flow, ["out","in"]);
+      state.period = pick("bolge", state.period, windows);
+      const leader = pick("lider", $("#leaderCity").value, region.map(p=>p.id));
+      const probe = pick("il", $("#probe").value, provinces.map(p=>p.id));
+      if (restoring) {
+        chosen = findCity(probe);
+        selectLeader(findCity(leader));
+        drawHazard();
+        drawIstanbulChart();
+        drawIstanbulFlows();
+      }
+    },
     attach(delta, pick, initial) {
       selectPoint = { delta, pick };
       pick(chosen || initial);

@@ -320,3 +320,36 @@ for(const order of ["desc","asc"]){
  assert.deepEqual(cols.flat().map(c=>c[0]),data.provinces.slice().sort((a,b)=>(order==="desc"?-1:1)*(a.pga-b.pga)).map(p=>p.id));
 }
 console.log("PGA ranking consecutive columns, 1–41 / 42–81, both sort orders PASS");
+
+// Link state roundtrip must reject invalid ids, years, unknown columns and markup.
+const fields = new Map();
+function control(id, value, options = [], type = "select-one") {
+ const node = {type, value, options: options.map(value=>({value}))};
+ fields.set(id,node);
+ return node;
+}
+const city = control("#flowCity","33",data.provinces.map(p=>p.id));
+const fy = control("#flowYear","4");
+control("#flowMotion","",[],"checkbox");
+control("#flowAll","",[],"checkbox");
+const linkContext = {
+ URLSearchParams, ...data, $:k => fields.get(k), pgaPages:rctx.pgaPages, pgaView:"mean",
+ state:{city:data.provinces[33],year:7,metric:"outRate",labels:true},
+ findCity:id => data.provinces.find(p=>p.id===id), explorer:{selection(){}},
+};
+vm.createContext(linkContext);
+vm.runInContext(app.slice(app.indexOf("  const fieldsByPage"),app.indexOf("  function sharedUrl")), linkContext);
+const saved = linkContext.viewParams("akis");
+assert.equal(saved.get("il"), "33");
+assert.equal(saved.get("yil"), "2022");
+fy.value = "7"; city.value = "06";
+linkContext.viewParams("akis", saved);
+assert.equal(+fy.value, 4);
+assert.equal(city.value, "33");
+linkContext.viewParams("harita", new URLSearchParams("il=06&yil=2018&olcut=inRate&etiket=0"));
+linkContext.viewParams("harita", new URLSearchParams("il=00&yil=2037&olcut=__proto__&etiket=xyz"));
+assert.equal(linkContext.state.year,0);
+assert.equal(linkContext.state.city.id,"06");
+assert.equal(linkContext.state.metric,"inRate");
+assert.equal(linkContext.state.labels,false);
+console.log("Permalink field roundtrip and option validation PASS");

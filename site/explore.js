@@ -674,6 +674,26 @@ function createExplore({
   return {
     stopRace,
     flowCsv,
+    selection(page, {selected, flag, cityId, year, restore}) {
+      if (page === "akis") {
+        way = selected("yon", way, ["both", "in", "out"]);
+        allConnections = $("#flowAll").checked;
+        const route = cityId("bag",selectedId || "");
+        selectedWay = selected("akis",selectedWay,["in","out"]);
+        active = flag("vurgu",active);
+        const peer = cityId("karsi",chartManual ? other.value : "");
+        if (restore) {
+          selectedId = findCity(route) ? route : null;
+          chartManual = !!findCity(peer) && peer !== city.value;
+          other.innerHTML = cityOptions(provinces.filter(p=>p.id!==city.value));
+          other.value = chartManual ? peer : selectedId || "";
+        }
+      } else if (page === "matris") {
+        sortYear = selected("sutun",sortYear,[-1,...years.map((_,i)=>i)]);
+        asc = flag("artan",asc);
+        if (restore) heatValues.onchange();
+      } else if (page === "siralama") current = year("yil",current);
+    },
     showRoutes(id, year = 5) {
       city.value = id;
       fy.value = year;
@@ -686,7 +706,7 @@ function createExplore({
     },
     render(page) {
       if(page !== "akis")stopFlowMotion();
-      if (page === "akis") drawFlows(!!other.value);
+      if (page === "akis") drawFlows(!!other.value || !!selectedId);
       if (page === "karsilastir") drawCompare();
       if (page === "matris") heat();
       if (page === "siralama") race();
