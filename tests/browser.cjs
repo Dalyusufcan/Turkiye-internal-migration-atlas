@@ -29,6 +29,10 @@ async function check(browser, width, height) {
     await frame();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth-innerWidth);
     assert.ok(overflow<=1, view+" overflows "+width+"px viewport by "+overflow+"px");
+    const oversized = await el("main a.link svg").evaluateAll(icons => icons
+      .filter(icon => icon.getBoundingClientRect().height > 24)
+      .map(icon => icon.parentElement.textContent.trim()));
+    assert.deepEqual(oversized,[],view+" link icon height");
     assert.deepEqual(errors,[],view+" browser errors: "+errors.join("\n"));
   }
   async function link() {

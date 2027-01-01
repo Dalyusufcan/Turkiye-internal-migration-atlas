@@ -71,26 +71,27 @@ jobs:
 
   release:
     if: >-
-      github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release: publish atlas v1.0.0')
+      github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release: publish atlas v1.0.1 ')
     needs: [build, deploy]
     runs-on: ubuntu-24.04
     permissions:
       actions: read
       contents: write
     steps:
-      - name: Dağıtılan HTML dosyasını doğrula ve v1.0.0 sürümüne ekle
+      - name: Dağıtılan HTML dosyasını doğrula ve sürüme ekle
         env:
+          VERSION: v1.0.1
           GH_TOKEN: ${{ github.token }}
           EXPECTED: ${{ needs.build.outputs.checksum }}
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          asset=Turkiye-Ic-Goc-Atlasi-v1.0.0.html
+          asset="Turkiye-Ic-Goc-Atlasi-$VERSION.html"
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name github-pages --dir bundle
           entry=$(tar -tf bundle/artifact.tar | grep -Ex '(\./)?index\.html')
           tar -xOf bundle/artifact.tar "$entry" > "$asset"
           echo "$EXPECTED  $asset" | sha256sum --check -
-          gh release create v1.0.0 "$asset" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Türkiye İç Göç Atlası v1.0.0" \
-            --notes "2018–2025 döneminde 81 ilin göç verileri, PGA grupları, duyarlılık analizleri, il profilleri ve dönem farkları. Çevrimdışı kullanım için HTML dosyasını indirip tarayıcıda açın. SHA-256 · $EXPECTED"
-          gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" --json url,assets --jq '.url, .assets[].name'
+          gh release create "$VERSION" "$asset" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Türkiye İç Göç Atlası $VERSION" \
+            --notes "İl profili, harita ve araştırma bağlantılarında okların bıraktığı boşluk giderildi. Veri ve araştırma sonuçları v1.0.0 ile aynı. Çevrimdışı kullanım için HTML dosyasını indirip tarayıcıda açın. SHA-256 · $EXPECTED"
+          gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" --json url,assets --jq '.url, .assets[].name'

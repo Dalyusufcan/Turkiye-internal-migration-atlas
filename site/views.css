@@ -95,3 +95,9 @@
 #figureTools {margin:20px 0 14px}
 #figureChoice {flex:1;min-width:0}
 #figureTools .link {padding:8px 5px}
+
+/* Link symbols need an explicit height as well as a width. */
+a.link {display:inline-flex;align-items:center;gap:6px;justify-self:start;text-decoration:none}
+a.link:hover {text-decoration:underline;text-underline-offset:3px}
+a.link svg {width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.research-links {display:flex;gap:12px 28px;align-items:center;flex-wrap:wrap}
