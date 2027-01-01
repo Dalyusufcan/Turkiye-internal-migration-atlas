@@ -1435,10 +1435,12 @@
       location.origin + location.pathname;
     return base + "#" + page + "?" + viewParams(page);
   }
+  const bindFigures = createFigures({ ...shared, scales, title });
   $("#shareView").onclick = () => {
     openDialog("Paylaş ve sun", $("#sharing").innerHTML);
     const url = $("#viewAddress");
     url.value = sharedUrl();
+    bindFigures();
     url.onfocus = () => url.select();
     $("#copyView").onclick = async () => {
       try {

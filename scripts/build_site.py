@@ -173,11 +173,12 @@ def render():
                        ("LAB_SECTION", (WEB / "lab.html").read_text(encoding="utf-8")),
                        ("LAB", (WEB / "lab.js").read_text(encoding="utf-8")),
                        ("VIEWS", (WEB / "views.js").read_text(encoding="utf-8")),
+                       ("FIGURES", (WEB / "figures.js").read_text(encoding="utf-8")),
                        ("APP", (WEB / "app.js").read_text(encoding="utf-8"))):
         marker = f"<!--{key}-->"
         if html.count(marker) != 1:
             raise ValueError(f"Şablonda {marker} eksik ya da yineleniyor.")
-        if key in {"D3", "APP", "DETAIL", "EXPLORE", "RESEARCH", "LAB", "VIEWS"}:
+        if key in {"D3", "APP", "DETAIL", "EXPLORE", "RESEARCH", "LAB", "VIEWS", "FIGURES"}:
             digest = base64.b64encode(hashlib.sha256(value.encode()).digest()).decode()
             script_hashes.append(f"'sha256-{digest}'")
         html = html.replace(marker, value)

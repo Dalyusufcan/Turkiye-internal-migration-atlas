@@ -406,6 +406,12 @@
  <label for="viewAddress">Bu görünümün bağlantısı</label>
  <div class="share-line"><input type="text" id="viewAddress" readonly><button id="copyView" class="primary">Kopyala</button></div>
  <p class="note">Seçili görünüm ve filtreler bağlantıda saklanır. Çevrimdışı dosyadan paylaşılan bağlantı çevrimiçi atlası açar.</p>
+ <div id="figureTools" hidden>
+  <label for="figureChoice">Harita veya grafik indir</label>
+  <div class="share-line"><select id="figureChoice"></select>
+   <button class="link" data-image="svg">SVG</button><button class="link" data-image="png">PNG</button>
+  </div>
+ </div>
  <button class="download-row" id="present"><svg><use href="#expand"/></svg>Sunum modunu aç <small>Çıkmak için Esc</small></button>
  <p id="shareFeedback" role="status"></p>
 </template>
@@ -452,6 +458,7 @@
 <script><!--DETAIL--></script>
 <script><!--LAB--></script>
 <script><!--VIEWS--></script>
+<script><!--FIGURES--></script>
 <script><!--APP--></script>
 </body>
 </html>

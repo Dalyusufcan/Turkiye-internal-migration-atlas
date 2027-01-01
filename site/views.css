@@ -92,3 +92,6 @@
   .brand {white-space:normal;max-width:125px}
   .brand svg {flex-shrink:0}
 }
+#figureTools {margin:20px 0 14px}
+#figureChoice {flex:1;min-width:0}
+#figureTools .link {padding:8px 5px}
