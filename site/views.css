@@ -21,3 +21,43 @@
   #bandShares strong {grid-row:1/3;grid-column:2}
   #bandShares small {grid-column:1/-1}
 }
+
+.diff-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,26%);gap:var(--gap)}
+.diff-layout .panel {min-width:0}
+.diff-layout .row, #fark .filters {flex-wrap:wrap;gap:10px}
+.diff-layout h3 {font-size:15px;border-top:1px solid var(--line);margin-top:20px;padding-top:17px}
+.diff-layout .link,#mapProfile {margin-top:14px}
+.diff-layout .row .link {margin:0}
+#diffMap {display:block;width:100%;margin:18px auto}
+#diffMap [role="button"] {cursor:pointer;stroke:#8395a4;stroke-width:1}
+#diffMap [role="button"]:hover,#diffMap [role="button"]:focus-visible {stroke:#172a38;stroke-width:4}
+#diffMap .diff-outline {stroke:#132b39;stroke-width:4;fill:none;pointer-events:none}
+#diffLegend .scale {max-width:330px;margin:auto}
+#diffCity {width:100%}
+#diffRead strong,#profileHazard strong {display:inline-block;font-size:31px;letter-spacing:-.04em;margin:12px 0}
+#diffLeaders button {width:100%;justify-content:space-between;padding:9px 0}
+#diffLeaders button:hover {color:var(--green)}
+.profile-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+.profile-stats span {font-size:13px;color:var(--muted)}
+.profile-stats strong {display:block;font-size:clamp(21px,2.4vw,32px);letter-spacing:-.045em}
+#profilePartners p, #profileName {margin-top:6px}
+@media(min-width:981px){
+  #tabs {gap:clamp(12px,2vw,35px);justify-content:space-between}
+}
+@media(max-width:1200px) and (min-width:681px){
+  #tabs {gap:11px;justify-content:space-between}
+  #tabs a {font-size:13px}
+  #tabs svg {display:none}
+}
+@media(max-width:940px){
+  .diff-layout {grid-template-columns:minmax(0,1fr)}
+  .profile-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:800px){
+  #tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:auto;gap:2px;overflow:visible}
+  #tabs a {height:35px;justify-content:center;border-radius:6px;font-size:clamp(10px,3vw,13px);padding:0}
+  #tabs a[aria-current] {background:var(--mint)}
+  #tabs a[aria-current]::after {display:none}
+  #fark .filters select:first-child {width:100%}
+  #fark .filters select {min-width:0;max-width:100%}
+}

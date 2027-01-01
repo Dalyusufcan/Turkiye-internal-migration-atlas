@@ -674,9 +674,9 @@ function createExplore({
   return {
     stopRace,
     flowCsv,
-    showRoutes(id) {
+    showRoutes(id, year = 5) {
       city.value = id;
-      fy.value = 5;
+      fy.value = year;
       way = "both";
       allConnections = false;
       selectedId = null;

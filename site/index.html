@@ -137,6 +137,8 @@
  </section>
  <nav id="tabs" hidden aria-label="Keşfet görünümleri">
   <a href="#harita"><svg><use href="#map"/></svg>Harita</a>
+  <a href="#profil"><svg><use href="#pin"/></svg>İl profili</a>
+  <a href="#fark"><svg><use href="#activity"/></svg>Dönem farkı</a>
   <a href="#akis"><svg><use href="#arcs"/></svg>Göç akışları</a>
   <a href="#yonler"><svg><use href="#net"/></svg>PGA akışları</a>
   <a href="#karsilastir"><svg><use href="#compare"/></svg>Karşılaştır</a>
@@ -149,6 +151,60 @@
   <a href="#pga-siralama"><svg><use href="#bars"/></svg>PGA sıralaması</a>
   <a href="#pga-veri"><svg><use href="#table"/></svg>PGA veri tablosu</a>
  </nav>
+ <section id="fark" hidden>
+  <div class="page-head">
+   <div><h1>Göç hızında dönem farkı</h1><p>Her il için ikinci dönemin hızından ilk dönemin hızını çıkarıyoruz. Haritadan bir il seç.</p></div>
+   <div class="filters">
+    <select id="diffRate" aria-label="Göç hızı"></select>
+    <select id="diffBase" aria-label="İlk dönem"></select><span aria-hidden="true">→</span>
+    <select id="diffPeriod" aria-label="İkinci dönem"></select>
+   </div>
+  </div>
+  <div class="diff-layout">
+   <article class="panel">
+    <div class="row"><h2 id="diffHeading"></h2><button id="diffCsv" class="link"><svg><use href="#download"/></svg>CSV indir</button></div>
+    <svg id="diffMap" viewBox="40 112 1360 650" role="group" aria-labelledby="diffHeading"></svg>
+    <div id="diffLegend"></div>
+    <p class="note">Mavi azalışı, kırmızı artışı gösterir. Tüm haritalarda renk ölçeği ±25 binde puanda doygunluğa ulaşır. Dönem ortalamaları yıllık hızların aritmetik ortalamasıdır.</p>
+   </article>
+   <aside class="panel">
+    <select id="diffCity" aria-label="Farkı gösterilen il"></select>
+    <div id="diffRead" aria-live="polite"></div>
+    <a href="#profil" class="link">İl profilini aç <svg><use href="#right"/></svg></a>
+    <h3>En büyük değişimler</h3><div id="diffLeaders"></div>
+   </aside>
+  </div>
+ </section>
+ <section id="profil" hidden>
+  <div class="page-head">
+   <div><h1 id="profileHeading">İl profili</h1><p id="profileArea"></p></div>
+   <div class="filters">
+    <select id="profileCity" aria-label="Profil ili"></select>
+    <select id="profileYear" aria-label="Profil yılı"></select>
+   </div>
+  </div>
+  <div class="profile-stats" id="profileStats" aria-live="polite"></div>
+  <div class="diff-layout report">
+   <article class="panel">
+    <div class="row"><h2>Yıllık göç hızı (‰)</h2><select id="profileRate" aria-label="Profil göstergesi"></select></div>
+    <div class="series"><span class="outgoing" id="profileName"></span><span class="incoming">Diğer 80 ilin ortalaması</span></div>
+    <div id="profileChart" class="widechart"></div>
+    <div class="scroll"><table aria-label="2018–2022 ortalamasına göre hız değişimi">
+     <thead><tr><th>Göç hızı</th><th>2018–2022 (‰)</th><th>2023 farkı</th><th>2024–2025 farkı</th></tr></thead>
+     <tbody id="profileChanges"></tbody>
+    </table></div>
+    <p class="note">Farklar 2018–2022 ortalamasına göre binde puandır. Çizgi grafikte her ile eşit ağırlık verilir.</p>
+    <a class="link" id="profileDiff" href="#fark">Dönem farkı haritasını aç <svg><use href="#right"/></svg></a>
+   </article>
+   <aside class="panel">
+    <h2>Deprem tehlikesi</h2>
+    <div id="profileHazard"></div>
+    <a class="link" id="profilePga" href="#pga">PGA haritasında gör <svg><use href="#right"/></svg></a>
+    <div id="profilePartners"></div>
+    <a class="link" id="profileRoutes" href="#akis">Göç akışlarını aç <svg><use href="#right"/></svg></a>
+   </aside>
+  </div>
+ </section>
  <section id="yonler" hidden>
   <div class="page-head">
    <div><h1>PGA grupları arasında göç</h1><p>İller arası göçü çıkıştan varışa izle. Şerit kalınlığı yıllık kişi sayısını, renk çıkış grubunu gösterir.</p></div>
@@ -267,6 +323,7 @@
      <span id="selectedYear"></span>
     </div>
     <div id="profile" aria-live="polite"></div>
+    <a id="mapProfile" href="#profil" class="link">İl profilini aç <svg><use href="#right"/></svg></a>
     <div id="distribution" hidden>
       <div class="dist-head"><strong>PGA dağılımı</strong><span id="binValue"></span></div>
       <svg id="pgaBars" viewBox="0 0 300 63" role="img"></svg>

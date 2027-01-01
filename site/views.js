@@ -17,7 +17,14 @@ function groupFlows(flows, indices, ids) {
   })));
 }
 
-function createViews({ $, years, hazard, flows, fmt, signed, download }) {
+function periodChange(p, field, first, last) {
+  const mean = indices => indices.reduce((sum,i) => sum + p.years[i][field], 0) / indices.length;
+  const before = mean(first), after = mean(last);
+  return { p, before, after, delta: after - before };
+}
+
+function createViews({ $, years, provinces, findCity, cityOptions, state, hazard, flows, fmt, signed,
+                       download, scales, title, legend, linePlot, showRoutes, showPga }) {
   const reference = [0, 1, 2, 3, 4];
   const period = $("#bandPeriod"), group = $("#bandGroup");
   period.innerHTML = '<option value="baseline">2018–2022 ort.</option>' +
@@ -82,7 +89,114 @@ function createViews({ $, years, hazard, flows, fmt, signed, download }) {
     ], "pga-akislari-" + group.value + "-" + period.value);
   }
   period.onchange = group.onchange = drawBands;
+
+  const fields = ["inRate", "outRate", "netRate"];
+  for (const id of ["#profileRate", "#diffRate"]) {
+    $(id).innerHTML = fields.map(k => `<option value="${k}">${title[k]}</option>`).join("");
+    $(id).value = "outRate";
+  }
+  $("#profileYear").innerHTML = years.map(y => `<option>${y}</option>`).join("");
+  $("#diffBase").innerHTML = $("#diffPeriod").innerHTML = period.innerHTML;
+  $("#diffPeriod").value = "2023";
+  $("#diffCity").innerHTML = $("#profileCity").innerHTML = cityOptions(provinces);
+  const setCity = id => { state.city = findCity(id); state.cityChosen = true; };
+  const diffMap = d3.select("#diffMap");
+  const shapes = diffMap.selectAll("path").data(provinces).join("path")
+    .attr("d", p => p.path).attr("role", "button").attr("tabindex", 0)
+    .on("click", (_, p) => chooseDiff(p.id))
+    .on("keydown", (e, p) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); chooseDiff(p.id); }
+    });
+  shapes.append("title");
+  const outline = diffMap.append("path").attr("class","diff-outline").attr("aria-hidden","true");
+  const diffBase = $("#diffBase"), diffPeriod = $("#diffPeriod");
+  let differences;
+  function chooseDiff(id) {
+    setCity(id);
+    $("#diffCity").value = id;
+    const {p, before, after, delta} = differences.find(r => r.p.id === id);
+    shapes.attr("aria-pressed", city => city === p);
+    outline.attr("d",p.path);
+    $("#diffRead").innerHTML = `<strong>${signed(delta)}</strong> binde puan
+      <p class="row">${label(diffBase)} <b>${fmt(before,2)}‰</b></p>
+      <p class="row">${label(diffPeriod)} <b>${fmt(after,2)}‰</b></p>`;
+  }
+  function drawDiff() {
+    const field = $("#diffRate").value, first = indices(diffBase.value), last = indices(diffPeriod.value);
+    differences = provinces.map(p => periodChange(p, field, first, last));
+    const values = new Map(differences.map(r => [r.p,r.delta]));
+    $("#diffHeading").textContent = title[field] + " · " + label(diffBase) + " → " + label(diffPeriod);
+    const describe = p => p.name + " · " + signed(values.get(p)) + " binde puan";
+    shapes.attr("fill", p => scales.change(values.get(p))).attr("aria-label", describe);
+    shapes.select("title").text(describe);
+    $("#diffLegend").innerHTML = legend("change");
+    const peaks = differences.slice().sort((a,b) => Math.abs(b.delta) - Math.abs(a.delta)).slice(0,5);
+    $("#diffLeaders").innerHTML = peaks.map(({p,delta}) =>
+      `<button data-pick="${p.id}"><span>${p.name}</span><b class="${delta > 0 ? "outgoing" : "incoming"}">${signed(delta)}</b></button>`).join("");
+    chooseDiff(state.city.id);
+    $("#diffCsv").onclick = () => csv([
+      ["İl", "Gösterge", "İlk dönem", "İkinci dönem", "İlk hız (‰)", "İkinci hız (‰)", "Fark (binde puan)"],
+      ...differences.map(r => [r.p.name, title[field],label(diffBase),label(diffPeriod),
+        decimal(r.before),decimal(r.after),decimal(r.delta)]),
+    ], "fark-" + field + "-" + diffBase.value + "-" + diffPeriod.value);
+  }
+  $("#diffCity").onchange = e => chooseDiff(e.target.value);
+  $("#diffLeaders").onclick = e => {
+    const b = e.target.closest("[data-pick]");
+    if (b) chooseDiff(b.dataset.pick);
+  };
+  for (const control of [diffBase,diffPeriod,$("#diffRate")]) control.onchange = drawDiff;
+
+  function drawTrend() {
+    if (state.page !== "profil") return;
+    const p = state.city, field = $("#profileRate").value;
+    const others = provinces.filter(q => q !== p);
+    linePlot("#profileChart", [
+      {name:p.name, color:"var(--coral)", values:p.years.map(r=>r[field])},
+      {name:"Diğer 80 il", color:"var(--teal)", values:years.map((_,i)=>d3.mean(others,q=>q.years[i][field]))},
+    ], true, state.year, i => { state.year = i; drawProfile(); });
+  }
+  new ResizeObserver(drawTrend).observe($("#profileChart"));
+  function drawProfile() {
+    const p = state.city, i = state.year, row = p.years[i];
+    $("#profileCity").value = p.id;
+    $("#profileYear").value = years[i];
+    $("#profileHeading").textContent = p.name + " · " + years[i];
+    $("#profileName").textContent = p.name;
+    $("#profileArea").textContent = "İl profili · " + (p.affected ? "SBB deprem bölgesi" : "SBB deprem bölgesi dışında");
+    $("#profileStats").innerHTML = [
+      ["Yıl sonu nüfusu", fmt(row.pop)], ["Alınan göç", fmt(row.arrivals)],
+      ["Verilen göç", fmt(row.departures)], ["Net göç", signed(row.net,0)],
+    ].map(([k,v]) => `<div class="panel"><span>${k}</span><strong>${v}</strong></div>`).join("");
+    $("#profileChanges").innerHTML = fields.map(k => {
+      const a = periodChange(p,k,reference,[5]), b = periodChange(p,k,reference,[6,7]);
+      return `<tr><td>${title[k]}</td><td>${fmt(a.before,2)}</td><td>${signed(a.delta)}</td><td>${signed(b.delta)}</td></tr>`;
+    }).join("");
+    const rank = provinces.filter(q => q.pga > p.pga).length + 1;
+    $("#profileHazard").innerHTML = `<strong>${fmt(p.pga,3)} g</strong> · ${rank}. sıra
+      <p class="sub">İl ortalaması · ${p.pga >= .2 ? "≥ 0,20 g" : "0,20 g altı"}</p>
+      <p class="note">ESHM20 · ${p.sites} nokta · ${fmt(p.low,3)}–${fmt(p.high,3)} g. Uzun dönemli tehlike, referans kaya.</p>`;
+    $("#profilePartners").innerHTML = ["En çok göç aldığı il", "En çok göç verdiği il"].map((name,j) => {
+      const count = q => j ? flows[i][+p.id-1][+q.id-1] : flows[i][+q.id-1][+p.id-1];
+      const q = d3.greatest(provinces.filter(q => q !== p), count);
+      return `<h3>${name}</h3><p class="row">${q.name}<b>${fmt(count(q))} kişi</b></p>`;
+    }).join("");
+    $("#profilePga").onclick = () => showPga(p);
+    $("#profileRoutes").onclick = () => showRoutes(p.id, i);
+    $("#profileDiff").onclick = () => {
+      $("#diffRate").value = $("#profileRate").value;
+      diffBase.value = "baseline";
+      diffPeriod.value = years[i];
+    };
+    drawTrend();
+  }
+  $("#profileCity").onchange = e => { setCity(e.target.value); drawProfile(); };
+  $("#profileYear").onchange = e => { state.year = years.indexOf(+e.target.value); drawProfile(); };
+  $("#profileRate").onchange = drawTrend;
+
   return { render(page) {
+    if (page === "profil") drawProfile();
+    if (page === "fark") drawDiff();
     if (page === "yonler") drawBands();
   }};
 }

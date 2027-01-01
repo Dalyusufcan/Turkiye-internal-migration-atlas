@@ -28,3 +28,13 @@ for (const {ids} of Object.values(hazard.groups)) {
   }
 }
 console.log("PGA flow cells and both margins match all 51,840 records for all definitions and periods");
+for(const p of provinces) for(const field of ["inRate","outRate","netRate"]) {
+  const annual = p.years.map(r => r[field]);
+  const base = annual.slice(0,5).reduce((a,b)=>a+b,0)/5;
+  const change = (a,b) => ctx.periodChange(p,field,a,b).delta;
+  assert.equal(change([0,1,2,3,4],[5]),annual[5]-base);
+  assert.equal(change([0,1,2,3,4],[6,7]),(annual[6]+annual[7])/2-base);
+  assert.equal(change([4],[5]),annual[5]-annual[4]);
+  assert.equal(change([5],[5]),0);
+}
+console.log("Province profiles and all signed rate changes PASS");

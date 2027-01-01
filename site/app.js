@@ -1319,7 +1319,11 @@
   });
   const research = createResearch({ ...shared, models, hazard, istanbul, linePlot, showRoutes: explorer.showRoutes });
   const laboratory = createLab({ ...shared, lab, flows, download });
-  const views = createViews({ ...shared, hazard, flows, download });
+  const views = createViews({
+    ...shared, hazard, flows, download, scales, legend, title, linePlot,
+    showRoutes: explorer.showRoutes, showPga: p => { pgaCity = p; pgaView = "mean"; },
+  });
+  $("#mapProfile").onclick = () => { if (pgaMode) migrationCity = state.city; };
   const pgaPages = ["pga", "pga-siralama", "pga-veri"];
   const pgaColumns = [["name","İl"],["pga","Ortalama (g)"],["low","En düşük (g)"],["high","En yüksek (g)"],["sd","Std. sapma (g)"],["sites","Model noktası"]];
   let pgaSort = "pga", pgaAsc = false, pgaRows = [];
