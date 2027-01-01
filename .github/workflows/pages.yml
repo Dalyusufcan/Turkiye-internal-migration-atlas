@@ -33,6 +33,18 @@ jobs:
           python3 -m scripts.build_site --output "$RUNNER_TEMP/atlas/index.html"
           node tests/test_pga.cjs "$RUNNER_TEMP/atlas/index.html"
           node tests/test_lab.cjs "$RUNNER_TEMP/atlas/index.html"
+          export ATLAS_TEST_PREVIEW="$RUNNER_TEMP/atlas/index.html"
+          python3 -m unittest discover -s tests -p test_hazard_models.py
+          python3 -m unittest discover -s tests -p test_istanbul_case.py
+          node tests/test_research.cjs "$ATLAS_TEST_PREVIEW"
+          node tests/test_v5.cjs "$ATLAS_TEST_PREVIEW"
+          node tests/test_views.cjs "$ATLAS_TEST_PREVIEW"
+      - name: Chrome ile masaüstü ve mobil görünümü denetle
+        timeout-minutes: 5
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --no-audit --no-fund --no-package-lock --ignore-scripts playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
+          node tests/browser.cjs "$RUNNER_TEMP/atlas/index.html"
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b  # v5
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b  # v4
         with:

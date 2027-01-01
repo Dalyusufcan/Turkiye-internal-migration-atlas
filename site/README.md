@@ -84,7 +84,16 @@ Varsayılan önbellek `.cache/detail` dizinidir. Kaynaklar indirildikten sonra `
 
 [Üretim betiği](../scripts/build_site.py) yalnızca gerekli il alanlarını, yayınlanacak istatistikleri, çizim geometrisini ve model hücrelerini pakete alır. Harita koordinatları önceden projekte edilmiş TÜİK il altlığından gelir. Değişikliklerden sonra [analizleri](../README.md#veriyi-yeniden-üretme) yeniden üretip siteyi tekrar oluşturun.
 
-Etkin [GitHub Actions iş akışı](../.github/workflows/pages.yml), `main` güncellendiğinde veya elle çalıştırıldığında Python 3.12 ile `test_site.py`, `test_pga.cjs` ve `test_lab.cjs` kontrollerini yapar. Temiz bir çıktı dizinine tek HTML dosyasını üretip GitHub Pages'e yükler. Derleme ve dağıtım için ayrı iş izinleri kullanılır. Kaynak dosyaları yayın paketi olarak doğrudan sunulmaz; yayınlanan HTML içine gömülen veriler ziyaretçiler tarafından erişilebilir.
+[GitHub Actions](../.github/workflows/pages.yml) her `main` güncellemesinde ve elle başlatıldığında Python paket ve model testlerini, tüm Node.js kontrollerini ve gerçek Chrome üzerinde [tarayıcı testlerini](../tests/browser.cjs) çalıştırır. 1440×960 ve 390×844 boyutlarında çevrimdışı gezinme, Mersin–Gaziantep yıl geçişi, paylaşım, sunum, PGA katmanları ve görsel indirme sınanır. Dönem haritasının görüntüsü dönem değişiminde farklılaşmalı ve bağlantıdan dönüldüğünde aynı piksellere dönmelidir.
+
+Tarayıcı kontrollerini yerelde Chrome ve Node.js ile çalıştırmak için depo kökünde şu iki komutu kullanın. Alternatif bir Chromium çalıştırılabilir dosyası için `CHROME_PATH` tanımlayabilirsiniz.
+
+```bash
+npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
+node tests/browser.cjs dist/index.html
+```
+
+Tarayıcı testleri için kullanılan paket atlasın içine eklenmez. Yalnızca doğrulanmış tek HTML dosyası GitHub Pages’e yüklenir. Bu dosyaya gömülen veriler ziyaretçiler tarafından okunabilir.
 
 [Canlı yayın](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/) · [İş akışı çalışmaları](https://github.com/Dalyusufcan/Turkiye-internal-migration-atlas/actions/workflows/pages.yml)
 
