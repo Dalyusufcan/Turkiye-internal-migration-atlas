@@ -2,7 +2,7 @@
 
 Türkiye’nin 81 ilinde 2018–2025 yıllarındaki iç göç hareketlerini ve 6 Şubat 2023 depremleri sonrasında göç örüntülerindeki değişimi inceleyen, yeniden üretilebilir bir **İstatistiksel Veri Analizi dönem projesi**.
 
-**[Etkileşimli atlası aç ↗](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/)**
+**[Etkileşimli atlası aç ↗](https://dalyusufcan.github.io/Turkiye-internal-migration-atlas/)** · [Çevrimdışı sürüm (v1.0.0)](https://github.com/Dalyusufcan/Turkiye-internal-migration-atlas/releases/tag/v1.0.0)
 
 [Kullanım rehberi](site/README.md) · [Analiz verisi](data/processed/analysis_dataset.csv) · [Veri sözlüğü](data/processed/README.md) · [Kaynaklar ve atıflar](data/sources.md)
 
