@@ -78,6 +78,12 @@
    <div class="hazard-controls"><div class="switcher" role="group" aria-label="PGA grup tanımı"><button data-hazard-group="fixed_020" aria-pressed="true">≥ 0,20 g</button><button data-hazard-group="top_third" aria-pressed="false">Üst ⅓ (%33,3)</button><button data-hazard-group="top_quartile" aria-pressed="false">Üst %25</button></div><div class="switcher primary-period" role="group" aria-label="PGA analizinin dönemi"><button data-hazard-period="2023" aria-pressed="true">2023</button><button data-hazard-period="2024_2025" aria-pressed="false">2024–2025</button></div></div>
    <div id="hazardComparisons" class="hazard-comparisons"></div>
    <div class="hazard-sensitivity"><h3>Grup tanımına duyarlılık</h3><p class="sub">Seçilen dönemde üç ayrı grubun değişim farkları; ortak ölçek ve tüm 12 test için düzeltilmiş p değerleri.</p><div class="hazard-sensitivity-grid" id="hazardSensitivity"></div></div>
+   <div class="primary-continuous">
+    <h3>Deprem bölgesindeki 11 ili çıkarınca ne değişiyor?</h3>
+    <p id="outsideCaption" class="sub"></p>
+    <div id="outsideComparison" class="hazard-comparisons" aria-live="polite"></div>
+    <p class="note">İllerin Türkiye sıralamasındaki grubu sabit kalır. Kalan 70 ilin hızları, çıkarılan illerle göçü de içerir. Her örneklemde 12 test için ayrı Holm düzeltmesi yapıldı. İki tahmin arasındaki fark ayrıca sınanmadı.</p>
+   </div>
    <div class="primary-continuous"><h3>PGA sürekli değişken olarak</h3><p class="sub">0,10 g daha yüksek PGA başına göç hızı değişimi (binde puan).</p><div id="hazardSlopes"></div></div>
    <p class="note">0,20 g analitik bir eşiktir, resmî tehlike sınıfı değildir; üst üçte bir (27/81) ve üst çeyrek (21/81) sıralamaya dayalı alternatiflerdir. Eşikler ilk sonuçlar incelendikten sonra kararlaştırıldığından karşılaştırmalar keşifseldir; en küçük p değerini seçmeyiz. Grup farkında 26 İBBS-2 bölgesinde CR2 ve Satterthwaite t yaklaşımı kullanıldı. Her eşik için 4 test ve üç eşik birlikte 12 test için Holm düzeltmesi ayrı ayrı gösterilir; sürekli PGA modelinin mevcut 4 test düzeltmesi korunur. %95 güven aralıkları noktasaldır. Anlamlı ilişki bulunmaması, etkinin kesinlikle olmadığı anlamına gelmez; karşılaştırmalar nedensellik kurmaz.</p>
    <a href="#pga" class="link">PGA haritasını incele <svg><use href="#right"/></svg></a>

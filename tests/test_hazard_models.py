@@ -14,13 +14,25 @@ def check_payload(test, data):
                 "top_third": ranked[:27], "top_quartile": ranked[:21]}
     test.assertEqual(hazard["primary"], "fixed_020")
     test.assertEqual(set(hazard["groups"]), set(expected))
+    for sample, rows in (("groups", provinces), ("outside", [p for p in provinces if not p["affected"]])):
+        test.assertEqual(len(rows), 81 if sample == "groups" else 70)
+        check_sample(test, hazard[sample], rows, expected)
+    fixed = hazard["outside"]["fixed_020"]
+    test.assertEqual((fixed["high_n"], fixed["other_n"]), (42, 28))
+    out = fixed["models"]["2023_out"]
+    for key, value in (("estimate", 1.54353), ("ci_low", -1.06), ("ci_high", 4.14707)):
+        test.assertAlmostEqual(out[key], value, places=4)
+
+
+def check_sample(test, groups, ranked, expected):
     tests = []
     for group_key, members in expected.items():
-        h = hazard["groups"][group_key]
-        ids = {p["id"] for p in members}
+        h = groups[group_key]
+        ids = {p["id"] for p in members if p in ranked}
         test.assertEqual(set(h["ids"]), ids)
         test.assertEqual(h["cutoff"], .2 if group_key == "fixed_020" else members[-1]["pga"])
         test.assertEqual((h["high_n"], h["other_n"]), (len(ids), len(ranked)-len(ids)))
+        test.assertEqual(set(h["models"]), {"2023_in", "2023_out", "2024_2025_in", "2024_2025_out"})
         for key, result in h["models"].items():
             period, direction = key.rsplit("_", 1)
             indices = [5] if period == "2023" else [6, 7]

@@ -182,3 +182,8 @@
  #istanbulFlowGroups {grid-template-columns:1fr}
  #istanbulPeriods {min-width:570px}
 }
+
+#outsideComparison {margin-top:12px}
+.sample-result .row {font-size:13px;flex-wrap:wrap}
+.sample-result strong {font-size:19px}
+.sample-result + .sample-result {border-top:1px solid var(--line);padding-top:12px;margin-top:12px}

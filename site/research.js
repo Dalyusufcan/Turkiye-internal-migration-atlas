@@ -56,7 +56,7 @@ function createResearch({
     const x=v=>150+v/max*130;
     return `<svg class="hazard-interval" viewBox="0 0 300 41" role="img" aria-label="Tahmin ${signed(estimate)}; %95 güven aralığı ${signed(r.ci_low)} ile ${signed(r.ci_high)}"><path d="M20 18H280" stroke="var(--line)"/><path d="M150 3V28" stroke="var(--muted)" stroke-dasharray="2 2"/><path d="M${x(r.ci_low)} 18H${x(r.ci_high)} M${x(r.ci_low)} 12V24 M${x(r.ci_high)} 12V24" stroke="${color}" stroke-width="2.5" fill="none"/><circle cx="${x(estimate)}" cy="18" r="4.5" fill="${color}"/><text class="chartText" x="20" y="39" text-anchor="middle">−${fmt(max)}</text><text class="chartText" x="150" y="39" text-anchor="middle">0</text><text class="chartText" x="280" y="39" text-anchor="middle">+${fmt(max)}</text></svg>`;
   };
-  const groupMax=Math.ceil(Math.max(...Object.values(hazard.groups).flatMap(g=>Object.values(g.models).flatMap(r=>[Math.abs(r.ci_low),Math.abs(r.ci_high)]))));
+  const groupMax=Math.ceil(Math.max(...[...Object.values(hazard.groups), ...Object.values(hazard.outside)].flatMap(g=>Object.values(g.models).flatMap(r=>[Math.abs(r.ci_low),Math.abs(r.ci_high)]))));
   const slopeMax=Math.ceil(Math.max(...Object.values(models.pga).flatMap(r=>[Math.abs(r.ci_low),Math.abs(r.ci_high)])));
   function drawHazard(){
     const group=hazard.groups[hazardGroup];
@@ -79,6 +79,19 @@ function createResearch({
       }).join("")+"</div></div>";
     }).join("");
     all("[data-hazard-pick]").forEach(b=>b.onclick=()=>{hazardGroup=b.dataset.hazardPick;drawHazard();$("[data-hazard-pick='"+hazardGroup+"']").focus({preventScroll:true});});
+    const outside = hazard.outside[hazardGroup];
+    $("#outsideCaption").textContent = groupNames[hazardGroup] + " · " + hazardPeriod.replace("_", "–") +
+      " · Binde puan olarak değişim farkı ve %95 güven aralığı. Kalan iller " + hazard.outside_clusters + " İBBS-2 bölgesinde.";
+    $("#outsideComparison").innerHTML = rows.map(([dir, full]) => {
+      const incoming = dir === "in";
+      const results = [[group, full], [outside, outside.models[hazardPeriod + "_" + dir]]];
+      return `<div class="hazard-result"><h3>${incoming ? "Alınan" : "Verilen"} göç hızı</h3>` +
+        results.map(([g, r]) => `<div class="sample-result">
+          <div class="row"><span>${g.high_n + g.other_n} il · ${g.high_n} yüksek / ${g.other_n} diğer</span><strong>${signed(r.estimate)}</strong></div>
+          ${interval(r, r.estimate, groupMax, incoming ? "var(--teal)" : "var(--coral)")}
+          <div class="hazard-foot"><span>%95 GA [${signed(r.ci_low)}, ${signed(r.ci_high)}]</span><span>Holm (12) p = ${fmt(r.p_holm_all, 3)}</span></div>
+        </div>`).join("") + "</div>";
+    }).join("");
     $("#hazardSlopes").innerHTML=rows.map(([dir,,r])=>`<div class="hazard-slope"><div><strong>${dir==="in"?"Alınan":"Verilen"} göç hızı</strong><span>${signed(r.beta_per_01g)} binde puan</span></div>${interval(r,r.beta_per_01g,slopeMax,dir==="in"?"var(--teal)":"var(--coral)")}<div><span>%95 GA: [${signed(r.ci_low)}; ${signed(r.ci_high)}]</span><span>Holm p = ${fmt(r.p_holm,3)}</span></div></div>`).join("");
     $(".primary-intro .sub").textContent="2018–2022 ortalamasına göre "+hazardPeriod.replace("_","–")+" değişimi; il başına eşit ağırlık.";
   }

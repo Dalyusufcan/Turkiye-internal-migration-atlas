@@ -26,6 +26,16 @@ def build_hazard_models(provinces, groups):
         "top_quartile": (ordered[math.ceil(n / 4) - 1]["pga"],
                          {p["id"] for p in ordered[:math.ceil(n / 4)]}),
     }
+    # Freeze national memberships before excluding any observations.
+    remaining = [p for p in provinces if not p["affected"]]
+    return dict(primary="fixed_020",
+                groups=_estimate(provinces, groups, definitions),
+                outside=_estimate(remaining, groups, definitions),
+                outside_clusters=len({groups[p["id"]]["nuts2"] for p in remaining}))
+
+
+def _estimate(provinces, groups, definitions):
+    """Recompute inference and both Holm families independently per sample."""
     regions = np.array([groups[p["id"]]["nuts2"] for p in provinces])
     rates = {
         direction: np.array([[p["years"][i][direction + "Rate"] for p in provinces] for i in range(8)])
@@ -46,9 +56,9 @@ def build_hazard_models(provinces, groups):
                     ci_low=fit["intervals"]["95"][0], ci_high=fit["intervals"]["95"][1],
                     df=fit["df"], p_raw=float(2*t.sf(abs(estimate/fit["se"]), fit["df"])))
         _holm(list(results.values()), "p_holm")
-        output[key] = dict(ids=sorted(codes), cutoff=cutoff, high_n=int(high.sum()),
+        output[key] = dict(ids=sorted(p["id"] for p in provinces if p["id"] in codes), cutoff=cutoff, high_n=int(high.sum()),
                            other_n=int((~high).sum()), high_clusters=len(set(regions[high])),
                            other_clusters=len(set(regions[~high])), models=results)
     # Joint adjustment guards against choosing whichever threshold gives the smallest p.
     _holm([r for group in output.values() for r in group["models"].values()], "p_holm_all")
-    return dict(primary="fixed_020", groups=output)
+    return output
